@@ -13,9 +13,6 @@
   --color-muted: #7a7a7a;
   --color-line: rgba(255, 255, 255, 0.08);
   --color-accent: #3B82F6;
-  /* Inspect mode only (Inspector.tsx): Figma-style redlines. 4.8:1 behind white chip text, and over 3:1
-     as a line against both page backgrounds, so it is the same in both themes */
-  --color-redline: #D92D20;
 }
 
 :root {
@@ -99,8 +96,7 @@
   --gutter-right: max(var(--gutter), env(safe-area-inset-right));
   --column: 540px;
   --page-top: calc(clamp(64px, 3vw + 7vh, 120px) + env(safe-area-inset-top));
-  /* Clears the dock (44px icons on a 4px pad, 20px off the bottom) with room to spare */
-  --page-bottom: calc(clamp(120px, 10vh + 48px, 144px) + env(safe-area-inset-bottom));
+  --page-bottom: calc(clamp(72px, 8vh + 24px, 96px) + env(safe-area-inset-bottom));
   /* The theme switch's corner, kept clear of the notch in landscape */
   --corner-top: max(8px, env(safe-area-inset-top));
   --corner-right: max(8px, env(safe-area-inset-right));
@@ -210,7 +206,7 @@
  * Page changes (lib/viewTransition.ts). The page takes one small step along the path: going deeper, the old
  * page leaves to the left and the new one arrives from the right, as if you walked on; going back to the
  * index, the reverse, the way the reading path's walker turns round. The clicked title travels into the new
- * page's heading, so the eye never has to find it again. The dock and the theme switch hold still.
+ * page's heading, so the eye never has to find it again. The theme switch and the notice hold still.
  * Browsers without View Transitions, and reduced motion, change page instantly as before.
  */
 :root {
@@ -259,18 +255,13 @@
   height: 100%;
 }
 
-/* Named only while a page change runs: a view-transition-name makes its element a backdrop root, which
-   would cut the dock's glass off from the page it blurs */
-:root[data-vt] .dock-bar {
-  view-transition-name: dock;
-}
-
+/* Named only while a page change runs, so these fixed pieces hold still instead of sliding with the page */
 :root[data-vt] .theme-toggle {
   view-transition-name: theme-toggle;
 }
 
-:root[data-vt] .island-anchor {
-  view-transition-name: island;
+:root[data-vt] .notice-anchor {
+  view-transition-name: notice;
 }
 
 /* The hero walker (Walker.tsx) walks in place while the path slides under him. A 0.55s step covers 19.9 units
@@ -769,11 +760,11 @@
   to { transform: rotate(10deg); }
 }
 
-/* Status pill (Island.tsx), in the spirit of the Dynamic Island: an ink capsule that inverts with the theme,
-   grows in from the top edge on a slight spring, holds, and folds back */
-.island-anchor {
+/* Notice (Notice.tsx): one line of plain text at the top of the screen that confirms what a shortcut or the
+   walker did. It fades in, holds, and fades out; no shape, no icon, no spring */
+.notice-anchor {
   position: fixed;
-  top: max(10px, env(safe-area-inset-top));
+  top: max(12px, env(safe-area-inset-top));
   left: 0;
   right: 0;
   z-index: 60;
@@ -782,54 +773,33 @@
   pointer-events: none;
 }
 
-.island {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
+.notice {
   max-width: calc(100vw - 32px);
-  padding: 8px 15px 8px 12px;
-  border-radius: 999px;
-  background: var(--color-ink);
-  color: var(--color-bg);
-  font-size: 13px;
-  line-height: 18px;
-  transform-origin: 50% 0;
-  animation: island-in 0.5s cubic-bezier(0.34, 1.4, 0.64, 1) both;
-}
-
-.island span {
+  padding: 6px 12px;
+  border: 1px solid var(--color-line);
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-size: 14px;
+  line-height: 20px;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
+  animation: notice-in 0.18s ease-out both;
 }
 
-/* The hand in the greeting waves twice, in time with the walker's arm */
-.island-hand {
-  transform-origin: 70% 85%;
-  animation: island-hand 0.3s ease-in-out 4 alternate 0.15s;
+.notice-leaving {
+  animation: notice-out 0.2s ease-in both;
 }
 
-@keyframes island-hand {
-  from { transform: rotate(-12deg); }
-  to { transform: rotate(14deg); }
+@keyframes notice-in {
+  from { opacity: 0; }
 }
 
-.island-folding {
-  animation: island-out 0.26s cubic-bezier(0.4, 0, 1, 1) both;
+@keyframes notice-out {
+  to { opacity: 0; }
 }
 
-@keyframes island-in {
-  from { opacity: 0; transform: scale(0.35, 0.5); }
-  50% { opacity: 1; }
-  to { opacity: 1; transform: none; }
-}
-
-@keyframes island-out {
-  to { opacity: 0; transform: scale(0.5, 0.6); }
-}
-
-/* Keycaps for the shortcuts line: a raised lower edge like a real key, which flattens while that key
-   is held, so the reader sees which shortcut registered */
+/* The Space key in a game's rules: a raised lower edge like a real key, which flattens while it is held */
 .keycap {
   display: inline-flex;
   align-items: center;
@@ -854,87 +824,10 @@
   background: color-mix(in srgb, var(--color-ink) 12%, transparent);
 }
 
-/* Glass for the two floating controls, the dock and the command menu, and nowhere in the content:
-   the page blurs and shows through, so the controls sit above the words without hiding them */
-.dock-glass,
+/* The command menu: a solid surface with a 1px line, over a dimmed page */
 .palette-glass {
   border: 1px solid var(--color-line);
-  background: color-mix(in srgb, var(--color-bg) 68%, transparent);
-  -webkit-backdrop-filter: blur(22px) saturate(1.6);
-  backdrop-filter: blur(22px) saturate(1.6);
-}
-
-.palette-glass {
-  background: color-mix(in srgb, var(--color-bg) 80%, transparent);
-}
-
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .dock-glass,
-  .palette-glass {
-    background: var(--color-bg);
-  }
-}
-
-@media (prefers-reduced-transparency: reduce) {
-  .dock-glass,
-  .palette-glass {
-    background: var(--color-bg);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-}
-
-/* Dock items swell toward a mouse pointer (--mag is set in Shell.tsx) and grow from their base, as
-   in the macOS Dock. The press is a separate inner scale so it never fights the magnification */
-.dock-item {
-  transform-origin: 50% 100%;
-  transform: translateY(calc((var(--mag, 1) - 1) * -8px)) scale(var(--mag, 1));
-  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.dock-glyph {
-  transition: background-color 0.15s ease-out, transform 0.12s ease-out;
-}
-
-.dock-item:hover .dock-glyph {
-  background: color-mix(in srgb, var(--color-ink) 7%, transparent);
-}
-
-.dock-item:active .dock-glyph {
-  transform: scale(0.9);
-}
-
-/* Each dock icon's name, shown above it on hover or keyboard focus. It scales back against the
-   magnification so the text stays its own size */
-.dock-label {
-  position: absolute;
-  bottom: calc(100% + 10px);
-  left: 50%;
-  translate: -50% 4px;
-  scale: calc(1 / var(--mag, 1));
-  transform-origin: 50% 100%;
-  padding: 3px 9px;
-  border-radius: 999px;
-  background: var(--color-ink);
-  color: var(--color-bg);
-  font-size: 12px;
-  line-height: 16px;
-  white-space: nowrap;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.15s ease-out, translate 0.2s ease-out;
-}
-
-@media (hover: hover) {
-  .dock-item:hover .dock-label {
-    opacity: 1;
-    translate: -50% 0;
-  }
-}
-
-.dock-item:focus-visible .dock-label {
-  opacity: 1;
-  translate: -50% 0;
+  background: var(--color-bg);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -946,9 +839,8 @@
     animation: none !important;
   }
 
-  .island,
-  .island-folding,
-  .island-hand,
+  .notice,
+  .notice-leaving,
   .reading-walker *,
   .reading-foot {
     animation: none !important;
@@ -959,14 +851,7 @@
     transition: none;
   }
 
-  .dock-item {
-    transform: none;
-    transition: none;
-  }
-
-  .keycap,
-  .dock-glyph,
-  .dock-label {
+  .keycap {
     transition: none;
   }
 
@@ -1125,20 +1010,6 @@ pre::-webkit-scrollbar-thumb:hover {
   display: block;
   width: 100%;
   height: 100%;
-}
-
-/* The game picker: plain words at body size, the one in play underlined in ink. Each word gets a 44px
-   tall tap target, pulled back with a negative margin so the row keeps the page's line rhythm */
-.games-picker {
-  margin-block: -10.5px;
-}
-
-.games-picker button {
-  padding-block: 10.5px;
-}
-
-.games-picked {
-  background-size: 100% 1px, 100% 1px;
 }
 
 /* The Space keycap in a game's rules is a real button. Its 22px cap keeps its look; an invisible
@@ -2011,302 +1882,41 @@ header[data-case] {
   }
 }
 
-/* Hyderabad's weather on the walker (Walker.tsx, from /api/weather). Real conditions only, ink and muted
-   only, transform and opacity only. All of it pauses with him off screen and stops when he rests, and
-   reduced motion holds it still (the .walker * rule above) */
+/* Two faint clouds drift slowly in his sky. They pause off screen and while he rests, and reduced motion
+   holds them still (the .walker * rule above) */
+.walker-clouds-fair {
+  opacity: 0.6;
+}
+
 .walker-cloud {
   stroke: var(--color-muted);
   fill: var(--color-bg);
-  animation: walker-cloud 16s ease-in-out infinite alternate;
+  animation: walker-cloud 21s ease-in-out infinite alternate;
 }
 
 .walker-cloud-slow {
-  animation-duration: 23s;
+  animation-duration: 29s;
 }
 
 @keyframes walker-cloud {
   to { transform: translateX(-14px); }
 }
 
-/* The fair-weather pair sits further back: fainter, and drifting a little more slowly */
-.walker-clouds-fair {
-  opacity: 0.6;
-}
-
-.walker-clouds-fair .walker-cloud {
-  animation-duration: 21s;
-}
-
-.walker-clouds-fair .walker-cloud-slow {
-  animation-duration: 29s;
-}
-
-.walker-drop {
-  stroke: var(--color-muted);
-  opacity: 0.75;
-  animation: walker-rain 0.8s linear infinite;
-}
-
-.walker-drop-slow {
-  animation-duration: 1.3s;
-  opacity: 0.55;
-}
-
-@keyframes walker-rain {
-  to { transform: translate(-6px, 84px); }
-}
-
-.walker-windy .walker-drop {
-  animation-name: walker-rain-windy;
-}
-
-@keyframes walker-rain-windy {
-  to { transform: translate(-22px, 84px); }
-}
-
-.walker-fog {
-  stroke: var(--color-muted);
-  stroke-dasharray: 10 7;
-  opacity: 0.55;
-}
-
-.walker-fog line {
-  animation: walker-fog 9s linear infinite;
-}
-
-.walker-fog line:nth-child(2) {
-  animation-duration: 13s;
-}
-
-@keyframes walker-fog {
-  to { stroke-dashoffset: -34; }
-}
-
-/* A storm's flash: two quick flickers of the sky every seven seconds */
-.walker-flash {
-  fill: var(--color-ink);
-  opacity: 0;
-  animation: walker-flash 7s linear infinite;
-}
-
-@keyframes walker-flash {
-  0%, 90% { opacity: 0; }
-  91% { opacity: 0.12; }
-  92.5% { opacity: 0; }
-  94% { opacity: 0.08; }
-  95.5%, 100% { opacity: 0; }
-}
-
-/* The umbrella's canopy is filled, so the rain behind it stops at its edge and he stays dry */
-.walker-umbrella {
-  stroke: var(--color-ink);
-}
-
-.walker-canopy {
-  fill: var(--color-bg);
-}
-
-.walker-cap {
-  fill: var(--color-ink);
-  stroke: var(--color-ink);
-}
-
-/* In the rain his far arm holds the umbrella up, walking, waving or resting. Only his own figure: the
-   faint walkers of other visitors have no umbrella to hold */
-.walker-wet > .walker-figure .walker-arm-b {
-  animation: none;
-  transform: rotate(-165deg);
-}
-
-.walker-wet > .walker-figure .walker-arm-b .walker-forearm {
-  animation: none;
-  transform: none;
-}
-
-/* Wind past 25 km/h: the grass and the umbrella lean with it */
-.walker-windy .walker-tufts path {
-  transform: skewX(-20deg);
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
-}
-
-.walker-windy .walker-umbrella {
-  transform: rotate(-9deg);
-  transform-box: view-box;
-  transform-origin: 64.4px 7.6px;
-}
-
-.walker-resting .walker-cloud,
-.walker-resting .walker-drop,
-.walker-resting .walker-fog line,
-.walker-resting .walker-flash {
+.walker-resting .walker-cloud {
   animation-play-state: paused;
 }
 
-/* Inspect mode (Inspector.tsx): outlines, measurement lines and size chips in the redline token, a spec
-   card on the page background with the 1px line border and the command menu's 12px radius, values in
-   Geist Mono like code. Nothing here takes the pointer except the Stop button */
-.inspector {
-  position: fixed;
-  inset: 0;
-  z-index: 95;
-  pointer-events: none;
-}
-
-.inspector-box {
-  position: fixed;
-  outline: 1px solid var(--color-redline);
-}
-
-.inspector-pinned {
-  outline-width: 2px;
-}
-
-.inspector-line {
-  position: fixed;
-  background: var(--color-redline);
-}
-
-.inspector-chip {
-  position: fixed;
-  padding: 1px 4px;
-  border-radius: 3px;
-  background: var(--color-redline);
-  color: #fff;
-  font: 500 11px/16px var(--font-mono);
-  white-space: nowrap;
-}
-
-.inspector-chip-centre {
-  translate: -50% -50%;
-}
-
-.inspector-card {
-  position: fixed;
-  width: 256px;
-  padding: 10px 12px;
-  border: 1px solid var(--color-line);
-  border-radius: 12px;
-  background: var(--color-bg);
-  color: var(--color-ink);
-  font-size: 12px;
-  line-height: 18px;
-}
-
-.inspector-card-head {
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: 6px;
-  font-family: var(--font-mono);
-}
-
-.inspector-card dl div {
-  display: grid;
-  grid-template-columns: 64px 1fr;
-  gap: 8px;
-}
-
-.inspector-card dt {
-  color: var(--color-muted);
-}
-
-.inspector-card dd {
-  margin: 0;
-  font-family: var(--font-mono);
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-.inspector-hint {
-  margin-top: 6px;
-  color: var(--color-muted);
-}
-
-.inspector-stop {
-  /* Top left: the status pill takes the top centre and the theme toggle the top right */
-  position: fixed;
-  top: max(8px, env(safe-area-inset-top));
-  left: max(8px, env(safe-area-inset-left));
-  min-height: 44px;
-  padding: 0 16px;
-  border: 1px solid var(--color-line);
-  border-radius: 12px;
-  background: var(--color-bg);
-  color: var(--color-ink);
-  pointer-events: auto;
-}
-
-/* Home (owner request, November 2026, after austinvalleskey.com): the intro fills the first screen and sits
-   in its middle, in the reading column; the text inside reads left-aligned, and the sections below
-   continue in the same column as the quiet lists they always were */
-/* By default (short screens, where the intro would not fit a fixed stage) the hero fills the first screen
-   and scrolls away like any section, still blurring and fading as it goes */
-.home-hero {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 100svh;
-  /* Pulled up through main's top margin, so the intro centres on the whole screen */
-  margin-top: calc(var(--page-top) * -1);
-  padding-block: 96px 144px;
-  /* One step under the site's 15px / 23px (owner request) */
-  font-size: 14px;
-  line-height: 22px;
-  transform-origin: 50% 45%;
-}
-
-.home-hero-inner {
-  width: 100%;
-}
-
-.home-hero {
-  flex-direction: column;
-}
-
-.home-spacer {
-  display: none;
-}
-
-@media (max-width: 720px) {
-  .home-hero {
-    padding-block: 72px 144px;
-  }
-}
-
-/* Where the whole intro fits the screen, it becomes a fixed stage and the content slides up over it, as on
-   austinvalleskey.com: a spacer one screen tall holds its place in the page */
-@media (min-width: 721px) and (min-height: 700px), (max-width: 720px) and (min-height: 800px) {
-  .home-hero {
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-    margin-top: 0;
-    min-height: 0;
-  }
-
-  /* The fixed stage sits outside main, so it takes the column's measure and margins itself */
-  .home-hero-inner {
-    width: min(var(--column), calc(100% - var(--gutter-left) - var(--gutter-right)));
-  }
-
-  .home-spacer {
-    display: block;
-    height: calc(100svh - var(--page-top));
-  }
-}
-
-/* The content rides over the hero on the page's background, which reaches the screen's edges */
+/* Home: the intro sits at the top of the reading column and the work follows straight after it, so the
+   projects and their results are on the first screen. Home runs at 14px / 22px, one step under the
+   site's 15px (owner request) */
+.home-hero,
 .home-over {
-  position: relative;
-  z-index: 1;
-  /* The sections below the hero at the hero's 14px / 22px, one step under the site's 15px (owner request) */
   font-size: 14px;
   line-height: 22px;
-  background: var(--color-bg);
-  box-shadow: 0 0 0 100vmax var(--color-bg);
-  clip-path: inset(0 -100vmax -100vmax);
-  padding-top: 40px;
+}
+
+.home-hero {
+  padding-bottom: 48px;
 }
 
 .home-name {
@@ -2315,64 +1925,6 @@ header[data-case] {
   line-height: 27px;
   font-weight: 600;
   letter-spacing: -0.02em;
-}
-
-/* The way on: a small round button on the dock's glass, fixed just above the dock (which is 20px, or the
-   home indicator's safe area, from the bottom and 54px tall), so no phone or browser bar can put it under
-   the dock. It fades out over the first quarter screen of scrolling. A 44px target around the 32px circle */
-.home-next {
-  position: fixed;
-  z-index: 50;
-  left: 50%;
-  bottom: calc(max(20px, env(safe-area-inset-bottom)) + 66px);
-  translate: -50% 0;
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 999px;
-  color: var(--color-muted);
-  transition: color 0.2s ease;
-}
-
-.home-next::after {
-  content: '';
-  position: absolute;
-  inset: -6px;
-}
-
-@supports (animation-timeline: scroll()) {
-  .home-next {
-    animation: next-away linear both;
-    animation-timeline: scroll(root block);
-    animation-range: 0 25vh;
-  }
-}
-
-/* Without scroll timelines it could not fade, and a fixed button would float over the page for good */
-@supports not (animation-timeline: scroll()) {
-  .home-next {
-    display: none;
-  }
-}
-
-/* Where the intro is too tall for a fixed stage it scrolls normally, and the button would sit on its last lines */
-@media (min-width: 721px) and (max-height: 699.98px), (max-width: 720px) and (max-height: 799.98px) {
-  .home-next {
-    display: none;
-  }
-}
-
-@keyframes next-away {
-  to {
-    opacity: 0;
-    visibility: hidden;
-  }
-}
-
-.home-next:hover,
-.home-next:focus-visible {
-  color: var(--color-ink);
 }
 
 /* The walker arrives (Hero, Walker.tsx `arrive`): three real strides in from the left over 1.65s, 59.7 units
@@ -2432,29 +1984,6 @@ header[data-case] {
   }
 }
 
-/* As the content slides up over it, the hero shrinks a little, blurs and fades (owner request, November 2026,
-   after austinvalleskey.com): driven by the scroll position, no script. By 60% of a screen it is gone (blur
-   12px, scale 0.9) and hidden, so its links can't be reached underneath. Browsers without scroll timelines
-   still get the content sliding over a still hero; reduced motion keeps the hero still */
-@supports (animation-timeline: scroll()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .home-hero {
-      animation: hero-under linear both;
-      animation-timeline: scroll(root block);
-      animation-range: 0 60vh;
-    }
-  }
-}
-
-@keyframes hero-under {
-  to {
-    opacity: 0;
-    filter: blur(12px);
-    scale: 0.9;
-    visibility: hidden;
-  }
-}
-
 /* Hero links drawn with a pencil (owner request, November 2026): the intro is all ink, so its links carry a
    hand-drawn underline in the walker's line language, slightly uneven, a firm stroke over a fainter second
    pass, with the text at weight 500. At rest the stroke is muted; on hover or keyboard focus it is drawn
@@ -2498,227 +2027,6 @@ header[data-case] {
   .pencil::after {
     animation: none !important;
     transition: none;
-  }
-}
-
-/*
- * The plan of the site (Plan.tsx): the whole site as one walk, opened with P, the dock's Plan button or the
- * command menu. A full-screen sheet on the page's own background, so it reads as the page pulled back to
- * show everything, not as a box laid over it; it arrives the way a camera pulls back, from slightly larger.
- * Trail in muted, walked paths in ink footprints, glyphs in the walker's strokes. Two branches side by side
- * where there is room, one after the other on phones.
- */
-.plan {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  max-width: none;
-  max-height: none;
-  margin: 0;
-  padding: var(--page-top) var(--gutter-right) var(--page-bottom) var(--gutter-left);
-  border: 0;
-  background: var(--color-bg);
-  color: var(--color-ink);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  font-size: 15px;
-  line-height: 23px;
-}
-
-.plan::backdrop {
-  background: transparent;
-}
-
-.plan[open] .plan-sheet {
-  animation: plan-pull-back 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-@keyframes plan-pull-back {
-  from {
-    opacity: 0;
-    transform: scale(1.06);
-  }
-}
-
-.plan-sheet {
-  max-width: 760px;
-  margin-inline: auto;
-  transform-origin: 50% 0;
-}
-
-.plan-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 28px;
-}
-
-.plan-close {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  margin: -10px -12px -10px 0;
-  color: var(--color-muted);
-  transition: color 0.2s ease;
-}
-
-.plan-close:hover {
-  color: var(--color-ink);
-}
-
-.plan-map {
-  position: relative;
-  /* Room on the left for the walker, who stands just before his place */
-  padding-left: 30px;
-}
-
-.plan-lines {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  pointer-events: none;
-  fill: none;
-}
-
-.plan-trail {
-  stroke: var(--color-muted);
-  stroke-width: 1;
-  opacity: 0.7;
-}
-
-/* Footprints: the walked stretches, as small ink prints along the trail */
-.plan-walked {
-  stroke: var(--color-ink);
-  stroke-width: 2.4;
-  stroke-linecap: round;
-  stroke-dasharray: 0.1 7;
-}
-
-.plan-start,
-.plan-branches ol {
-  display: flex;
-  flex-direction: column;
-}
-
-.plan-start {
-  flex-direction: row;
-  flex-wrap: wrap;
-  gap: 0 36px;
-}
-
-.plan-branches {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0 40px;
-  margin-top: 44px;
-}
-
-@media (max-width: 639.98px) {
-  .plan-branches {
-    grid-template-columns: 1fr;
-    gap: 36px;
-  }
-}
-
-.plan-branch-title {
-  margin: 0 0 6px 33px;
-  color: var(--color-muted);
-  font-weight: 400;
-}
-
-.plan-place {
-  display: grid;
-  grid-template-columns: 22px minmax(0, 1fr);
-  column-gap: 11px;
-  align-items: start;
-  min-height: 44px;
-  padding-block: 10.5px;
-}
-
-.plan-mark {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  width: 22px;
-  height: 22px;
-  /* The glyph sits on the page's background, so the trail passes behind it */
-  background: var(--color-bg);
-  border-radius: 50%;
-}
-
-.plan-glyph {
-  stroke: var(--color-muted);
-}
-
-.plan-glyph-fill {
-  fill: var(--color-ink);
-}
-
-.plan-text {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
-/* A 44px tap target around one line of text, without moving the link's underline off the text */
-.plan-label a::before {
-  content: '';
-  position: absolute;
-  inset: -11px -4px;
-}
-
-.plan-label a[aria-current='page'] {
-  color: var(--color-ink);
-}
-
-.plan-detail {
-  color: var(--color-muted);
-  font-size: 13px;
-  line-height: 19px;
-}
-
-.plan-walker {
-  position: absolute;
-  top: 0;
-  left: 0;
-  z-index: 2;
-  width: 21px;
-  height: 40px;
-  pointer-events: none;
-}
-
-/* He stands still on the plan, mid-stride: the resting pose every walker shows under reduced motion */
-.plan-walker * {
-  animation: none !important;
-}
-
-.plan-walker svg {
-  display: block;
-  overflow: visible;
-}
-
-.plan-key {
-  margin-top: 36px;
-  color: var(--color-muted);
-  font-size: 13px;
-  line-height: 19px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .plan[open] .plan-sheet {
-    animation: none;
-  }
-}
-
-@media print {
-  .plan {
-    display: none;
   }
 }
 

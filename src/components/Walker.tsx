@@ -1,7 +1,6 @@
 import { ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 
-import { useHyderabadWeather, weatherGreeting } from '../lib/weather';
-import { announce } from './Island';
+import { announce } from './Notice';
 
 // A stick figure that keeps walking along a path at the top of the intro. It walks in place while the
 // ground slides under it at stride speed (see .walker in index.css), so the planted foot never skids
@@ -51,13 +50,10 @@ function sky(minutes: number) {
   return { day, x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10, shadow };
 }
 
-// Rain falls across the sky band at these x positions; drizzle uses every other one
-const DROPS = [8, 24, 41, 57, 73, 89, 106, 122, 139, 155, 171, 188];
-
 /**
  * The stick figure itself: head, body, and the four limbs in the order that draws the far side behind the near side
  */
-function Figure({ lantern, extras, className = '' }: { lantern?: ReactNode; extras?: ReactNode; className?: string }) {
+function Figure({ lantern, className = '' }: { lantern?: ReactNode; className?: string }) {
   return (
     <g className={`walker-figure ${className}`} strokeWidth="2">
       <circle cx="60" cy="13.5" r="5.5" />
@@ -87,7 +83,6 @@ function Figure({ lantern, extras, className = '' }: { lantern?: ReactNode; extr
           {lantern}
         </g>
       </g>
-      {extras}
     </g>
   );
 }
@@ -124,8 +119,6 @@ export function Walker({ className = '', arrive = false, onGreet }: { className?
   const [paused, setPaused] = useState(false);
   // Null until mounted, so the prerendered page carries no build-time sky
   const [minutes, setMinutes] = useState<number | null>(null);
-  // Hyderabad's real weather; it stays empty without the worker
-  const weather = useHyderabadWeather();
 
   useEffect(() => {
     setMinutes(minutesInHyderabad(new Date()));
@@ -198,49 +191,22 @@ export function Walker({ className = '', arrive = false, onGreet }: { className?
 
   const wave = () => {
     if (waving) return;
-    announce(weather ? weatherGreeting(weather) : 'Hi, thanks for stopping by', 'hello');
+    announce('Hi, thanks for stopping by');
     // Tapping a resting walker wakes him first; he waves once he is back on his feet
     if (resting) window.setTimeout(() => setWaving(true), POSE_MS);
     else setWaving(true);
   };
 
-  // Off screen the walk pauses, so a long read further down the page costs no animation work. On the home
-  // page the hero is a fixed stage that never leaves the screen, so being scrolled past it counts as off
-  // screen too: by 60% of a screen the content has covered him
+  // Off screen the walk pauses, so a long read further down the page costs no animation work
   useEffect(() => {
     const el = ref.current;
     if (!el || typeof IntersectionObserver === 'undefined') return;
-    let seen = true;
-    let covered = false;
-    const update = () => setPaused(!seen || covered);
-    const observer = new IntersectionObserver(([entry]) => {
-      seen = entry.isIntersecting;
-      update();
-    });
+    const observer = new IntersectionObserver(([entry]) => setPaused(!entry.isIntersecting));
     observer.observe(el);
-    const onScroll = () => {
-      const now = window.scrollY > window.innerHeight * 0.6;
-      if (now !== covered) {
-        covered = now;
-        update();
-      }
-    };
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => {
-      observer.disconnect();
-      window.removeEventListener('scroll', onScroll);
-    };
+    return () => observer.disconnect();
   }, []);
 
   const now = minutes === null ? null : sky(minutes);
-  const kind = weather?.kind;
-  // Under rain, storm or fog the sun, moon and stars are hidden and he casts no shadow
-  const overcast = kind === 'rain' || kind === 'storm' || kind === 'fog';
-  const wet = kind === 'rain' || kind === 'drizzle' || kind === 'storm';
-  const cloudy = kind === 'clouds' || kind === 'drizzle' || wet;
-  const hot = !!weather && !!now?.day && weather.temp >= 35 && !wet;
-  const windy = !!weather && weather.wind >= 25;
 
   return (
     // Tap him and he stops mid-stride to wave; the status pill says hi for anyone who can't see it
@@ -257,8 +223,6 @@ export function Walker({ className = '', arrive = false, onGreet }: { className?
         className={[
           'walker',
           arriving && 'walker-arriving',
-          wet && 'walker-wet',
-          windy && 'walker-windy',
           waving && 'walker-waving',
           resting && 'walker-resting',
           standing && 'walker-standing',
@@ -280,7 +244,7 @@ export function Walker({ className = '', arrive = false, onGreet }: { className?
           </mask>
         </defs>
 
-        {now && !overcast && (
+        {now && (
           <g className="walker-sky">
             {now.day ? (
               <g className="walker-sun" strokeWidth="1.3">
@@ -309,42 +273,11 @@ export function Walker({ className = '', arrive = false, onGreet }: { className?
           </g>
         )}
 
-        {/* Fair-weather clouds: two small, faint ones always in his sky (owner request, November 2026), unless
-            the weather has brought its own clouds or fog */}
-        {!cloudy && kind !== 'fog' && (
-          <g className="walker-clouds walker-clouds-fair" strokeWidth="1">
-            <path className="walker-cloud" d="M14 -3 h15 a3.4 3.4 0 0 0 -2.3 -6.4 a5 5 0 0 0 -9.2 -1.1 a3.4 3.4 0 0 0 -3.5 7.5 Z" />
-            <path className="walker-cloud walker-cloud-slow" d="M92 -10 h12 a2.9 2.9 0 0 0 -2 -5.4 a4.2 4.2 0 0 0 -7.6 -0.9 a2.9 2.9 0 0 0 -2.4 6.3 Z" />
-          </g>
-        )}
-
-        {/* Weather over the sky band: drifting clouds, falling rain, low fog, and in a storm a faint flash */}
-        {cloudy && (
-          <g className="walker-clouds" strokeWidth="1">
-            <path className="walker-cloud" d="M118 4 h20 a4.5 4.5 0 0 0 -3 -8.5 a6.5 6.5 0 0 0 -12 -1.5 a4.5 4.5 0 0 0 -5 10 Z" />
-            <path className="walker-cloud walker-cloud-slow" d="M150 -6 h16 a3.8 3.8 0 0 0 -2.5 -7 a5.5 5.5 0 0 0 -10 -1.2 a3.8 3.8 0 0 0 -3.5 8.2 Z" />
-          </g>
-        )}
-        {kind === 'storm' && <rect className="walker-flash" x="0" y="-18" width="200" height="82" />}
-        {wet && (
-          <g className="walker-rain" strokeWidth="1">
-            {(kind === 'drizzle' ? DROPS.filter((_, i) => i % 2 === 0) : DROPS).map((x, i) => (
-              <path
-                key={x}
-                className={`walker-drop${kind === 'drizzle' ? ' walker-drop-slow' : ''}`}
-                d={`M${x} -16 l-1.2 3.4`}
-                style={{ animationDelay: `${-((i * 0.37) % 1)}s` }}
-              />
-            ))}
-          </g>
-        )}
-        {kind === 'fog' && (
-          <g className="walker-fog" strokeWidth="1">
-            <line x1="0" y1="48" x2="200" y2="48" />
-            <line x1="0" y1="54" x2="200" y2="54" />
-            <line x1="0" y1="59.5" x2="200" y2="59.5" />
-          </g>
-        )}
+        {/* Two small, faint clouds always in his sky */}
+        <g className="walker-clouds walker-clouds-fair" strokeWidth="1">
+          <path className="walker-cloud" d="M14 -3 h15 a3.4 3.4 0 0 0 -2.3 -6.4 a5 5 0 0 0 -9.2 -1.1 a3.4 3.4 0 0 0 -3.5 7.5 Z" />
+          <path className="walker-cloud walker-cloud-slow" d="M92 -10 h12 a2.9 2.9 0 0 0 -2 -5.4 a4.2 4.2 0 0 0 -7.6 -0.9 a2.9 2.9 0 0 0 -2.4 6.3 Z" />
+        </g>
 
         <g mask="url(#walker-mask)" className="walker-ground">
           <line x1="0" y1={GROUND} x2="200" y2={GROUND} strokeWidth="1" />
@@ -356,7 +289,7 @@ export function Walker({ className = '', arrive = false, onGreet }: { className?
           </g>
         </g>
 
-        {now?.shadow && !overcast ? (
+        {now?.shadow ? (
           <line className="walker-shadow" x1="60" y1={GROUND} x2={60 + now.shadow} y2={GROUND} strokeWidth="2.6" />
         ) : null}
 
@@ -374,24 +307,6 @@ export function Walker({ className = '', arrive = false, onGreet }: { className?
                 <circle cx="60" cy="45.7" r="0.9" className="walker-flame" />
               </g>
             )
-          }
-          extras={
-            <>
-              {/* In the rain he holds an umbrella up in his far hand, so the near one is free to wave */}
-              {wet && (
-                <g className="walker-umbrella" strokeWidth="1.3">
-                  <path d="M64.4 7.6 L64.4 -5" />
-                  {/* Dome with a scalloped hem, and a centre rib */}
-                  <path
-                    className="walker-canopy"
-                    d="M52.4 -5 A12 12 0 0 1 76.4 -5 q-3 -2.4 -6 0 q-3 -2.4 -6 0 q-3 -2.4 -6 0 q-3 -2.4 -6 0 Z"
-                  />
-                  <path d="M64.4 -17 L64.4 -7.4" strokeWidth="0.8" />
-                </g>
-              )}
-              {/* On a hot day, a cap */}
-              {hot && <path className="walker-cap" d="M54.5 11.3 A5.5 5.5 0 0 1 65.5 11.3 Z M65.5 11.3 L69.4 11.3" strokeWidth="1.3" />}
-            </>
           }
         />
       </svg>

@@ -84,10 +84,8 @@ function tint(color: string, alpha: number) {
 }
 
 /**
- * The sky behind every game. `sky` gives each game its own arrangement, so the four don't share one
- * stamped sky; `camLeft` is the camera's left edge in metres, for parallax; `strength` fades the whole
- * sky where the game's own sky carries play (Kite's gusts and storm). Under reduced motion the clouds
- * hold still
+ * The sky behind the game. `sky` picks an arrangement; `camLeft` is the camera's left edge in metres,
+ * for parallax; `strength` fades the whole sky. Under reduced motion the clouds hold still
  */
 export function drawClouds(
   ctx: CanvasRenderingContext2D,

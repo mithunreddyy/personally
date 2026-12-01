@@ -5,7 +5,8 @@ import { ProjectSpan } from './ProjectSpan';
 
 const allProjects = `https://github.com/${PERSONAL_INFO.github}?tab=repositories`;
 
-/** Each project: title on the left, when it ran on the right, and what it is in one muted line underneath */
+/** Each project: title on the left, when it ran on the right, what it is in one muted line underneath, then
+    its measured result if it has one */
 export function Projects({ projects, delay = 0 }: { projects: Project[]; delay?: number }) {
   return (
     <Section
@@ -34,6 +35,8 @@ export function Projects({ projects, delay = 0 }: { projects: Project[]; delay?:
                 detail={<ProjectSpan project={project} />}
               />
               {project.summary && <p className="text-muted text-pretty">{project.summary}</p>}
+              {/* The measured result, when the project has one (outcome in its frontmatter) */}
+              {project.outcome && <p className="text-ink text-pretty mt-1">{project.outcome}</p>}
             </li>
           ))}
         </ol>

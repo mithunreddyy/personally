@@ -1,29 +1,23 @@
-import { Check, Hand } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
-// A status pill at the top of the screen, in the spirit of the Dynamic Island: it confirms things that
-// have no button of their own to show feedback on, like the M, T, D and V keyboard shortcuts.
-// Anything can call announce(); the pill grows in, holds for a moment, and folds away.
+// One line of text at the top of the screen confirming something that has no control of its own to show
+// it: the M, T, V and D shortcuts, a copied film link, the walker's wave. Anything can call announce()
+const listeners = new Set<(message: string) => void>();
 
-// "done" confirms something happened (copied, switched); "hello" is a greeting, not a confirmation
-type Tone = 'done' | 'hello';
-type Listener = (message: string, tone: Tone) => void;
-const listeners = new Set<Listener>();
-
-export function announce(message: string, tone: Tone = 'done') {
-  listeners.forEach(listener => listener(message, tone));
+export function announce(message: string) {
+  listeners.forEach(listener => listener(message));
 }
 
 const HOLD_MS = 2200;
-// Matches the island-out animation in index.css
-const FOLD_MS = 260;
+// Matches notice-out in index.css
+const LEAVE_MS = 200;
 
-export function Island() {
-  // `key` changes on every announcement, so the same message twice in a row still replays the pop
-  const [state, setState] = useState<{ message: string; tone: Tone; key: number; folding?: boolean } | null>(null);
+export function Notice() {
+  // `key` changes on every message, so the same message twice in a row still shows again
+  const [state, setState] = useState<{ message: string; key: number; leaving?: boolean } | null>(null);
 
   useEffect(() => {
-    const listener: Listener = (message, tone) => setState(prev => ({ message, tone, key: (prev?.key ?? 0) + 1 }));
+    const listener = (message: string) => setState(prev => ({ message, key: (prev?.key ?? 0) + 1 }));
     listeners.add(listener);
     return () => {
       listeners.delete(listener);
@@ -32,24 +26,19 @@ export function Island() {
 
   useEffect(() => {
     if (!state) return;
-    const timer = state.folding
-      ? window.setTimeout(() => setState(null), FOLD_MS)
-      : window.setTimeout(() => setState({ ...state, folding: true }), HOLD_MS);
+    const timer = state.leaving
+      ? window.setTimeout(() => setState(null), LEAVE_MS)
+      : window.setTimeout(() => setState({ ...state, leaving: true }), HOLD_MS);
     return () => window.clearTimeout(timer);
   }, [state]);
 
   return (
     // The live region is always in the page, so screen readers hear each message as it lands
-    <div role="status" aria-live="polite" className="island-anchor print:hidden">
+    <div role="status" aria-live="polite" className="notice-anchor print:hidden">
       {state && (
-        <div key={state.key} className={`island${state.folding ? ' island-folding' : ''}`}>
-          {state.tone === 'hello' ? (
-            <Hand size={14} strokeWidth={2} aria-hidden="true" className="island-hand shrink-0" />
-          ) : (
-            <Check size={14} strokeWidth={2.25} aria-hidden="true" className="shrink-0" />
-          )}
-          <span>{state.message}</span>
-        </div>
+        <p key={state.key} className={`notice${state.leaving ? ' notice-leaving' : ''}`}>
+          {state.message}
+        </p>
       )}
     </div>
   );

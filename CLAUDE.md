@@ -9,11 +9,11 @@ Personal portfolio for Mithun Reddy: case studies, an editorial blog, and a live
 - `npm run lint`: type check (`tsc --noEmit`)
 - Deploy: `npm run deploy` builds and publishes to https://mithun.fyi as a Cloudflare Worker with static assets (`wrangler.jsonc`, `worker/index.ts` sends www to the bare domain). Run `npx wrangler login` once first. GitHub Pages backup publishes to https://mithunreddyy.github.io/Portfolio/. Production builds use `import.meta.env.BASE_URL` to reference public assets.
 
-No forms or environment variables. The only stored data is the visit total and the latest visit's city and country: a Durable Object (`VisitCounter` in `worker/index.ts`) behind `/api/visits`, shown by `src/components/VisitCount.tsx`. The worker also serves `/api/weather` (Hyderabad's current weather from Open-Meteo, edge-cached for 30 minutes, for the hero walker) and `/api/github` (when each public repo was last pushed, edge-cached for 30 minutes, for the project rows). The visit counter also keeps the city and country of the latest visit, shown to the next visitor. Both only work under the worker (`npx wrangler dev` locally, after a build); `npm run dev` and the GitHub Pages backup quietly go without them.
+No forms or environment variables. The worker serves `/api/github` (when each public repo was last pushed, edge-cached for 30 minutes, for the project rows); it only works under the worker (`npx wrangler dev` locally, after a build), and `npm run dev` and the GitHub Pages backup quietly go without it. The site no longer shows a visit count, but the `VisitCounter` Durable Object and `/api/visits` are still deployed with their stored total and last city; removing them deletes that data, so it needs the owner's go-ahead.
 
 ## Layout
 
-- `src/components/`: page sections and views (Hero, Projects, Experience, Blog, BlogPostView, NotFound, Dock, and others)
+- `src/components/`: page sections and views (Hero, Projects, Experience, Blog, BlogPostView, NotFound, Shell, and others)
 - `content/`: all site content as Markdown with frontmatter (`profile.md`, `skills.md`, `experience/`, `projects/`, `blog/`). Edit these to change details.
 - `src/lib/content.ts`: parses `content/` at build time; `src/constants.ts` re-exports it
 - `src/index.css`: Tailwind theme tokens and the editorial blog styles

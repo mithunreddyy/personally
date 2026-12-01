@@ -127,7 +127,10 @@ function caseOf(body: string): { intro: string; sections: CaseSection[] } {
 
 export const PROJECTS: Project[] = files(
   import.meta.glob('/content/projects/*.md', { query: '?raw', import: 'default', eager: true }),
-).map(({ path, data, body }) => ({
+)
+  // `draft: true` keeps a project off the site until it has a write-up
+  .filter(({ data }) => data.draft !== true)
+  .map(({ path, data, body }) => ({
   id: slugOf(path),
   title: str(data.title),
   summary: str(data.summary),

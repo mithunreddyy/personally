@@ -5,22 +5,19 @@ import { toggleTheme } from '../hooks/useTheme';
 
 import { EXPERIENCES } from '../constants';
 import { PersonalInfo } from '../types';
-import { announce } from './Island';
+import { announce } from './Notice';
 import { appear, Arrow } from './List';
 import { Walker } from './Walker';
 
-const FLAG = '🇮🇳';
-// I and P are handled by the inspector and plan loaders in Shell.tsx; they're listed here so their keycaps press in too
-const SHORTCUT_KEYS = ['m', 'v', 'd', 't', 'i', 'p'];
+const SHORTCUT_KEYS = ['m', 'v', 'd', 't'];
 const HOME_ZONE = 'Asia/Kolkata';
 const HOME_CITY = 'hyderabad, india';
 
 // Greets by the hour in Hyderabad so it agrees with the clock beside it; late night gets a plain hello
 function greeting(hour: number) {
   if (hour >= 1 && hour < 12) return 'good morning';
-  if (hour >= 12 && hour < 15) return 'good afternoon';
-  if (hour >= 15 && hour < 18) return 'good evening';
-  if (hour >= 18 && hour < 24) return 'good night';
+  if (hour >= 12 && hour < 17) return 'good afternoon';
+  if (hour >= 17 && hour < 24) return 'good evening';
 
   return 'hello';
 }
@@ -50,9 +47,8 @@ export function downloadResume(url: string) {
 
 export function Hero({ personalInfo }: { personalInfo: PersonalInfo }) {
   const clock = useHomeClock();
-  // The keycap of the shortcut being held down, so its cap visibly presses in
-  const [pressed, setPressed] = useState<string | null>(null);
 
+  // M, V, D and T work everywhere on the home page; ⌘K lists them beside their commands
   useEffect(() => {
     const handleKeyPress = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -60,9 +56,7 @@ export function Hero({ personalInfo }: { personalInfo: PersonalInfo }) {
       if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable) return;
 
       const key = e.key.toLowerCase();
-      if (!SHORTCUT_KEYS.includes(key)) return;
-      setPressed(key);
-      if (e.repeat) return;
+      if (!SHORTCUT_KEYS.includes(key) || e.repeat) return;
       if (key === 'm') {
         // Only confirm once the clipboard accepts it, so nothing false is claimed
         navigator.clipboard?.writeText(personalInfo.email).then(() => announce(`Copied ${personalInfo.email}`), () => {});
@@ -77,35 +71,19 @@ export function Hero({ personalInfo }: { personalInfo: PersonalInfo }) {
         announce('Resume downloading');
       }
     };
-    const release = () => setPressed(null);
     window.addEventListener('keydown', handleKeyPress);
-    window.addEventListener('keyup', release);
-    window.addEventListener('blur', release);
-    return () => {
-      window.removeEventListener('keydown', handleKeyPress);
-      window.removeEventListener('keyup', release);
-      window.removeEventListener('blur', release);
-    };
+    return () => window.removeEventListener('keydown', handleKeyPress);
   }, [personalInfo.email, personalInfo.resumeUrl]);
-
-  const cap = (key: string, label = key.toUpperCase()) => (
-    <kbd className="keycap" data-pressed={pressed === key || undefined}>
-      {label}
-    </kbd>
-  );
 
   const firstName = (personalInfo.name || '').split(' ')[0];
   const current = EXPERIENCES[0];
   // The greeting is his line: it shows once he has walked in and turned to wave
   const [greeted, setGreeted] = useState(false);
-  const summary = personalInfo.summary || '';
-  const [beforeFlag, afterFlag] = summary.split(FLAG);
-  const hasFlag = summary.includes(FLAG);
+  // "a data engineer who also builds AI tools." from content/profile.md
+  const summary = (personalInfo.summary || '').trim();
 
   return (
     <>
-    {/* The first screen is a fixed stage: the page scrolls up over it while it blurs and fades (see
-        .home-hero in index.css), the way a sheet slides over what it covers */}
     <section id="hero" aria-label="Introduction" className="home-hero">
       <div className="home-hero-inner flex flex-col gap-3 max-[720px]:gap-2.5">
       {/* He walks in, stops and waves, and the greeting appears beside him as what he says */}
@@ -138,23 +116,12 @@ export function Hero({ personalInfo }: { personalInfo: PersonalInfo }) {
       </div>
 
       <p className="appear text-ink" style={appear(40)}>
-        I'm <span className="text-ink">{firstName}</span>,{' '}
-        {hasFlag ? beforeFlag : summary}
-        {hasFlag && <span className="text-ink">{afterFlag}</span>} I like figuring out how things work, taking them
-        apart, and making them better.
+        I'm {firstName}, {summary} At HSBC I work on data pipelines and the APIs on top of them. In my own time I build
+        local tools for AI coding agents and small apps for the Mac.
       </p>
 
-      <p className="appear text-ink" style={appear(50)}>
-        At work that means data pipelines and the APIs on top of them. In my own time it means local tools for AI
-        coding agents, and small apps for the Mac.
-      </p>
-
-      <p className="appear text-ink" style={appear(70)}>
-        I’ve built for e-commerce at Zensar Technologies, for blockchain analytics at Pentagram InfoTech, and now for
-        banking at HSBC.
-      </p>
-
-      <p className="appear text-ink" style={appear(80)}>
+      <p className="appear text-ink" style={appear(60)}>
+        Before HSBC I built blockchain analytics at Pentagram InfoTech and e-commerce systems at Zensar Technologies.
         The full story is in my <Link to="/cv" className="pencil">CV</Link>, also a PDF you can{' '}
         <a href={personalInfo.resumeUrl} target="_blank" rel="noreferrer" className="group">
           <span className="pencil">view</span>
@@ -167,37 +134,21 @@ export function Hero({ personalInfo }: { personalInfo: PersonalInfo }) {
         .
       </p>
 
-      <p className="appear text-ink" style={appear(100)}>
-        Feel free to send me an{' '}
+      <p className="appear text-ink" style={appear(80)}>
+        Email reaches me fastest:{' '}
         <a href={`mailto:${personalInfo.email}`} className="pencil">
-          email
-        </a>{' '}
-        or reach out on{' '}
+          {personalInfo.email}
+        </a>
+        . I'm also on{' '}
         <a href={`https://linkedin.com/in/${personalInfo.linkedin}`} target="_blank" rel="noreferrer" className="group">
           <span className="pencil">LinkedIn</span>
           <Arrow newTab />
-        </a>{' '}
-        to grab a coffee. I’d love to chat!
-      </p>
-
-      <p className="appear hidden sm:block text-ink" style={appear(120)}>
-        Shortcuts: {cap('m')} copies my email, {cap('v')} opens the resume, {cap('d')} downloads it,{' '}
-        {cap('t')} switches the theme, {cap('i')} inspects the design, {cap('p')} unfolds a plan of the site, and{' '}
-        <kbd className="keycap">⌘K</kbd> opens everything
-        else.
+        </a>
+        .
       </p>
 
       </div>
     </section>
-    {/* Holds the first screen's place in the page, so the rest starts at its foot */}
-    <div className="home-spacer" aria-hidden="true" />
-    {/* The way on: a small floating button just above the dock, outside the hero so it never scrolls under
-        the dock; it fades out once the page starts to move */}
-    <a href="#projects" className="home-next dock-glass" aria-label="Scroll to projects">
-      <svg viewBox="0 0 22 10" width="16" height="8" fill="none" aria-hidden="true">
-        <path d="M2 2 L11 8 L20 2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    </a>
     </>
   );
 }

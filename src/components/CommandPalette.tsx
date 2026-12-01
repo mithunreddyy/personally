@@ -12,6 +12,8 @@ interface PaletteCommand {
   run: () => void;
   // Commands that keep the palette open (e.g. copy feedback)
   keepOpen?: boolean;
+  // The home page's single-key shortcut for the same action (Hero.tsx)
+  key?: string;
 }
 
 /** Loaded on the first ⌘K (see PaletteLoader in Shell.tsx), so it opens straight away and returns focus to `returnFocus` */
@@ -21,13 +23,6 @@ export function CommandPalette({ defaultOpen = false, returnFocus = null }: { de
   const [search, setSearch] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
   const [emailCopied, setEmailCopied] = useState(false);
-  // Whether Inspect mode is on, so its command reads "Stop inspecting" while it is
-  const [inspecting, setInspecting] = useState(() => typeof document !== 'undefined' && document.documentElement.hasAttribute('data-inspecting'));
-  useEffect(() => {
-    const onChange = (e: Event) => setInspecting(Boolean((e as CustomEvent<boolean>).detail));
-    window.addEventListener('inspector-change', onChange);
-    return () => window.removeEventListener('inspector-change', onChange);
-  }, []);
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const { theme } = useTheme();
@@ -82,12 +77,6 @@ export function CommandPalette({ defaultOpen = false, returnFocus = null }: { de
   }, [pathname, navigate]);
 
   const commands = useMemo<PaletteCommand[]>(() => [
-    {
-      id: 'inspect',
-      name: inspecting ? 'Stop inspecting' : 'Inspect the design',
-      run: () => window.dispatchEvent(new Event('toggle-inspector')),
-    },
-    { id: 'plan', name: 'Plan of the site', run: () => window.dispatchEvent(new Event('toggle-plan')) },
     { id: 'cv', name: 'CV', run: () => navigate('/cv') },
     { id: 'projects', name: 'Projects', run: () => goTo('projects') },
     { id: 'blog', name: 'Writing', run: () => goTo('blog') },
@@ -97,14 +86,17 @@ export function CommandPalette({ defaultOpen = false, returnFocus = null }: { de
       id: 'theme',
       name: theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode',
       run: toggleTheme,
+      key: 'T',
     },
     {
       id: 'email',
       name: emailCopied ? 'Email copied' : 'Copy email address',
       run: copyEmail,
       keepOpen: true,
+      key: 'M',
     },
-    { id: 'resume', name: 'Download resume', run: () => downloadResume(personalInfo.resumeUrl) },
+    { id: 'resume-view', name: 'Open resume', run: () => window.open(personalInfo.resumeUrl, '_blank'), key: 'V' },
+    { id: 'resume', name: 'Download resume', run: () => downloadResume(personalInfo.resumeUrl), key: 'D' },
     ...PROJECTS.map((project): PaletteCommand => ({
       id: `work-${project.id}`,
       name: `Open ${project.title}`,
@@ -115,7 +107,7 @@ export function CommandPalette({ defaultOpen = false, returnFocus = null }: { de
       name: `Read ${post.title.replace(/\n/g, ' ')}`,
       run: () => navigate(`/blog/${post.slug}`),
     })),
-  ], [theme, emailCopied, inspecting, personalInfo.resumeUrl, navigate, goTo]);
+  ], [theme, emailCopied, personalInfo.resumeUrl, navigate, goTo]);
 
   // Every scene of every project film, opened at its moment; shown only once something is typed, so the
   // resting list stays short
@@ -220,9 +212,14 @@ export function CommandPalette({ defaultOpen = false, returnFocus = null }: { de
                       tabIndex={-1}
                       onMouseEnter={() => setActiveIndex(i)}
                       onClick={() => runCommand(cmd)}
-                      className={`w-full block px-2.5 py-2 text-left rounded-lg transition-colors ${isActive ? 'bg-ink/[0.05] text-ink' : 'text-muted'}`}
+                      className={`w-full flex justify-between gap-4 px-2.5 py-2 text-left rounded-lg transition-colors ${isActive ? 'bg-ink/[0.05] text-ink' : 'text-muted'}`}
                     >
-                      {cmd.name}
+                      <span>{cmd.name}</span>
+                      {cmd.key && pathname === '/' && (
+                        <span className="text-muted tabular-nums" aria-label={`Shortcut ${cmd.key}`}>
+                          {cmd.key}
+                        </span>
+                      )}
                     </button>
                   );
                 })

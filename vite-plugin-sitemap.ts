@@ -10,11 +10,14 @@ function slugOf(file: string) {
   return file.replace(/\.md$/, '').replace(/^\d+-/, '');
 }
 
+// Matches the site itself (src/lib/content.ts): drafts and unpublished posts have no page
+const hidden = (file: string) => /^(draft:\s*true|published:\s*false)\s*$/m.test(fs.readFileSync(file, 'utf8').split(/^---\s*$/m)[1] ?? '');
+
 function slugsFrom(dir: string): string[] {
   try {
     return fs
       .readdirSync(dir)
-      .filter(f => f.endsWith('.md'))
+      .filter(f => f.endsWith('.md') && !hidden(path.join(dir, f)))
       .map(slugOf);
   } catch {
     return [];

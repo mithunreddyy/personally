@@ -3,7 +3,7 @@ import { KeyboardEvent, PointerEvent, useCallback, useEffect, useRef, useState }
 import { useSearchParams } from 'react-router-dom';
 
 import { Project } from '../types';
-import { announce } from './Island';
+import { announce } from './Notice';
 import { useOnline } from '../hooks/useOnline';
 import { OfflineWalker } from './OfflineWalker';
 import { StrideFigure } from './StrideFigure';

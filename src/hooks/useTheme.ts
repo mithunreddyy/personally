@@ -23,7 +23,7 @@ function applyTheme(theme: Theme) {
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_COLOR[theme]);
 }
 
-// One shared store, so every consumer (dock, command palette) sees the same theme.
+// One shared store, so every consumer (theme switch, command menu) sees the same theme.
 let currentTheme: Theme = readStoredTheme();
 if (typeof document !== 'undefined') {
   applyTheme(currentTheme);
