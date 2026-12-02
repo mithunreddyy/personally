@@ -41,17 +41,41 @@ export function navigateWithTransition(
   title?: HTMLElement | null,
   /** Runs just before the page changes, after the old page is captured: the plan closes here */
   before?: () => void,
+  /** A tile that grows into the new page's band, or a band that shrinks back into its tile (`to` is a selector) */
+  morph?: { from: HTMLElement; to: string },
 ) {
   const doc = document as TransitionDocument;
+  const hash = to.includes('#') ? to.slice(to.indexOf('#') + 1) : '';
+  // Lands on the section the address names, or the top of the page
+  const land = () => {
+    const section = hash ? document.getElementById(hash) : null;
+    if (section) section.scrollIntoView();
+    else window.scrollTo(0, 0);
+  };
+  // Start puts keyboard focus back on the tile the page was opened from
+  const refocus = () => {
+    if (!morph?.to.startsWith('#tile-')) return;
+    const tile = document.querySelector<HTMLElement>(morph.to);
+    // A parent tile isn't focusable itself: its first link is
+    (tile?.matches('a, button') ? tile : tile?.querySelector<HTMLElement>('a, button'))?.focus({ preventScroll: true });
+  };
   if (!doc.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     before?.();
     navigate(to);
+    routeReady(to.split('#')[0]).then(() =>
+      requestAnimationFrame(() => {
+        if (hash) land();
+        refocus();
+      }),
+    );
     return;
   }
 
   const root = document.documentElement;
   root.dataset.vt = to === '/' ? 'back' : 'forward';
   let target: HTMLElement | null = null;
+  let morphTarget: HTMLElement | null = null;
+  if (morph) morph.from.style.viewTransitionName = 'app-band';
   if (title) {
     // A named element must be one box, so a title that wraps is captured as a single block
     title.style.display = 'inline-block';
@@ -62,8 +86,13 @@ export function navigateWithTransition(
     before?.();
     flushSync(() => navigate(to));
     window.scrollTo(0, 0);
-    await routeReady(to);
-    window.scrollTo(0, 0);
+    await routeReady(to.split('#')[0]);
+    land();
+    if (morph) {
+      morph.from.style.removeProperty('view-transition-name');
+      morphTarget = document.querySelector<HTMLElement>(morph.to);
+      if (morphTarget) morphTarget.style.viewTransitionName = 'app-band';
+    }
     if (title) {
       target = document.querySelector<HTMLElement>('.vt-title');
       if (target) target.style.viewTransitionName = 'page-title';
@@ -77,5 +106,8 @@ export function navigateWithTransition(
     .finally(() => {
       delete root.dataset.vt;
       target?.style.removeProperty('view-transition-name');
+      morphTarget?.style.removeProperty('view-transition-name');
+      morph?.from.style.removeProperty('view-transition-name');
+      refocus();
     });
 }

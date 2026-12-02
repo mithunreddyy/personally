@@ -24,9 +24,35 @@ interface SEOProps {
 
 const sameAs = [`https://github.com/${PERSONAL_INFO.github}`, `https://www.linkedin.com/in/${PERSONAL_INFO.linkedin}`];
 
-/** Who the site is about, and the site itself: structured data for the home page */
+// Search results show about 160 characters of a description. Whole sentences are added until there are at
+// least DESCRIPTION_MIN characters, so a long intro becomes its first sentence or two instead of a
+// paragraph cut off mid-word, and a short first sentence still gets the one after it
+const DESCRIPTION_MIN = 120;
+export function metaDescription(text: string): string {
+  const sentences = text.replace(/\s+/g, ' ').trim().match(/[^.!?]+[.!?]+(?=\s|$)|[^.!?]+$/g) ?? [text];
+  const kept: string[] = [];
+  for (const sentence of sentences) {
+    if (kept.join(' ').length >= DESCRIPTION_MIN) break;
+    kept.push(sentence.trim());
+  }
+  return kept.join(' ');
+}
+
+/** Each indexable page's plain Markdown copy (scripts/prerender.mjs writes them): /cv.md, /work/sieve.md */
+export const markdownPath = (path: string) => (path === '/' ? '/index.md' : `${path}.md`);
+
+/** Who the site is about, and the site itself: structured data for the home page, which is his profile */
 function homeSchemas() {
   return [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'ProfilePage',
+      '@id': `${SITE_URL}/#profile`,
+      url: SITE_URL,
+      name: `${PERSONAL_INFO.name}, ${PERSONAL_INFO.role}`,
+      mainEntity: { '@id': `${SITE_URL}/#person` },
+      inLanguage: 'en',
+    },
     {
       '@context': 'https://schema.org',
       '@type': 'Person',
@@ -64,6 +90,7 @@ export function SEO({
   const ownCard = /^\/(blog|work)\/[\w-]+$/.test(path) && !noindex;
   image ??= ownCard ? `${SITE_URL}/og${path}.png` : `${SITE_URL}/og-image.png`;
   const canonical = `${SITE_URL}${path}`;
+  description = metaDescription(description);
 
   const schemas: object[] = [];
   if (path === '/' && !noindex) schemas.push(...homeSchemas());
@@ -75,6 +102,7 @@ export function SEO({
       <meta name="description" content={description} />
       <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large'} />
       {!noindex && <link rel="canonical" href={canonical} />}
+      {!noindex && <link rel="alternate" type="text/markdown" href={`${SITE_URL}${markdownPath(path)}`} />}
 
       <meta property="og:site_name" content={SITE_NAME} />
       <meta property="og:locale" content="en_IN" />

@@ -13,7 +13,9 @@ const ssrDir = join(root, '.ssr');
 // Same switch as vite.config.ts: the GitHub Pages backup lives under /Portfolio/
 const base = process.env.GITHUB_PAGES ? '/Portfolio/' : '/';
 
-const { render, routes, llmsTxt, cards } = await import(pathToFileURL(join(ssrDir, 'entry-server.js')).href);
+const { render, routes, llmsTxt, cards, markdownPages, sitemapMd } = await import(
+  pathToFileURL(join(ssrDir, 'entry-server.js')).href
+);
 const template = readFileSync(join(dist, 'index.html'), 'utf8');
 
 function walk(dir) {
@@ -23,11 +25,21 @@ function walk(dir) {
   });
 }
 
-// The one font file the first paint needs: Inter's Latin subset. Preloading it starts the download
-// alongside the CSS instead of after it
-const interLatin = walk(dist).find(file => /^assets\/inter-latin-opsz-normal-[\w-]+\.woff2$/.test(file));
-if (!interLatin) throw new Error('prerender: Inter Latin font not found in dist/assets');
-const fontPreload = `<link rel="preload" href="${base}${interLatin}" as="font" type="font/woff2" crossorigin />`;
+// The font files the first paint needs: the Latin subsets of the text face (Hanken Grotesk), the display face
+// (Bricolage Grotesque) and the name's face (Micro 5). Preloading them starts the downloads alongside the CSS
+const FIRST_PAINT_FONTS = [
+  /^assets\/hanken-grotesk-latin-wght-normal-[\w-]+\.woff2$/,
+  /^assets\/bricolage-grotesque-latin-opsz-normal-[\w-]+\.woff2$/,
+  /^assets\/micro-5-latin-400-normal-[\w-]+\.woff2$/,
+];
+const firstPaintFonts = FIRST_PAINT_FONTS.map(pattern => {
+  const file = walk(dist).find(name => pattern.test(name));
+  if (!file) throw new Error(`prerender: no font in dist/assets matches ${pattern}`);
+  return file;
+});
+const fontPreload = firstPaintFonts
+  .map(file => `<link rel="preload" href="${base}${file}" as="font" type="font/woff2" crossorigin />`)
+  .join('\n    ');
 
 // React 19 renders a page's <title>, <meta> and <link> tags first; they belong in <head>
 const HOISTED = /^(?:<title>[^<]*<\/title>|<meta [^>]*\/>|<link [^>]*\/>)+/;
@@ -57,7 +69,18 @@ writeFileSync(join(dist, '404.html'), await page('/404'));
 
 writeFileSync(join(dist, 'llms.txt'), llmsTxt());
 
-// Link-preview cards, one per page, in the walker's world (scripts/og-cards.mjs)
+// A plain Markdown copy of every page (/cv.md, /work/sieve.md), listed in /sitemap.md. Built from the same
+// content as the HTML above, in the same run, so the two never disagree. Every page must have one
+const copies = markdownPages();
+const missing = written.filter(route => !copies.some(copy => copy.page === route));
+if (missing.length) throw new Error(`prerender: no Markdown copy for ${missing.join(', ')}`);
+for (const copy of copies) {
+  mkdirSync(dirname(join(dist, copy.path)), { recursive: true });
+  writeFileSync(join(dist, copy.path), copy.markdown);
+}
+writeFileSync(join(dist, 'sitemap.md'), sitemapMd());
+
+// Link-preview cards, one per page, over a row of tiles (scripts/og-cards.mjs)
 const cardCount = writeCards(cards(), dist);
 
 // Service worker: the pages, the app code and styles, the first-paint font and the icons are cached up
@@ -66,7 +89,7 @@ const files = walk(dist);
 const precache = [
   ...written.map(route => (route === '/' ? base : `${base}${route.slice(1)}`)),
   ...files
-    .filter(file => /^assets\/.+\.(js|css)$/.test(file) || file === interLatin)
+    .filter(file => /^assets\/.+\.(js|css)$/.test(file) || firstPaintFonts.includes(file))
     .map(file => `${base}${file}`),
   ...['manifest.json', 'favicon.svg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'].map(file => `${base}${file}`),
 ];
@@ -82,4 +105,6 @@ const sw = readFileSync(join(root, 'scripts', 'sw.template.js'), 'utf8')
 writeFileSync(join(dist, 'sw.js'), sw);
 
 rmSync(ssrDir, { recursive: true, force: true });
-console.log(`prerender: ${written.length} pages + 404, ${cardCount} share cards, llms.txt, sw.js (${precache.length} precached, cache ${version})`);
+console.log(
+  `prerender: ${written.length} pages + 404, ${copies.length} Markdown copies + sitemap.md, ${cardCount} share cards, llms.txt, sw.js (${precache.length} precached, cache ${version})`,
+);

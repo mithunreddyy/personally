@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Personal portfolio for Mithun Reddy: case studies, an editorial blog, and a live availability status. Stack: React 19, Vite, TypeScript, Tailwind CSS v4, Motion, Lenis, Markdown content files, GitHub Pages.
+Personal portfolio for Mithun Reddy: case studies, an editorial blog, and a live availability status. Stack: React 19, Vite, TypeScript, Tailwind CSS v4, Motion, Markdown content files, GitHub Pages.
 
 ## Commands
 
@@ -14,7 +14,7 @@ No database, forms, or environment variables are used.
 
 ## Layout
 
-- `src/components/`: page sections and views (Hero, Projects, Experience, Blog, BlogPostView, NotFound, Dock, and others)
+- `src/components/`: page sections and views (Hero, Tiles, Band, Blog, Experience, BlogPostView, ProjectView, CvView, ActivityView, NotFound, Shell, and others)
 - `content/`: all site content as Markdown with frontmatter (`profile.md`, `skills.md`, `experience/`, `projects/`, `blog/`). Edit these to change details.
 - `src/lib/content.ts`: parses `content/` at build time; `src/constants.ts` re-exports it
 - `src/index.css`: Tailwind theme tokens and the editorial blog styles

@@ -1,0 +1,310 @@
+{
+ "ledger_version": "1.0.0",
+ "suite_version": "3.3.0",
+ "created_at": "2026-12-01T20:32:57Z",
+ "request": {
+  "summary": "Match qray.dev's page width and improve mithun.fyi's technical, on-page and architecture SEO, implemented locally",
+  "mode": "end-to-end",
+  "authorized_boundary": "local implementation only; no release, no provider operations"
+ },
+ "overall_state": "completed",
+ "skills": [
+  {
+   "skill": "ai-search-research",
+   "state": "not-applicable",
+   "reason": "No AI-answer, prompt or engine evidence was requested; no formal AEO/GEO claim is made",
+   "evidence_refs": [],
+   "output_refs": [],
+   "blocker": null,
+   "owner_decision_ref": null
+  },
+  {
+   "skill": "seo-aeo",
+   "state": "not-applicable",
+   "reason": "No Research Pack or answer-readiness review requested",
+   "evidence_refs": [],
+   "output_refs": [],
+   "blocker": null,
+   "owner_decision_ref": null
+  },
+  {
+   "skill": "seo-geo",
+   "state": "not-applicable",
+   "reason": "No generative-engine citation review requested; the entity-name inconsistency is tracked as an owner decision in the action plan (A-8)",
+   "evidence_refs": [],
+   "output_refs": [],
+   "blocker": null,
+   "owner_decision_ref": null
+  },
+  {
+   "skill": "ai-visibility-monitor",
+   "state": "not-applicable",
+   "reason": "No repeated AI-answer measurement requested",
+   "evidence_refs": [],
+   "output_refs": [],
+   "blocker": null,
+   "owner_decision_ref": null
+  },
+  {
+   "skill": "seo",
+   "state": "completed",
+   "reason": "Owned intake, coverage, synthesis",
+   "evidence_refs": [
+    "dist/ crawl of 14 HTML files, 2026-12-02"
+   ],
+   "output_refs": [
+    "docs/seo/delivery-summary.md"
+   ],
+   "blocker": null,
+   "owner_decision_ref": null
+  },
+  {
+   "skill": "seo-action-plan",
+   "state": "completed",
+   "reason": "Provisional action list with owners, acceptance map and rollback",
+   "evidence_refs": [
+    "dist/ crawl of 14 HTML files, 2026-12-02"
+   ],
+   "output_refs": [
+    "docs/seo/action-plan.md"
+   ],
+   "blocker": null,
+   "owner_decision_ref": null
+  },
+  {
+   "skill": "seo-agentic",
+   "state": "not-applicable",
+   "reason": "No agent task flows, forms or protocols on the site",
+   "evidence_refs": [],
+   "output_refs": [],
+   "blocker": null,
+   "owner_decision_ref": null
+  },
+  {
+   "skill": "seo-architecture",
+   "state": "completed",
+   "reason": "Graph, depth, orphans, duplicates and the Markdown navigation map documented",
+   "evidence_refs": [
+    "dist/ crawl of 14 HTML files, 2026-12-02"
+   ],
+   "output_refs": [
+    "docs/seo/site-architecture.md"
+   ],
+   "blocker": null,
+   "owner_decision_ref": null
+  },
+  {
+   "skill": "seo-authority",
+   "state": "not-applicable",
+   "reason": "Off-site work was not part of the request and no backlink data is available",
+   "evidence_refs": [],
+   "output_refs": [],
+   "blocker": null,
+   "owner_decision_ref": null
+  },
+  {
+   "skill": "seo-audit",
+   "state": "completed",
+   "reason": "Crawled every built page for head, schema, links and alt text",
+   "evidence_refs": [
+    "dist/ crawl of 14 HTML files, 2026-12-02"
+   ],
+   "output_refs": [
+    "docs/seo/action-plan.md"
+   ],
+   "blocker": null,
+   "owner_decision_ref": null
+  },
+  {
+   "skill": "seo-commerce",
+   "state": "not-applicable",
+   "reason": "No products, prices or merchant feeds",
+   "evidence_refs": [],
+   "output_refs": [],
+   "blocker": null,
+   "owner_decision_ref": null
+  },
+  {
+   "skill": "seo-competitor-pages",
+   "state": "not-applicable",
+   "reason": "No comparison or alternatives pages exist or were requested",
+   "evidence_refs": [],
+   "output_refs": [],
+   "blocker": null,
+   "owner_decision_ref": null
+  },
+  {
+   "skill": "seo-content",
+   "state": "completed",
+   "reason": "Snippet copy (descriptions) and Markdown parity with page content reviewed; editorial depth not re-audited",
+   "evidence_refs": [
+    "dist/ crawl of 14 HTML files, 2026-12-02"
+   ],
+   "output_refs": [
+    "docs/seo/action-plan.md"
+   ],
+   "blocker": null,
+   "owner_decision_ref": null
+  },
+  {
+   "skill": "seo-hreflang",
+   "state": "not-applicable",
+   "reason": "Single language (en) and single market; no alternates exist",
+   "evidence_refs": [],
+   "output_refs": [],
+   "blocker": null,
+   "owner_decision_ref": null
+  },
+  {
+   "skill": "seo-images",
+   "state": "completed",
+   "reason": "No images missing alt text; every page has a 1200x630 share card",
+   "evidence_refs": [
+    "dist/ crawl of 14 HTML files, 2026-12-02"
+   ],
+   "output_refs": [
+    "docs/seo/action-plan.md"
+   ],
+   "blocker": null,
+   "owner_decision_ref": null
+  },
+  {
+   "skill": "seo-local",
+   "state": "not-applicable",
+   "reason": "A personal portfolio with no business location or local intent",
+   "evidence_refs": [],
+   "output_refs": [],
+   "blocker": null,
+   "owner_decision_ref": null
+  },
+  {
+   "skill": "seo-news-discover",
+   "state": "not-applicable",
+   "reason": "Not a news publisher; no Discover or News goal",
+   "evidence_refs": [],
+   "output_refs": [],
+   "blocker": null,
+   "owner_decision_ref": null
+  },
+  {
+   "skill": "seo-page",
+   "state": "completed",
+   "reason": "Title, description, canonical and H1 reviewed on all 13 indexable pages",
+   "evidence_refs": [
+    "dist/ crawl of 14 HTML files, 2026-12-02"
+   ],
+   "output_refs": [
+    "docs/seo/action-plan.md"
+   ],
+   "blocker": null,
+   "owner_decision_ref": null
+  },
+  {
+   "skill": "seo-plan",
+   "state": "not-applicable",
+   "reason": "Single owner and a short plan; sequencing lives in the action plan",
+   "evidence_refs": [],
+   "output_refs": [],
+   "blocker": null,
+   "owner_decision_ref": null
+  },
+  {
+   "skill": "seo-programmatic",
+   "state": "not-applicable",
+   "reason": "13 hand-written pages, no template-driven page system",
+   "evidence_refs": [],
+   "output_refs": [],
+   "blocker": null,
+   "owner_decision_ref": null
+  },
+  {
+   "skill": "seo-research",
+   "state": "completed",
+   "reason": "Query-family to page ownership mapped from site content; no volume or first-party query data, recorded as a limitation",
+   "evidence_refs": [
+    "dist/ crawl of 14 HTML files, 2026-12-02"
+   ],
+   "output_refs": [
+    "docs/seo/site-architecture.md"
+   ],
+   "blocker": null,
+   "owner_decision_ref": null
+  },
+  {
+   "skill": "seo-performance",
+   "state": "not-applicable",
+   "reason": "No baseline, tracking or comparison was requested; Search Console and analytics access were also unavailable (recorded in limitations)",
+   "evidence_refs": [],
+   "output_refs": [],
+   "blocker": null,
+   "owner_decision_ref": null
+  },
+  {
+   "skill": "seo-schema",
+   "state": "completed",
+   "reason": "ProfilePage added; SoftwareSourceCode for case studies; BlogPosting kept",
+   "evidence_refs": [
+    "dist/ crawl of 14 HTML files, 2026-12-02"
+   ],
+   "output_refs": [
+    "docs/seo/action-plan.md"
+   ],
+   "blocker": null,
+   "owner_decision_ref": null
+  },
+  {
+   "skill": "seo-sitemap",
+   "state": "completed",
+   "reason": "XML sitemap lastmod made truthful; sitemap.md added; drafts excluded",
+   "evidence_refs": [
+    "dist/sitemap.xml",
+    "dist/sitemap.md"
+   ],
+   "output_refs": [
+    "docs/seo/action-plan.md"
+   ],
+   "blocker": null,
+   "owner_decision_ref": null
+  },
+  {
+   "skill": "seo-technical",
+   "state": "completed",
+   "reason": "robots, canonical, 404 noindex, sitemap, favicon and Markdown delivery reviewed and fixed",
+   "evidence_refs": [
+    "dist/ crawl of 14 HTML files, 2026-12-02",
+    "worker/index.ts"
+   ],
+   "output_refs": [
+    "docs/seo/action-plan.md"
+   ],
+   "blocker": null,
+   "owner_decision_ref": null
+  },
+  {
+   "skill": "seo-video",
+   "state": "not-applicable",
+   "reason": "The case-study films are in-article demos, not watch pages; video indexing is not a goal (declined in the plan)",
+   "evidence_refs": [],
+   "output_refs": [],
+   "blocker": null,
+   "owner_decision_ref": null
+  },
+  {
+   "skill": "optimise-seo",
+   "state": "completed",
+   "reason": "Approved actions implemented locally and verified by build plus crawl; release not authorised",
+   "evidence_refs": [
+    "dist/ crawl of 14 HTML files, 2026-12-02"
+   ],
+   "output_refs": [
+    "docs/seo/action-plan.md"
+   ],
+   "blocker": null,
+   "owner_decision_ref": null
+  }
+ ],
+ "coverage_summary": "27 screened: 12 completed (seo, seo-research, seo-audit, seo-page, seo-technical, seo-content, seo-schema, seo-images, seo-sitemap, seo-architecture, seo-action-plan, optimise-seo); 15 not applicable to a 13-page personal portfolio with no measurement, AI-answer, commerce, local, video, news, agentic, programmatic, international, competitor or off-site scope requested.",
+ "limitations": [
+  "No first-party search data; no live delivery check of .md headers; release and provider operations not authorised"
+ ]
+}

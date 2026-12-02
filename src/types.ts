@@ -1,3 +1,6 @@
+/** The app colours, one token pair each in src/index.css (--color-tile-<tone> and -ink) */
+export type TileTone = 'navy' | 'mint' | 'salmon' | 'indigo' | 'pane' | 'ink' | 'paper' | 'amber' | 'white';
+
 export interface Project {
   id: string;
   title: string;
@@ -8,8 +11,6 @@ export interface Project {
   sections: CaseSection[];
   /** "Label | value" lines: the at-a-glance sheet */
   facts: { label: string; value: string }[];
-  /** "0:04 | Title" lines: moments in the film a reader can jump to */
-  scenes: { at: number; title: string }[];
   /** "What it is | url" lines; the write-up cites them in order as [1], [2] */
   notes: { text: string; url: string }[];
   tech: string[];
@@ -17,8 +18,15 @@ export interface Project {
   demoUrl?: string;
   /** Path under public/, e.g. "projects/nook.svg" */
   logo?: string;
+  /** A one-colour logo under public/. It is drawn in the tile's ink and casts a moving shadow (ProjectMark.tsx) */
+  mark?: string;
   /** One measured result, shown as the page's lead. Real numbers only; leave it out otherwise */
   outcome?: string;
+  /** The app colour of its tile and page band (DESIGN.md › Colour): navy, mint, salmon, indigo. Pane if unset */
+  tile: TileTone;
+  /** The measured result cut to a figure and a line, for the back of its tile. Only when `outcome` holds it */
+  figure?: string;
+  figureNote?: string;
   /** Listed first in Projects (`featured: true` in frontmatter) */
   featured?: boolean;
   /** A screenshot (.png, .jpg, .webp) or screen recording (.mp4, .webm) under public/, shown above the details */

@@ -1,32 +1,59 @@
 @import "tailwindcss";
 
 @theme {
-  /* Both faces are self-hosted (src/main.tsx, BlogPostView.tsx), so no third-party request sits in front of first paint */
-  --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
+  /* Self-hosted (src/main.tsx). Hanken carries text, Bricolage display type, Micro 5 only the name (DESIGN.md › Type) */
+  --font-sans: "Hanken Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", "Hanken Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-pixel: "Micro 5", ui-monospace, monospace;
   --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* Dark is the default: a neutral charcoal, lifted off pure black so long reading is easier on the eyes */
-  --color-bg: #040404;
-  --color-ink: #ececec;
-  /* Body is shedsgns.me's prose grey. Muted (greeting, labels, dates) is lifted from their #6e6e6e to pass AA at 4.8:1 */
-  --color-body: #b0b0b0;
-  --color-muted: #7a7a7a;
-  --color-line: rgba(255, 255, 255, 0.08);
-  --color-accent: #3B82F6;
+  /* Dark is the default: the Tiles ground, a neutral charcoal. Ratios are against bg */
+  --color-bg: #121214;
+  --color-ink: #F1F1EF; /* 16.5:1 */
+  --color-body: #C4C4C2; /* 10.7:1 */
+  --color-muted: #9B9B9F; /* 6.8:1 */
+  --color-line: rgba(241, 241, 239, 0.1);
+  /* Focus rings and the Skills tile only */
+  --color-accent: #E9A23B; /* 8.6:1 */
+
+  /* The tile slots' built-in colours, each with its own text colour. The palette script in index.html replaces
+     every slot on every page load (DESIGN.md › Colour); these show when it can't run */
+  --color-tile-navy: #2151AF;
+  --color-tile-navy-ink: #F9FAFD;
+  --color-tile-mint: #BDEFD3;
+  --color-tile-mint-ink: #032617;
+  --color-tile-salmon: #FDB89F;
+  --color-tile-salmon-ink: #2D1107;
+  --color-tile-indigo: #942464;
+  --color-tile-indigo-ink: #FFF8FB;
+  --color-tile-pane: #95BB81;
+  --color-tile-pane-ink: #0B1505;
+  --color-tile-ink: #C6B9E0;
+  --color-tile-ink-ink: #1D162A;
+  --color-tile-paper: #F5EBCE;
+  --color-tile-paper-ink: #271E06;
+  --color-tile-amber: #ECAE30;
+  --color-tile-amber-ink: #211300;
+  /* Play is always white: not a palette slot, so a refresh leaves it alone */
+  --color-tile-white: #FFFFFF;
+  --color-tile-white-ink: #17171A;
 }
 
 :root {
   color-scheme: dark;
+  /* Light tiles need an edge only where the ground is light too */
+  --tile-edge: transparent;
 }
 
 :root[data-theme='light'] {
   color-scheme: light;
-  --color-bg: #f6f7f9;
-  --color-ink: #15171a;
-  --color-body: #4f4f4f;
-  --color-muted: #707070;
-  --color-line: rgba(0, 0, 0, 0.08);
-  --color-accent: #2563EB;
+  --color-bg: #ECECE9;
+  --color-ink: #121214; /* 15.8:1 */
+  --color-body: #3F3F43; /* 8.9:1 */
+  --color-muted: #5E5E63; /* 5.5:1 */
+  --color-line: rgba(18, 18, 20, 0.12);
+  --color-accent: #8A5300; /* 5.3:1 */
+  --tile-edge: rgba(18, 18, 20, 0.2);
 }
 
 @layer base {
@@ -43,13 +70,21 @@
     position: relative;
   }
 
-
-
   #root {
     overflow-x: hidden;
     min-height: 100dvh;
     position: relative;
     z-index: 10;
+  }
+
+  /* Running text and section headings are 14px. In the base layer, so a class that sizes something on
+     purpose (the subtitle under the name, a 13px label, the case title) still wins */
+  p,
+  h2,
+  h3,
+  h4 {
+    font-size: 16px;
+    line-height: 26px;
   }
 
   button, a {
@@ -84,27 +119,36 @@
 }
 
 /*
- * Page margins. Fluid instead of stepped: the side margin grows with the screen from 20px on the smallest
- * phones to 32px from about 550px wide, the top from 64px to 120px with the screen's height, and none of
- * them ever sits under a notch, a rounded corner or the home indicator (index.html sets viewport-fit=cover).
- * The text column itself stays a reading measure: 540px, or 560px on phones and small tablets.
+ * Page margins, after qray.dev: 20px at the sides on phones and 32px from 640px wide, and none of them
+ * ever sits under a notch, a rounded corner or the home indicator (index.html sets viewport-fit=cover).
  * Everything that leaves the column (the games' stage, the film, the hero) works from the same tokens.
  */
 :root {
-  --gutter: clamp(20px, 4vw + 10px, 32px);
+  /* qray.dev's frame: a 672px page (max-w-2xl) with 20px sides on phones and 32px from 640px, so the
+     content is 608px wide, and paragraphs and rows inside it stop at 576px (max-w-xl) */
+  --gutter: 20px;
   --gutter-left: max(var(--gutter), env(safe-area-inset-left));
   --gutter-right: max(var(--gutter), env(safe-area-inset-right));
-  --column: 540px;
-  --page-top: calc(clamp(64px, 3vw + 7vh, 120px) + env(safe-area-inset-top));
+  /* The header, lists, film, games and run grid use all of it; on a phone it is the window less its sides */
+  --column: 640px;
+  /* Running prose stops here, about 72 characters a line at 16px */
+  --measure: 620px;
+  /* The site header sits this far from the top (after qray.dev's 36px), clear of a notch */
+  --header-top: max(28px, env(safe-area-inset-top));
+  /* Where a page's own content starts: the header row (32px) and the space under it. The pinned contents
+     rail on article pages lines up with this */
   --page-bottom: calc(clamp(72px, 8vh + 24px, 96px) + env(safe-area-inset-bottom));
-  /* The theme switch's corner, kept clear of the notch in landscape */
-  --corner-top: max(8px, env(safe-area-inset-top));
-  --corner-right: max(8px, env(safe-area-inset-right));
+}
+
+@media (min-width: 640px) {
+  :root {
+    --gutter: 32px;
+  }
 }
 
 @media (max-width: 720px) {
   :root {
-    --column: 560px;
+    --header-top: max(20px, env(safe-area-inset-top));
   }
 }
 
@@ -113,50 +157,32 @@
     width: 100%;
     max-width: calc(var(--column) + var(--gutter-left) + var(--gutter-right));
     margin-inline: auto;
-    padding: var(--page-top) var(--gutter-right) var(--page-bottom) var(--gutter-left);
+    padding: var(--header-top) var(--gutter-right) var(--page-bottom) var(--gutter-left);
   }
 
-  .theme-toggle {
-    top: var(--corner-top);
-    right: var(--corner-right);
+  /* Running prose only: the intro, a case study's lead and sections, a post's body. Rows, lists of work,
+     the stats and the run grid keep the column's full width */
+  .prose-flow > p,
+  .prose-flow > ul,
+  .prose-flow > ol,
+  .prose-flow > blockquote {
+    max-width: var(--measure);
   }
 
-  /* Resting hairline that fills with ink from the left on hover or focus */
+  /* The one link style: a resting hairline in muted (over 3:1, so it marks a link even inside ink text)
+     that fills with ink from the left on hover or focus */
   .link-line {
     position: relative;
     display: inline;
     color: var(--color-ink);
     background-image:
       linear-gradient(var(--color-ink), var(--color-ink)),
-      linear-gradient(var(--color-line), var(--color-line));
+      linear-gradient(var(--color-muted), var(--color-muted));
     background-size: 0% 1px, 100% 1px;
     background-position: 0 100%, 0 100%;
     background-repeat: no-repeat;
     padding-bottom: 1px;
     transition: background-size 0.38s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  /* Focus by colour: pointing at one entry in an index turns the other titles muted */
-  .focus-index .focus-title .link-line {
-    transition: background-size 0.38s cubic-bezier(0.22, 1, 0.36, 1), color 0.3s ease;
-  }
-
-  .focus-index:has(.focus-item:hover, .focus-item:focus-within)
-    .focus-item:not(:hover):not(:focus-within)
-    .focus-title
-    .link-line {
-    color: var(--color-muted);
-  }
-
-  /* A post this browser has started (Blog.tsx): the resting hairline is drawn in muted as far as the reader
-     got, under the ink that still fills on hover. Muted on the line colour is over 3:1 in both themes */
-  .has-read .link-line {
-    background-image:
-      linear-gradient(var(--color-ink), var(--color-ink)),
-      linear-gradient(var(--color-muted), var(--color-muted)),
-      linear-gradient(var(--color-line), var(--color-line));
-    background-size: 0% 1px, calc(var(--read, 0) * 100%) 1px, 100% 1px;
-    background-position: 0 100%, 0 100%, 0 100%;
   }
 
   :where(a, button):hover .link-line,
@@ -166,6 +192,16 @@
   button.link-line:hover,
   button.link-line:focus-visible {
     background-size: 100% 1px, 100% 1px;
+  }
+}
+
+/* A 44px tall tap target around one line of text, without moving its underline off the words */
+@utility hit-44 {
+  position: relative;
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -12px 0;
   }
 }
 
@@ -203,9 +239,8 @@
 }
 
 /*
- * Page changes (lib/viewTransition.ts). The page takes one small step along the path: going deeper, the old
- * page leaves to the left and the new one arrives from the right, as if you walked on; going back to the
- * index, the reverse, the way the reading path's walker turns round. The clicked title travels into the new
+ * Page changes (lib/viewTransition.ts). Going deeper, the old page leaves to the left and the new one arrives
+ * from the right; going back to the index, the reverse. The clicked title travels into the new
  * page's heading, so the eye never has to find it again. The theme switch and the notice hold still.
  * Browsers without View Transitions, and reduced motion, change page instantly as before.
  */
@@ -255,513 +290,47 @@
   height: 100%;
 }
 
-/* Named only while a page change runs, so these fixed pieces hold still instead of sliding with the page */
-:root[data-vt] .theme-toggle {
-  view-transition-name: theme-toggle;
-}
-
 :root[data-vt] .notice-anchor {
   view-transition-name: notice;
 }
 
-/* The hero walker (Walker.tsx) walks in place while the path slides under him. A 0.55s step covers 19.9 units
-   (23.5-unit legs at 25deg), so the track and tufts move exactly that far and the planted foot holds still */
-.walker {
-  --step: 0.55s;
-  display: block;
-  width: 176px;
-  height: auto;
-  overflow: hidden;
-}
-
-.walker-ground {
-  stroke: var(--color-muted);
-}
-
-.walker-figure {
-  stroke: var(--color-ink);
-  animation: walker-bob var(--step) ease-in-out infinite;
-}
-
-.walker-limb,
-.walker-forearm,
-.walker-shin {
-  transform-box: view-box;
-}
-
-/* The far-side arm and leg sit back in half-tone, which is all the depth a stick figure needs */
-.walker-arm-b,
-.walker-leg-b {
-  opacity: 0.45;
-}
-
-.walker-arm-a,
-.walker-arm-b {
-  transform-origin: 60px 24px;
-}
-
-.walker-forearm {
-  transform-origin: 60px 33px;
-}
-
-.walker-leg-a,
-.walker-leg-b {
-  transform-origin: 60px 40px;
-}
-
-.walker-shin {
-  transform-origin: 60px 52px;
-}
-
-/* Resting pose, mid-stride: what reduced motion and print show */
-.walker-leg-a { transform: rotate(-18deg); }
-.walker-leg-b { transform: rotate(16deg); }
-.walker-leg-b .walker-shin { transform: rotate(10deg); }
-.walker-arm-a { transform: rotate(14deg); }
-.walker-arm-b { transform: rotate(-14deg); }
-.walker-forearm { transform: rotate(-12deg); }
-
-.walker-leg-a,
-.walker-leg-b {
-  animation: walker-thigh calc(var(--step) * 2) infinite;
-}
-
-.walker-shin {
-  animation: walker-shin calc(var(--step) * 2) infinite;
-}
-
-.walker-arm-a,
-.walker-arm-b {
-  animation: walker-arm calc(var(--step) * 2) ease-in-out infinite;
-}
-
-.walker-forearm {
-  animation: walker-forearm calc(var(--step) * 2) ease-in-out infinite;
-}
-
-/* The far side runs half a cycle behind the near side */
-.walker-leg-b,
-.walker-arm-b,
-.walker-leg-b .walker-shin,
-.walker-arm-b .walker-forearm {
-  animation-delay: calc(var(--step) * -1);
-}
-
-.walker-track {
-  animation: walker-track var(--step) linear infinite;
-}
-
-.walker-tufts {
-  animation: walker-tufts calc(var(--step) * 200 / 19.9) linear infinite;
-}
-
-.walker-paused * {
-  animation-play-state: paused;
-}
-
-/* Stance (0 to 50%) is linear so the planted foot moves back at exactly ground speed; the swing eases */
-@keyframes walker-thigh {
-  0% { transform: rotate(-25deg); animation-timing-function: linear; }
-  50% { transform: rotate(25deg); animation-timing-function: ease-in-out; }
-  100% { transform: rotate(-25deg); }
-}
-
-@keyframes walker-shin {
-  0% { transform: rotate(0deg); }
-  40% { transform: rotate(4deg); }
-  52% { transform: rotate(24deg); }
-  68% { transform: rotate(52deg); }
-  86% { transform: rotate(8deg); }
-  100% { transform: rotate(0deg); }
-}
-
-@keyframes walker-arm {
-  0%, 100% { transform: rotate(22deg); }
-  50% { transform: rotate(-22deg); }
-}
-
-@keyframes walker-forearm {
-  0%, 100% { transform: rotate(-6deg); }
-  50% { transform: rotate(-26deg); }
-}
-
-@keyframes walker-bob {
-  0%, 100% { transform: translateY(0.7px); }
-  50% { transform: translateY(-0.7px); }
-}
-
-@keyframes walker-track {
-  to { stroke-dashoffset: 19.9; }
-}
-
-@keyframes walker-tufts {
-  to { transform: translateX(-200px); }
-}
-
-@media (max-width: 720px) {
-  .walker {
-    width: 160px;
-  }
-}
-
-/* His sky follows Hyderabad's clock (Walker.tsx): a sun by day and his shadow falling away from it; a
-   moon, a few stars and a lantern in his hand by night. All in ink, so it holds in both themes */
-.walker-sun,
-.walker-lantern {
-  stroke: var(--color-ink);
-}
-
-.walker-moon,
-.walker-flame,
-.walker-star {
-  fill: var(--color-ink);
-  stroke: none;
-}
-
-.walker-star {
-  opacity: 0.6;
-}
-
-/* Every third star twinkles, slowly and out of step with the others */
-.walker-star-twinkle {
-  animation: walker-twinkle 3.6s ease-in-out infinite;
-}
-
-@keyframes walker-twinkle {
-  0%, 100% { opacity: 0.65; }
-  50% { opacity: 0.15; }
-}
-
-.walker-shadow {
-  stroke: var(--color-muted);
-  opacity: 0.45;
-}
-
-/* After 40 seconds without input he sits on a stone, elbows on his knees and chin in his hand. The path
-   stops with him. Walker.tsx eases him into and out of the pose from wherever his stride was */
-.walker-stone {
-  stroke: var(--color-muted);
-  opacity: 0;
-  transition: opacity 0.4s ease-out;
-}
-
-.walker-resting .walker-stone {
-  opacity: 1;
-}
-
-.walker-resting .walker-figure,
-.walker-resting .walker-limb,
-.walker-resting .walker-forearm,
-.walker-resting .walker-shin {
-  animation: none;
-}
-
-.walker-resting .walker-track,
-.walker-resting .walker-tufts,
-.walker-resting .walker-star-twinkle,
-.walker-standing .walker-figure,
-.walker-standing .walker-limb,
-.walker-standing .walker-forearm,
-.walker-standing .walker-shin,
-.walker-standing .walker-track,
-.walker-standing .walker-tufts {
-  animation-play-state: paused;
-}
-
-.walker-resting .walker-figure { transform: translateY(18px); }
-.walker-resting .walker-leg-a { transform: rotate(-100deg); }
-.walker-resting .walker-leg-a .walker-shin { transform: rotate(58deg); }
-.walker-resting .walker-leg-b { transform: rotate(-92deg); }
-.walker-resting .walker-leg-b .walker-shin { transform: rotate(52deg); }
-.walker-resting .walker-arm-a { transform: rotate(-45deg); }
-.walker-resting .walker-arm-a .walker-forearm { transform: rotate(-158deg); }
-.walker-resting .walker-arm-b { transform: rotate(-58deg); }
-.walker-resting .walker-arm-b .walker-forearm { transform: rotate(30deg); }
-
-/* Tapping the walker (Walker.tsx) stops him mid-stride: legs, ground and the far arm hold where they are,
-   and the near arm comes up to wave. With reduced motion the arm simply stays raised */
-.walker-button {
-  display: block;
-  padding: 0;
-  border: 0;
-  background: none;
-  border-radius: 8px;
-  cursor: pointer;
-}
-
-.walker-waving .walker-figure,
-.walker-waving .walker-leg-a,
-.walker-waving .walker-leg-b,
-.walker-waving .walker-shin,
-.walker-waving .walker-arm-b,
-.walker-waving .walker-arm-b .walker-forearm,
-.walker-waving .walker-track,
-.walker-waving .walker-tufts {
-  animation-play-state: paused;
-}
-
-.walker-waving .walker-arm-a {
-  transform: rotate(-122deg);
-  animation: walker-wave 0.3s ease-in-out infinite alternate;
-}
-
-.walker-waving .walker-arm-a .walker-forearm {
-  transform: rotate(-30deg);
-  animation: walker-wave-hand 0.3s ease-in-out infinite alternate;
-}
-
-/* The arm lifts forward and out beside the head, never across the face; the hand does the waving */
-@keyframes walker-wave {
-  from { transform: rotate(-114deg); }
-  to { transform: rotate(-130deg); }
-}
-
-@keyframes walker-wave-hand {
-  from { transform: rotate(-12deg); }
-  to { transform: rotate(-48deg); }
-}
-
-/* The same walker on the 404 page (LostWalker.tsx): stopped where the path breaks off, scratching his
-   head in short bursts, a question mark rising and fading over him */
-.lost-figure {
-  animation: none;
-}
-
-.lost-head,
-.lost-scratch {
-  transform-box: view-box;
-}
-
-.lost-head {
-  transform-origin: 96px 25px;
-  animation: lost-tilt 3.2s ease-in-out infinite;
-}
-
-.lost-scratch {
-  transform-origin: 104px 24px;
-  animation: lost-scratch 2.4s ease-in-out infinite;
-}
-
-.lost-question {
-  fill: var(--color-ink);
-  stroke: none;
-  font-family: var(--font-sans);
-  animation: lost-question 3.2s ease-in-out infinite;
-}
-
-@keyframes lost-tilt {
-  0%, 100% { transform: rotate(0deg); }
-  45%, 70% { transform: rotate(-8deg); }
-}
-
-@keyframes lost-scratch {
-  0%, 40%, 100% { transform: rotate(0deg); }
-  8%, 24% { transform: rotate(-16deg); }
-  16%, 32% { transform: rotate(4deg); }
-}
-
-@keyframes lost-question {
-  0%, 15% { opacity: 0; transform: translateY(3px); }
-  35%, 75% { opacity: 1; transform: none; }
-  95%, 100% { opacity: 0; transform: translateY(-2px); }
-}
-
-/* The reading path on blog posts (ReadingPath.tsx): pinned to the top of the screen once the title has
-   scrolled away, lined up with the reading column, on a band of bg that fades out below the path */
-.reading-path {
+/* Reading progress on blog posts (ReadingProgress.tsx): a thin bar along the top of the screen once the title
+   has scrolled away, filled to how far down the post you are */
+.reading-bar {
+  --at: 0;
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
   z-index: 40;
-  padding-top: max(14px, env(safe-area-inset-top));
-  padding-bottom: 22px;
-  background: linear-gradient(var(--color-bg) calc(100% - 18px), transparent);
+  height: 4px;
+  background: var(--color-line);
   opacity: 0;
-  transform: translateY(-8px);
+  transition: opacity 0.3s ease-out;
   pointer-events: none;
-  transition: opacity 0.35s ease-out, transform 0.35s ease-out;
 }
 
-.reading-path[data-on] {
+.reading-bar[data-on] {
   opacity: 1;
-  transform: none;
 }
 
-.reading-path-track {
-  position: relative;
-  width: min(540px, calc(100% - 60px));
-  height: 44px;
-  margin: 0 auto;
-  /* The path comes in from nothing on the left, like the hero's */
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 7%);
-  mask-image: linear-gradient(to right, transparent, #000 7%);
+.reading-bar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--color-ink);
+  transform: scaleX(var(--at));
+  transform-origin: left;
 }
 
-/* On phones the track stops short of the theme toggle in the top-right corner */
-@media (max-width: 720px) {
-  .reading-path-track {
-    width: auto;
-    margin: 0 calc(var(--corner-right) + 50px) 0 var(--gutter-left);
+@media (prefers-reduced-motion: reduce) {
+  .reading-bar {
+    transition: none;
   }
 }
 
-.reading-path-line,
-.reading-path-dashes {
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 1px;
-}
-
-.reading-path-line {
-  bottom: 1px;
-  background: var(--color-muted);
-}
-
-.reading-path-dashes {
-  bottom: -4px;
-  background: repeating-linear-gradient(90deg, var(--color-muted) 0 5px, transparent 5px 15px);
-  opacity: 0.6;
-}
-
-.reading-path-marker {
-  position: absolute;
-  bottom: 2px;
-  width: 1px;
-  height: 5px;
-  background: var(--color-muted);
-}
-
-.reading-walker {
-  /* The hero's step length in time; his walk cycle is measured in it (see .walker) */
-  --step: 0.55s;
-  position: absolute;
-  left: 0;
-  bottom: 1px;
-  width: 21px;
-  height: 40px;
-  transition: opacity 0.3s ease-out;
-}
-
-.reading-walker svg {
-  display: block;
-  overflow: visible;
-}
-
-/* The hero's stride, held paused: ReadingPath.tsx sets its time from how far he has walked */
-.reading-walker .walker-figure,
-.reading-walker .walker-limb,
-.reading-walker .walker-forearm,
-.reading-walker .walker-shin {
-  animation-play-state: paused;
-}
-
-/* Each step leaves a small print on the path that fades behind him */
-.reading-prints {
-  position: absolute;
-  inset: 0;
-}
-
-.reading-print {
-  position: absolute;
-  bottom: 1px;
-  width: 3px;
-  height: 1.5px;
-  border-radius: 1px;
-  background: var(--color-ink);
-  animation: reading-print 2.4s ease-out forwards;
-}
-
-@keyframes reading-print {
-  from { opacity: 0.7; }
-  to { opacity: 0; }
-}
-
-/* Scrolling back up turns him round to face where he came from */
-.reading-walker-back svg {
-  transform: scaleX(-1);
-}
-
-.reading-park {
-  position: absolute;
-  right: 0;
-  bottom: 1px;
-  overflow: visible;
-}
-
-.reading-park-iron {
-  stroke: var(--color-muted);
-}
-
-.reading-lamp-bulb {
-  fill: none;
-  stroke: var(--color-muted);
-  stroke-width: 1;
-  transition: fill 0.4s ease-out, stroke 0.4s ease-out;
-}
-
-.reading-lamp-light {
-  stroke: var(--color-ink);
-  opacity: 0;
-  transition: opacity 0.6s ease-out 0.2s;
-}
-
-.reading-seated {
-  stroke: var(--color-ink);
-  opacity: 0;
-}
-
-/* Arriving: he turns round to face back along the path, then sits; the seated figure settles onto the bench */
-.reading-walker svg {
-  transition: transform 0.18s ease-out;
-}
-
-.reading-path[data-done] .reading-walker {
-  opacity: 0;
-  transition: opacity 0.2s ease-out 0.22s;
-}
-
-.reading-path[data-done] .reading-walker svg {
-  transform: scaleX(-1);
-}
-
-.reading-seated {
-  transform: translateY(-3px);
-  transition: opacity 0.3s ease-out 0.34s, transform 0.4s cubic-bezier(0.3, 1.4, 0.6, 1) 0.34s;
-}
-
-.reading-path[data-done] .reading-seated {
-  opacity: 1;
-  transform: none;
-}
-
-.reading-path[data-done] .reading-lamp-light {
-  opacity: 0.55;
-}
-
-.reading-path[data-done] .reading-lamp-bulb {
-  fill: var(--color-ink);
-  stroke: var(--color-ink);
-}
-
-/* Settled with his book, he idly swings the crossed foot */
-.reading-foot {
-  transform-box: view-box;
-  transform-origin: 27.4px 26.6px;
-}
-
-.reading-path[data-done] .reading-foot {
-  animation: reading-foot 1.6s ease-in-out infinite alternate;
-}
-
-@keyframes reading-foot {
-  from { transform: rotate(-6deg); }
-  to { transform: rotate(10deg); }
-}
-
-/* Notice (Notice.tsx): one line of plain text at the top of the screen that confirms what a shortcut or the
-   walker did. It fades in, holds, and fades out; no shape, no icon, no spring */
+/* Notice (Notice.tsx): one line of plain text at the top of the screen that confirms what a shortcut or a
+   button did. It fades in, holds, and fades out; no shape, no icon, no spring */
 .notice-anchor {
   position: fixed;
   top: max(12px, env(safe-area-inset-top));
@@ -835,28 +404,16 @@
     animation: none;
   }
 
-  .walker * {
-    animation: none !important;
-  }
-
   .notice,
-  .notice-leaving,
-  .reading-walker *,
-  .reading-foot {
+  .notice-leaving {
     animation: none !important;
-  }
-
-  .reading-walker svg,
-  .reading-seated {
-    transition: none;
   }
 
   .keycap {
     transition: none;
   }
 
-  .link-line,
-  .focus-index .focus-title .link-line {
+  .link-line {
     transition: none;
   }
 }
@@ -934,10 +491,9 @@ pre::-webkit-scrollbar-thumb:hover {
 
   /* Hide interactive fixed chrome and animations */
   .skip-link,
-  nav,
-  button[aria-label*="mode"],
-  .no-print,
-  .print\:hidden {
+nav,
+button[aria-label*="mode"],
+.print\:hidden {
     display: none !important;
   }
 
@@ -945,10 +501,6 @@ pre::-webkit-scrollbar-thumb:hover {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;
-  }
-
-  .walker * {
-    animation: none !important;
   }
 
   .link-line {
@@ -964,27 +516,24 @@ pre::-webkit-scrollbar-thumb:hover {
   }
 }
 
-/* Games (src/components/games): the whole stage is the control, and the one thing on the page that leaves
-   the reading column (owner request, November 2026). Every game shares one 700 by 400 stage (owner
-   request, November 2026), so switching games never moves the page and a new game has one shape to
-   design for. Up to 700px wide, centred on the column; edge to edge on phones; and on short screens it
-   shrinks, keeping its shape, so the stage, score and rules fit in view together. Sized in CSS, so the
-   prerendered page reserves the space before the canvas draws. Touch is fully captured on the stage, so
-   a held finger that wobbles stays a hold instead of a scroll; the page still scrolls from the text
-   above and below it */
+/* Games (src/components/games): the whole stage is the control. Every game shares one 7 by 4 stage, so
+   switching games never moves the page. It fills the Play tile's stage box, and on short screens it shrinks,
+   keeping its shape, so the stage, score and rules fit in view together. Sized in CSS, so the prerendered page
+   reserves the space before the canvas draws. Touch is fully captured on the stage, so a held finger that
+   wobbles stays a hold instead of a scroll */
 .game {
   container-type: inline-size;
 }
 
 .game-stage {
-  /* The room the screen gives: its width less the gutters, and its height less the score and rules */
-  --stage-room: min(calc(100vw - var(--gutter-left) - var(--gutter-right)), max(280px, calc((100svh - 240px) * 7 / 4)));
-  --stage-width: min(700px, var(--stage-room));
+  --stage-width: min(100cqi, max(280px, calc((100svh - 240px) * 7 / 4)));
   display: block;
   width: var(--stage-width);
   max-width: none;
   aspect-ratio: 7 / 4;
   margin-inline: calc((100% - var(--stage-width)) / 2);
+  border-radius: calc(var(--tile-r) - 6px);
+  background: var(--cell-bg);
   cursor: pointer;
   touch-action: none;
   user-select: none;
@@ -996,13 +545,6 @@ pre::-webkit-scrollbar-thumb:hover {
 @media (hover: none), (pointer: coarse) {
   .key-hint {
     display: none;
-  }
-}
-
-/* Phones: edge to edge, the column's gutter given back on both sides */
-@media (max-width: 720px) {
-  .game-stage {
-    --stage-room: min(100vw, max(280px, calc((100svh - 240px) * 7 / 4)));
   }
 }
 
@@ -1045,129 +587,223 @@ pre::-webkit-scrollbar-thumb:hover {
   background: color-mix(in srgb, var(--color-ink) 4%, transparent);
 }
 
-/* Case studies (/work/:slug) only: a small type scale of their own (owner request, November 2026). The
-   rest of the site keeps one 15px size; a long case study needs a clear way in. Title 26 / lead 18 /
-   body 15, about a 1.2 step each, all Inter. Blog posts are untouched */
-[data-case] h1 {
-  font-size: 30px;
-  line-height: 36px;
-  font-weight: 600;
-  letter-spacing: -0.022em;
+/* ── Reading pages (Article.tsx): rows on the plain ground under the band, each section's name in the margin
+   beside its text, a hairline between them. The left edge lines up with the band's words ── */
+.reading {
+  width: var(--wide-w);
+  margin-inline: calc((100% - var(--wide-w)) / 2);
+  min-width: 0;
 }
 
-/* The header, centred like a product page: icon, name, what it is, then the dateline */
-header[data-case] {
-  align-items: center;
-  text-align: center;
-  padding-bottom: 36px;
+.row {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 640px);
+  column-gap: 40px;
+  padding: 36px 28px;
+  min-width: 0;
+  scroll-margin-top: 16px;
 }
 
-.case-title {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 14px;
+.row + .row {
+  border-top: 1px solid var(--color-line);
 }
 
-.case-logo {
-  width: 56px;
-  height: 56px;
+.row:first-child {
+  padding-top: 0;
 }
 
-.case-summary,
-.case-dateline {
+.row-head {
+  grid-column: 1;
+  position: sticky;
+  top: var(--header-top);
+  align-self: start;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 19px;
+  line-height: 26px;
+  letter-spacing: -0.01em;
+  color: var(--color-ink);
+}
+
+.row-body {
+  grid-column: 2;
+  min-width: 0;
+  font-size: 16px;
+  line-height: 27px;
+}
+
+/* The film runs the full width of the page */
+.row-wide {
   display: block;
 }
 
-.case-summary {
-  color: var(--color-body);
-}
-
-.case-dateline {
-  margin-top: 2px;
-  font-size: 13px;
-  line-height: 19px;
-}
-
-/* Inter, set for reading (case studies only): open digits (ss01), the tailed l (cv05) and round quotes and
-   commas (ss03) make long text calmer than the UI cut; lines are balanced to avoid single-word last lines */
-[data-case] {
-  font-feature-settings: 'ss01', 'cv05', 'ss03';
-}
-
-[data-case] p,
-[data-case] li {
+/* The first thing read: larger, in the display face */
+.row-lead .row-body p {
+  font-family: var(--font-display);
+  font-weight: 350;
+  font-size: 26px;
+  line-height: 36px;
+  letter-spacing: -0.015em;
+  color: var(--color-ink);
+  text-align: left;
+  hyphens: manual;
   text-wrap: pretty;
 }
 
-.case-lead {
-  font-size: 19px;
-  line-height: 29px;
-  letter-spacing: -0.008em;
-}
-
-/* Case prose a step up from the site's 15px: these pages are read, not scanned */
-[data-case] .prose-flow {
-  font-size: 16px;
-  line-height: 26px;
-}
-
-/* Section labels in ink and medium weight: read as labels, not as muted asides */
-[data-case] h2 {
+.post-quote {
+  font-family: var(--font-display);
+  font-weight: 350;
+  font-size: 22px;
+  line-height: 31px;
   color: var(--color-ink);
-  font-weight: 500;
 }
 
-@media (max-width: 720px) {
-  [data-case] h1 {
-    font-size: 26px;
-    line-height: 32px;
-  }
-
-  .case-logo {
-    width: 48px;
-    height: 48px;
-  }
-
-  /* On phones the lead stays ragged (justifying so few large words a line opens wide gaps), a size smaller
-     so lines carry more words, with the line breaks evened out */
-  .case-lead {
-    font-size: 16.5px;
-    line-height: 25px;
-  }
-
-  .case-lead p {
-    text-wrap: pretty;
-  }
-
-  [data-case] .prose-flow {
-    font-size: 15.5px;
-    line-height: 25px;
-  }
-}
-
-/* Chapter labels carry their number in muted figures, so the case study reads as a sequence and the
-   contents rail matches it */
-.case-chapter {
-  display: inline-flex;
+.row.next {
   align-items: baseline;
-  gap: 12px;
+  color: var(--color-ink);
+  text-decoration: none;
+  border-top: 1px solid var(--color-line);
 }
 
-.case-chapter-n {
+.next .row-head {
+  position: static;
   color: var(--color-muted);
-  font-weight: 400;
 }
 
-/* With room to spare, the numbers hang in the margin so every title starts on the text's left edge */
-@media (min-width: 900px) {
-  .case-chapter {
-    position: relative;
+.next-title {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: 40px;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+  text-underline-offset: 6px;
+  text-decoration-thickness: 1px;
+}
+
+.next-line {
+  display: block;
+  margin-top: 6px;
+  font-size: 15px;
+  line-height: 23px;
+  color: var(--color-muted);
+}
+
+.next:focus-visible .next-title {
+  text-decoration-line: underline;
+}
+
+@media (hover: hover) {
+  .next:hover .next-title {
+    text-decoration-line: underline;
+  }
+}
+
+@media (max-width: 900px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 12px;
+    padding: 28px 4px;
   }
 
-  .case-chapter-n {
-    position: absolute;
-    right: calc(100% + 14px);
+  .row-head,
+  .row-body {
+    grid-column: 1;
+  }
+
+  .row-head {
+    position: static;
+  }
+
+  .row-lead .row-body p {
+    font-size: 21px;
+    line-height: 30px;
+  }
+
+  .next-title {
+    font-size: 30px;
+  }
+}
+
+/* ── A case study's facts, inside its band (ProjectView.tsx): the measured result set large, then ruled lines.
+   Everything is the band's own ink, so the page wears one colour ── */
+.band-meta:has(.spec) {
+  max-width: none;
+  align-self: stretch;
+  align-items: stretch;
+}
+
+.spec {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px 48px;
+  margin-top: 26px;
+  padding-top: 22px;
+  border-top: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+}
+
+.spec[data-result] {
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+}
+
+.spec-result .spec-figure {
+  font-family: var(--font-display);
+  font-weight: 200;
+  font-size: clamp(64px, 9cqi, 120px);
+  line-height: 0.95;
+  letter-spacing: -0.05em;
+}
+
+.spec-result .spec-outcome {
+  max-width: 34ch;
+  margin-top: 10px;
+  font-size: 16px;
+  line-height: 23px;
+  text-wrap: pretty;
+}
+
+.spec-lines {
+  margin: 0;
+}
+
+.spec-lines > div {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  gap: 16px;
+  padding: 11px 0;
+}
+
+.spec-lines > div + div {
+  border-top: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+}
+
+.spec-lines > div:first-child {
+  padding-top: 0;
+}
+
+.spec-lines dt {
+  font-size: 13px;
+  line-height: 22px;
+  font-weight: 700;
+}
+
+.spec-lines dd {
+  margin: 0;
+  min-width: 0;
+  font-size: 15px;
+  line-height: 22px;
+  overflow-wrap: break-word;
+}
+
+@media (max-width: 760px) {
+  .spec[data-result] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .spec-lines > div {
+    grid-template-columns: 82px minmax(0, 1fr);
+    gap: 12px;
   }
 }
 
@@ -1175,18 +811,23 @@ header[data-case] {
 .case-runin {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 18px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .case-runin-head {
+  display: block;
+  margin-bottom: 2px;
   color: var(--color-ink);
-  font-weight: 500;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 18px;
+  line-height: 25px;
 }
 
-/* A source reference: a small raised number, linking to the list under Details */
+/* A source reference: a small raised number, linking to the list under Sources */
 .case-ref {
   font-size: 0.68em;
   line-height: 0;
@@ -1215,7 +856,7 @@ header[data-case] {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  margin: 18px 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
@@ -1232,50 +873,568 @@ header[data-case] {
   color: var(--color-muted);
 }
 
-.case-sources li.case-sources-label {
-  display: block;
-  color: var(--color-muted);
-}
-
 /* Arriving from a reference: its number turns ink */
 .case-sources li:target .case-sources-n {
   color: var(--color-ink);
 }
 
-/* At a glance: a spec sheet, label in muted on the left and the fact beside it. Stacks on narrow phones */
-.case-sheet {
+/* A project's logo and its own silhouette cast behind it (ProjectMark.tsx). The logo is the file as a mask in
+   the tile's ink; the three shadows are the same shape in a darker mix of the tile's own colour, so they read as
+   cast shadows on rich and pale tiles alike, never as a glow. --k is each one's depth */
+.mark {
+  --size: 96px;
+  position: relative;
+  display: block;
+  width: var(--size);
+  height: var(--size);
+  isolation: isolate;
+}
+
+.mark i,
+.mark b {
+  position: absolute;
+  inset: 0;
+  mask: var(--shape) center / contain no-repeat;
+  -webkit-mask: var(--shape) center / contain no-repeat;
+}
+
+.mark b {
+  background: var(--tile-fg);
+}
+
+.mark i {
+  background: color-mix(in oklab, var(--tile-bg), black 42%);
+  opacity: calc(1 - var(--k) * 0.26);
+  translate: calc(var(--k) * 5%) calc(var(--k) * 6%);
+  animation: mark-swing 2.4s ease-in-out 2;
+}
+
+/* sieve's shadows drop straight down, as through its mesh; dropster's turn a little, as its ring does */
+.mark-sieve i {
+  translate: calc(var(--k) * 2%) calc(var(--k) * 7%);
+  animation-name: mark-sift;
+}
+
+.mark-dropster i {
+  rotate: calc(var(--k) * 6deg);
+}
+
+@keyframes mark-swing {
+  0%, 100% { translate: calc(var(--k) * 5%) calc(var(--k) * 6%); }
+  35% { translate: calc(var(--k) * -5%) calc(var(--k) * 6%); rotate: calc(var(--k) * -5deg); }
+  70% { translate: calc(var(--k) * 7%) calc(var(--k) * 1%); }
+}
+
+@keyframes mark-sift {
+  0%, 100% { translate: calc(var(--k) * 2%) calc(var(--k) * 7%); }
+  35% { translate: calc(var(--k) * -3%) calc(var(--k) * 3%); }
+  70% { translate: calc(var(--k) * 4%) calc(var(--k) * 10%); }
+}
+
+/* In a tile the shadow moves while the live tiles play, and the Pause button stops it with them */
+.t-mark {
+  --size: clamp(56px, 32cqi, 92px);
+  grid-area: ico;
+  align-self: start;
+  margin: 2px 0 22px;
+}
+
+.tiles .mark i {
+  animation-iteration-count: infinite;
+  animation-duration: 6s;
+}
+
+.tiles[data-still] .mark i {
+  animation-play-state: paused;
+}
+
+/* In a band it plays twice, under five seconds, then rests; pointing at the logo plays it again */
+.band-mark {
+  --size: clamp(96px, 13cqi, 168px);
+  position: absolute;
+  right: 11cqi;
+  top: 108px;
+}
+
+@media (hover: hover) {
+  .band-mark:hover i {
+    animation: mark-replay 2.4s ease-in-out infinite;
+  }
+}
+
+@keyframes mark-replay {
+  0%, 100% { translate: calc(var(--k) * 5%) calc(var(--k) * 6%); }
+  50% { translate: calc(var(--k) * -5%) calc(var(--k) * 6%); }
+}
+
+@media (max-width: 780px) {
+  .band-mark {
+    position: relative;
+    right: auto;
+    top: auto;
+    margin: 22px 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mark i {
+    animation: none !important;
+  }
+}
+
+@media print {
+  .mark {
+    display: none;
+  }
+}
+
+/* ── Nested tiles: a parent tile that holds smaller ones. Inner surfaces are either the parent's cell tint
+   (checked with the palette) or a whole tile colour of their own ── */
+.t.nest {
   display: flex;
   flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+}
+
+.nest-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 12px;
+  min-height: 44px;
+  padding: 0 8px;
+  border-radius: calc(var(--tile-r) - 8px);
+  color: inherit;
+  text-decoration: none;
+}
+
+.nest-title {
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: 30px;
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+
+.nest-more {
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.nest-posts,
+.nest-groups {
+  flex: 1;
+  display: grid;
   gap: 6px;
   margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.case-sheet > div {
+.nest-posts {
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  grid-template-rows: auto auto;
+}
+
+.nest-posts li:first-child {
+  grid-row: span 2;
+}
+
+.nest-groups {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.nest li {
   display: grid;
-  grid-template-columns: 104px minmax(0, 1fr);
-  column-gap: 16px;
+  min-width: 0;
 }
 
-.case-sheet dt {
+.sub {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 12px;
+  border-radius: calc(var(--tile-r) - 8px);
+  background: color-mix(in srgb, var(--tile-fg) 7%, var(--tile-bg));
+  color: var(--tile-fg);
+  text-decoration: none;
+  transition: transform 0.18s var(--ease-out);
+}
+
+.nest-groups .sub {
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--tile-bg);
+}
+
+.sub:active {
+  transform: scale(0.965);
+}
+
+@media (hover: hover) {
+  .sub:hover {
+    transform: scale(0.98);
+  }
+}
+
+.sub:focus-visible {
+  transform: scale(0.98);
+}
+
+.sub:focus-visible,
+.nest-head:focus-visible {
+  outline: 3px solid var(--tile-fg);
+  outline-offset: -3px;
+}
+
+.sub-k {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  color: color-mix(in srgb, var(--tile-fg) 84%, var(--tile-bg));
+}
+
+.sub-title {
+  font-family: var(--font-display);
+  font-size: 16px;
+  line-height: 1.18;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.nest-posts li:first-child .sub {
+  justify-content: flex-end;
+}
+
+.nest-posts li:first-child .sub-title {
+  font-weight: 350;
+  font-size: clamp(20px, 4.6cqi, 28px);
+}
+
+.sub-text {
+  display: none;
+  font-size: 13px;
+  line-height: 17px;
+  color: color-mix(in srgb, var(--tile-fg) 90%, var(--tile-bg));
+}
+
+.nest-posts li:first-child .sub-text {
+  display: block;
+}
+
+.sub-logos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.sub-logos i {
+  width: 18px;
+  aspect-ratio: 1;
+  background: currentColor;
+  mask: var(--logo) center / contain no-repeat;
+  -webkit-mask: var(--logo) center / contain no-repeat;
+}
+
+@media (max-width: 520px) {
+  .nest-posts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .nest-posts li:first-child {
+    grid-row: auto;
+  }
+}
+
+/* Chips under a band's words: jumps on /writing, filters on /stack. They get the band's full width */
+.band-meta:has(.band-pills) {
+  max-width: none;
+}
+
+.band-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.band .chip[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 2.5px currentColor;
+  font-weight: 600;
+}
+
+/* ── /writing: a parent tile per category, its name down the side and a tile per post ── */
+.panel.group {
+  display: grid;
+  grid-template-columns: minmax(0, 190px) minmax(0, 1fr);
+  gap: 14px 20px;
+  padding: 12px;
+}
+
+.group-head {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 8px 6px;
+}
+
+.group-title {
+  font-family: var(--font-display);
+  font-weight: 250;
+  font-size: 44px;
+  line-height: 0.98;
+  letter-spacing: -0.04em;
+  overflow-wrap: anywhere;
+}
+
+.group-posts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: var(--gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+a.cell.post {
+  min-height: 0;
+  gap: 10px;
+  padding: 14px 16px 16px;
+}
+
+.post-date {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.post-day {
+  font-family: var(--font-display);
+  font-weight: 250;
+  font-size: 48px;
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+}
+
+.post-month {
+  font-size: 13px;
+  font-weight: 500;
   color: var(--color-muted);
 }
 
-.case-sheet dd {
-  margin: 0;
-  min-width: 0;
-  /* Links carry <wbr> after each slash; only a single over-long word may break anywhere */
-  overflow-wrap: break-word;
-  text-align: left;
-  hyphens: manual;
+.post .cell-title {
+  font-size: 21px;
+  line-height: 25px;
 }
 
-@media (max-width: 359.98px) {
-  .case-sheet {
-    gap: 10px;
+.post .cell-sub {
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.post .cell-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 10px;
+}
+
+.post-new {
+  padding: 1px 9px;
+  border-radius: 999px;
+  border: 1.5px solid currentColor;
+  color: var(--color-ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+@media (max-width: 720px) {
+  .panel.group {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .case-sheet > div {
-    grid-template-columns: minmax(0, 1fr);
+  .group-head {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: baseline;
+    padding: 6px 4px 0;
+  }
+
+  .group-title {
+    font-size: 36px;
+  }
+}
+
+/* ── /stack: one board holding a smaller tile per group, each a set of compact tool rows ── */
+.board {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--gap);
+  width: var(--wide-w);
+  margin: 0 calc((100% - var(--wide-w)) / 2);
+  padding: var(--gap);
+  border-radius: var(--tile-r);
+  background: var(--tile-bg);
+  box-shadow: inset 0 0 0 1px var(--tile-line, transparent);
+}
+
+.module {
+  /* Links and rules inside take the module's own ink, as inside a panel */
+  --color-ink: var(--tile-fg);
+  --color-muted: color-mix(in srgb, var(--tile-fg) 84%, var(--tile-bg));
+  --color-line: color-mix(in srgb, var(--tile-fg) 30%, var(--tile-bg));
+  --color-accent: var(--tile-fg);
+  grid-column: span 5;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 12px;
+  border-radius: calc(var(--tile-r) - 6px);
+  background: var(--tile-bg);
+  color: var(--tile-fg);
+  box-shadow: inset 0 0 0 1px var(--tile-line, transparent);
+  scroll-margin-top: 16px;
+  container-type: inline-size;
+}
+
+.module:nth-child(4n + 1),
+.module:nth-child(4n) {
+  grid-column: span 7;
+}
+
+.board[data-one] .module {
+  grid-column: 1 / -1;
+}
+
+.module[hidden] {
+  display: none;
+}
+
+.module-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 12px;
+  padding: 2px 4px 0;
+}
+
+.module-title {
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: 28px;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+.module-count {
+  font-size: 13px;
+  font-weight: 500;
+  color: color-mix(in srgb, var(--tile-fg) 84%, var(--tile-bg));
+}
+
+.tools {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 136px), 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tool {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  align-items: center;
+  column-gap: 10px;
+  min-width: 0;
+  min-height: 48px;
+  padding: 8px 10px;
+  border-radius: calc(var(--tile-r) - 10px);
+  background: color-mix(in srgb, var(--tile-fg) 7%, var(--tile-bg));
+}
+
+.tool-logo,
+.tool-letter {
+  flex: none;
+  width: 22px;
+  height: 22px;
+}
+
+.tool-logo {
+  background: currentColor;
+  mask: var(--logo) center / contain no-repeat;
+  -webkit-mask: var(--logo) center / contain no-repeat;
+}
+
+.tool-letter {
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+}
+
+.tool-name {
+  min-width: 0;
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.tool-note {
+  flex-basis: 100%;
+  padding-left: 32px;
+  font-size: 12px;
+  line-height: 18px;
+  color: color-mix(in srgb, var(--tile-fg) 84%, var(--tile-bg));
+}
+
+@media (max-width: 760px) {
+  .module,
+  .module:nth-child(4n + 1),
+  .module:nth-child(4n) {
+    grid-column: 1 / -1;
+  }
+
+  .module-title {
+    font-size: 24px;
+  }
+}
+
+/* ── /activity: the monitor and the log under it ── */
+.panel.run-monitor,
+.panel.run-panel {
+  padding: 16px 18px 18px;
+}
+
+.run-monitor .panel-head,
+.run-panel .panel-head {
+  margin-bottom: 12px;
+}
+
+.run-monitor .panel-title,
+.run-panel .panel-title {
+  font-size: clamp(30px, 4cqi, 44px);
+}
+
+@media (min-width: 900px) {
+  .run-panel .run-log {
+    columns: 2;
+    column-gap: 32px;
+  }
+
+  .run-panel .run-log li {
+    break-inside: avoid;
   }
 }
 
@@ -1284,29 +1443,41 @@ header[data-case] {
 .case-figures {
   display: flex;
   flex-direction: column;
-  gap: 6px;
   margin: 0;
 }
 
 .case-figures > div {
   display: grid;
-  grid-template-columns: 104px minmax(0, 1fr);
+  grid-template-columns: 170px minmax(0, 1fr);
   column-gap: 16px;
   align-items: baseline;
+  padding: 10px 0;
+}
+
+.case-figures > div + div {
+  border-top: 1px solid var(--color-line);
 }
 
 .case-figures dd {
   margin: 0;
   color: var(--color-ink);
-  font-weight: 500;
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: 28px;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
 }
 
 .case-figures dt {
   color: var(--color-muted);
-  text-align: left;
-  hyphens: manual;
+}
+
+@media (max-width: 520px) {
+  .case-figures > div {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 2px;
+  }
 }
 
 .case-code {
@@ -1315,39 +1486,216 @@ header[data-case] {
   color: var(--color-ink);
 }
 
-/* A project's film (ProjectFilm.tsx). Like the games' stage it leaves the reading column, up to 700px and
-   the full screen width on phones, and on wide screens it stops short of the pinned contents rail. The
-   seek bar is the hero's path with the walker at the playhead, so the film belongs to the same world */
+/* A project's film (ProjectFilm.tsx): the reading column's width, the same edges as the text around it. Its
+   seek bar is a rounded track with a square tile for the playhead */
 .film {
-  --film-width: min(700px, calc(100vw - var(--gutter-left) - var(--gutter-right)));
-  width: var(--film-width);
-  margin: 0 calc((100% - var(--film-width)) / 2);
+  width: 100%;
+  margin: 0;
 }
-
-@media (min-width: 1180px) {
-  .film {
-    --film-width: min(700px, calc(100vw - 560px));
-  }
-}
-
-/* On phones the film keeps to the column, so its rounded corners show */
-@media (max-width: 720px) {
-  .film {
-    --film-width: 100%;
-  }
-}
-
-
 
 .film-screen {
   position: relative;
 }
 
-/* Rounded like a screen: 14px (10px on phones). The model surfaces share the radius, so every
-   "screen" on the page has the same corner */
-.film-screen,
-.nook-screen,
-.fold {
+/* /activity (ActivityView.tsx): the run monitor, a cream panel the width of the grid. The year is cut into
+   bands of weeks so each day is a large square, in four steps of ink with empty days outlined. The range input
+   lies behind the bands, so arrow keys and screen readers pick the day, and its focus shows on the monitor */
+.run-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+}
+
+.run-readout {
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.run-count {
+  margin-right: 4px;
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: 34px;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.run-bands {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.run-bands:has(.run-range:focus-visible) {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 8px;
+  border-radius: 8px;
+}
+
+/* Day names to the left of their rows, month names over their weeks */
+.run-band {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  grid-template-areas: '. months' 'days grid';
+  column-gap: 8px;
+}
+
+.run-days {
+  grid-area: days;
+  display: grid;
+  grid-template-rows: repeat(7, 1fr);
+  font-size: 11px;
+  line-height: 1;
+  font-weight: 500;
+  color: var(--color-muted);
+}
+
+.run-days span {
+  display: flex;
+  align-items: center;
+}
+
+.run-svg {
+  grid-area: grid;
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  touch-action: pan-y;
+  cursor: crosshair;
+}
+
+.run-empty {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-opacity: 0.2;
+  stroke-width: 0.6;
+}
+
+.run-l1 { fill: var(--color-ink); fill-opacity: 0.52; }
+.run-l2 { fill: var(--color-ink); fill-opacity: 0.68; }
+.run-l3 { fill: var(--color-ink); fill-opacity: 0.84; }
+.run-l4 { fill: var(--color-ink); }
+
+.run-pick {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 1.4;
+  pointer-events: none;
+}
+
+.run-range {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  /* Pointer input goes to the squares; the input keeps keyboard and assistive input */
+  pointer-events: none;
+}
+
+.run-months {
+  grid-area: months;
+  position: relative;
+  height: 20px;
+  color: var(--color-muted);
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 500;
+}
+
+.run-months span {
+  position: absolute;
+  top: 0;
+}
+
+.run-legend {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-muted);
+}
+
+.run-legend svg {
+  display: block;
+}
+
+/* The log: date, repo, what happened. A row whose day is picked in the grid turns to ink */
+.run-log {
+  border-bottom: 1px solid var(--color-line);
+}
+
+.run-log li {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 8.5rem) minmax(0, 1fr);
+  gap: 16px;
+  padding: 10px 0;
+  border-top: 1px solid var(--color-line);
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--color-body);
+}
+
+.run-log time {
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.run-log li[data-on] time,
+.run-log li[data-on] span {
+  color: var(--color-ink);
+}
+
+.run-log a {
+  justify-self: start;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 479.98px) {
+  .run-log li {
+    grid-template-columns: 52px minmax(0, 1fr);
+    row-gap: 0;
+  }
+
+  .run-log li span {
+    grid-column: 2;
+  }
+}
+
+.run-more,
+.run-check {
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--color-muted);
+  text-underline-offset: 3px;
+}
+
+.run-more {
+  align-self: flex-start;
+  margin-top: 12px;
+  font-size: 13px;
+  line-height: 19px;
+}
+
+.run-more:hover,
+.run-check:hover:not(:disabled) {
+  text-decoration-color: var(--color-ink);
+}
+
+.run-check:disabled {
+  color: var(--color-muted);
+  cursor: progress;
+}
+
+/* Rounded like a screen: 14px (10px on phones) */
+.film-screen {
   border-radius: var(--screen-radius);
 }
 
@@ -1405,47 +1753,40 @@ header[data-case] {
   touch-action: pan-y;
 }
 
+.film-path {
+  --at: 0;
+}
+
+/* The track: a rounded bar filled up to the playhead, which is a small square tile */
 .film-path-line {
   position: absolute;
   left: 0;
   right: 0;
-  height: 1px;
+  bottom: 12px;
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(var(--color-ink), var(--color-ink)) 0 0 / calc(7px + (100% - 14px) * var(--at)) 100% no-repeat,
+    var(--color-line);
 }
 
-.film-path-line {
-  bottom: 5px;
-  background: var(--color-muted);
-}
-
-
-
-.film-walker {
-  --step: 0.55s;
+.film-path-head {
   position: absolute;
-  left: 0;
-  bottom: 5px;
-  width: 21px;
-  height: 40px;
+  left: calc((100% - 14px) * var(--at));
+  bottom: 7px;
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  background: var(--color-ink);
   pointer-events: none;
 }
 
-.film-walker svg {
-  display: block;
-  overflow: visible;
-  transition: transform 0.18s ease-out;
+.film-path:focus-visible {
+  outline: none;
 }
 
-/* His stride, held paused: ProjectFilm.tsx sets its time from how far he has walked */
-.film-walker .walker-figure,
-.film-walker .walker-limb,
-.film-walker .walker-forearm,
-.film-walker .walker-shin {
-  animation-play-state: paused;
-}
-
-/* Dragging back along the path turns him round */
-.film-walker-back svg {
-  transform: scaleX(-1);
+.film-path:focus-visible .film-path-head {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
 }
 
 .film-controls {
@@ -1468,61 +1809,6 @@ header[data-case] {
   margin-left: auto;
 }
 
-.film-scenes {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  margin: -16px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.film-scene {
-  display: grid;
-  grid-template-columns: 3em minmax(0, 1fr);
-  gap: 12px;
-  width: 100%;
-  padding: 2px 0;
-  text-align: left;
-  color: var(--color-muted);
-  cursor: pointer;
-  transition: color 0.3s ease;
-}
-
-.film-scene:hover,
-.film-scene:focus-visible {
-  color: var(--color-ink);
-}
-
-/* The scene on screen: ink, and underlined so it doesn't rest on colour alone */
-.film-scene[aria-current] {
-  color: var(--color-ink);
-}
-
-.film-scene[aria-current] .film-scene-title {
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 4px;
-}
-
-@media (pointer: coarse) {
-  .film-scenes {
-    gap: 0;
-  }
-
-  .film-scene {
-    padding: 10.5px 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .film-walker *,
-  .film-scene {
-    animation: none !important;
-    transition: none !important;
-  }
-}
-
 /* The film bar wraps on narrow phones rather than squeezing its words together */
 .film-controls {
   flex-wrap: wrap;
@@ -1534,544 +1820,1579 @@ header[data-case] {
   cursor: default;
 }
 
-/* Case studies' working models (src/components/models). Drawn in the walker's ink lines on the page's own
-   background: ink for what is chosen or showing, muted for the rest, the 1px line for surfaces */
-.model {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  min-width: 0;
-}
-
-.model-controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 20px;
-}
-
-.model-words {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 16px;
-}
-
-/* A choice among several, like the games' picker: the chosen one in ink and underlined, the rest muted */
-.model-word {
-  color: var(--color-muted);
-  transition: color 0.3s ease;
-}
-
-.model-word:hover,
-.model-word:focus-visible,
-.model-word[aria-pressed='true'] {
-  color: var(--color-ink);
-}
-
-.model-word[aria-pressed='true'] {
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 4px;
-}
-
-.model-said {
-  color: var(--color-ink);
-  min-height: 23px;
-  /* A short result line: ragged, not the phone column's justified prose */
-  text-align: left;
-  hyphens: manual;
-}
-
-/* nook: a 1440 by 900 screen in miniature. Windows move to their new frames over 0.3s */
-.nook-screen {
-  position: relative;
-  aspect-ratio: 1440 / 900;
-  border: 1px solid var(--color-line);
-  background: color-mix(in srgb, var(--color-ink) 3%, transparent);
-  container-type: inline-size;
-}
-
-/* The work area: frames are percentages of it, inside nook's outer margin */
-.nook-area {
-  position: absolute;
-  inset: 8px;
-}
-
-.nook-window {
-  position: absolute;
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  border: 1px solid var(--color-muted);
-  /* Concentric with the screen: its 14px corner less the 8px work-area inset */
-  border-radius: max(var(--screen-radius) - 8px, 3px);
-  background: var(--color-bg);
-  transition: left 0.3s ease, top 0.3s ease, width 0.3s ease, height 0.3s ease, border-color 0.3s ease;
-  animation: nook-open 0.3s ease;
-}
-
-.nook-window[data-active] {
-  border-color: var(--color-ink);
-}
-
-@keyframes nook-open {
-  from {
-    opacity: 0;
-  }
-}
-
-.nook-title {
-  padding: 4px 8px;
-  text-align: left;
-  font-size: 13px;
-  line-height: 19px;
-  color: var(--color-ink);
-  cursor: pointer;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  min-width: 0;
-}
-
-/* The whole window is the target for choosing it, so a thumb never needs to find the title */
-.nook-title::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-}
-
-.nook-close {
-  position: relative;
-  z-index: 1;
-  flex-shrink: 0;
-  display: grid;
-  place-items: center;
-  width: 27px;
-  height: 27px;
-  color: var(--color-muted);
-  cursor: pointer;
-  transition: color 0.2s ease;
-}
-
-.nook-close:hover,
-.nook-close:focus-visible {
-  color: var(--color-ink);
-}
-
-/* A 44px target around the 27px mark */
-.nook-close::after {
-  content: '';
-  position: absolute;
-  inset: -8.5px;
-}
-
-.nook-empty {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-}
-
-@container (max-width: 360px) {
-  .nook-title {
-    padding: 3px 6px;
-    font-size: 12px;
-  }
-}
-
-/* sieve: one output folded in place. The block keeps the output's height cap; a thin ink line under it
-   is the token count to scale and shrinks to the receipt's share when folded */
-.fold {
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  border: 1px solid var(--color-line);
-  min-width: 0;
-  overflow: hidden;
-}
-
-.fold-head {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 8px 14px;
-  border-bottom: 1px solid var(--color-line);
-  color: var(--color-ink);
-}
-
-.fold-head span:first-child {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.fold-text {
-  margin: 0;
-  padding: 12px 14px;
-  height: 260px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  line-height: 19px;
-  color: var(--color-body);
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  text-align: left;
-  hyphens: none;
-  animation: fold-in 0.3s ease;
-}
-
-/* The receipt is ink: it is what the model keeps */
-.fold[data-folded] .fold-text {
-  color: var(--color-ink);
-}
-
-@keyframes fold-in {
-  from {
-    opacity: 0;
-    translate: 0 -4px;
-  }
-}
-
-.fold-meter {
-  height: 2px;
-  background: var(--color-line);
-}
-
-.fold-meter span {
-  display: block;
-  height: 100%;
-  background: var(--color-ink);
-  transform-origin: left;
-  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-/* dropster: the clover, in lines. The open leaf and its beads in ink, the rest muted */
-.clover {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-}
-
-.clover svg {
-  display: block;
-  width: min(100%, 370px);
-  height: auto;
-  overflow: visible;
-  font-family: inherit;
-}
-
-.clover-bezel {
-  fill: none;
-  stroke: var(--color-line);
-  stroke-dasharray: 1 7.2;
-}
-
-.clover-leaf path,
-.clover-core {
-  fill: var(--color-bg);
-  stroke: var(--color-muted);
-  stroke-width: 1;
-  transition: stroke 0.2s ease, fill 0.2s ease;
-}
-
-.clover-leaf {
-  cursor: pointer;
-  outline: none;
-}
-
-.clover-leaf text {
-  font-size: 14px;
-  fill: var(--color-body);
-  pointer-events: none;
-}
-
-.clover-leaf:hover path,
-.clover-leaf[data-open] path {
-  stroke: var(--color-ink);
-  fill: color-mix(in srgb, var(--color-ink) 6%, var(--color-bg));
-}
-
-.clover-leaf:hover text,
-.clover-leaf[data-open] text {
-  fill: var(--color-ink);
-}
-
-.clover-leaf[data-off] {
-  cursor: default;
-}
-
-.clover-leaf[data-off] text {
-  fill: var(--color-muted);
-}
-
-.clover-leaf:focus-visible path,
-.clover-bead:focus-visible circle:first-child {
-  stroke: var(--color-accent);
-  stroke-width: 2;
-}
-
-.clover-bead {
-  cursor: pointer;
-  outline: none;
-  animation: clover-fan 0.24s ease both;
-  transform-box: fill-box;
-  transform-origin: center;
-}
-
-@keyframes clover-fan {
-  from {
-    opacity: 0;
-    scale: 0.6;
-  }
-}
-
-.clover-bead circle:first-child {
-  fill: var(--color-bg);
-  stroke: var(--color-ink);
-  stroke-width: 1;
-}
-
-.clover-bead[data-chosen] circle:first-child {
-  fill: var(--color-ink);
-}
-
-.clover-hit {
-  fill: transparent;
-}
-
-.clover-bead text {
-  font-size: 11px;
-  letter-spacing: 0.02em;
-  fill: var(--color-ink);
-  pointer-events: none;
-}
-
-.clover-bead[data-chosen] text {
-  fill: var(--color-bg);
-}
-
-.clover-count {
-  font-size: 20px;
-  font-weight: 600;
-  fill: var(--color-ink);
-}
-
-.clover-files {
-  font-size: 11px;
-  fill: var(--color-muted);
-}
-
-.clover-caption {
-  min-height: 23px;
-  color: var(--color-ink);
-  text-align: center;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .nook-window,
-  .clover-bead,
-  .fold-text,
-  .fold-meter span,
-  .model-word {
-    animation: none !important;
-    transition: none !important;
-  }
-}
-
-/* Two faint clouds drift slowly in his sky. They pause off screen and while he rests, and reduced motion
-   holds them still (the .walker * rule above) */
-.walker-clouds-fair {
-  opacity: 0.6;
-}
-
-.walker-cloud {
-  stroke: var(--color-muted);
-  fill: var(--color-bg);
-  animation: walker-cloud 21s ease-in-out infinite alternate;
-}
-
-.walker-cloud-slow {
-  animation-duration: 29s;
-}
-
-@keyframes walker-cloud {
-  to { transform: translateX(-14px); }
-}
-
-.walker-resting .walker-cloud {
-  animation-play-state: paused;
-}
-
-/* Home: the intro sits at the top of the reading column and the work follows straight after it, so the
-   projects and their results are on the first screen. Home runs at 14px / 22px, one step under the
-   site's 15px (owner request) */
-.home-hero,
-.home-over {
-  font-size: 14px;
-  line-height: 22px;
-}
-
-.home-hero {
-  padding-bottom: 48px;
-}
-
-.home-name {
-  color: var(--color-ink);
-  font-size: 20px;
-  line-height: 27px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-}
-
-/* The walker arrives (Hero, Walker.tsx `arrive`): three real strides in from the left over 1.65s, 59.7 units
-   at 19.9 a step, with the ground held still so every planted foot stays put. Then he stops and waves,
-   and the greeting appears beside him in quotes, as what he says. After that he walks on as always */
-.walker-arriving > .walker-figure {
-  animation: walker-bob var(--step) ease-in-out infinite, walker-arrive calc(var(--step) * 3) linear both;
-}
-
-.walker-arriving .walker-shadow {
-  animation: walker-arrive calc(var(--step) * 3) linear both;
-}
-
-.walker-arriving .walker-track,
-.walker-arriving .walker-tufts {
-  animation-play-state: paused;
-}
-
-@keyframes walker-arrive {
-  from {
-    translate: -59.7px 0;
-  }
-}
-
-.hero-arrival {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  column-gap: 18px;
-  row-gap: 4px;
-}
-
-.hero-arrival .walker-button {
-  flex: none;
-}
-
-/* His line: hidden until he turns to wave, then it eases in beside him */
-.hero-said {
-  flex: 1 1 200px;
-  /* One step under the hero's 14px (owner request) */
-  font-size: 13px;
-  line-height: 19px;
-  min-width: 0;
-  opacity: 0;
-  translate: -6px 0;
-  transition: opacity 0.6s ease, translate 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.hero-said[data-said] {
-  opacity: 1;
-  translate: 0 0;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hero-said {
-    transition: none;
-  }
-}
-
-/* Hero links drawn with a pencil (owner request, November 2026): the intro is all ink, so its links carry a
-   hand-drawn underline in the walker's line language, slightly uneven, a firm stroke over a fainter second
-   pass, with the text at weight 500. At rest the stroke is muted; on hover or keyboard focus it is drawn
-   again from left to right in ink. The stroke is a mask, so it takes the theme's colours */
-.pencil {
-  position: relative;
-  display: inline-block;
-  color: var(--color-ink);
-  font-weight: 500;
-  cursor: pointer;
-}
-
-.pencil::after {
-  content: '';
-  position: absolute;
-  left: -2px;
-  right: -2px;
-  bottom: -5px;
-  height: 7px;
-  background: var(--color-muted);
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 7' preserveAspectRatio='none'%3E%3Cpath d='M1.5 4.4C14 3.1 27 4.9 41 3.9S69 3.2 82 4.1 95 4.6 98.5 3.6' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round'/%3E%3Cpath d='M4 5.6C22 4.9 40 6.1 61 5.2S87 4.9 96 5.4' fill='none' stroke='%23000' stroke-opacity='.45' stroke-width='.9' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat 0 0 / 100% 100%;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 7' preserveAspectRatio='none'%3E%3Cpath d='M1.5 4.4C14 3.1 27 4.9 41 3.9S69 3.2 82 4.1 95 4.6 98.5 3.6' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round'/%3E%3Cpath d='M4 5.6C22 4.9 40 6.1 61 5.2S87 4.9 96 5.4' fill='none' stroke='%23000' stroke-opacity='.45' stroke-width='.9' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat 0 0 / 100% 100%;
-  transition: background-color 0.2s ease;
-}
-
-:where(a, button):hover > .pencil::after,
-:where(a, button):focus-visible > .pencil::after,
-.pencil:hover::after,
-.pencil:focus-visible::after {
-  background: var(--color-ink);
-  animation: pencil-draw 0.45s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-@keyframes pencil-draw {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .pencil::after {
-    animation: none !important;
-    transition: none;
-  }
-}
-
-/* No signal (OfflineWalker.tsx): the walker sits by the path holding his phone up. Over a film it replaces
-   the error with the reason. He lifts the phone a few times, looking for a signal, then holds still */
-.offline-walker {
-  display: block;
-  width: 176px;
-  height: auto;
-  max-width: 60%;
-}
-
-.offline-ground {
-  stroke: var(--color-muted);
-}
-
-.offline-figure {
-  stroke: var(--color-ink);
-}
-
-.offline-signal {
-  stroke: var(--color-muted);
-  opacity: 0.6;
-}
-
-.offline-reach {
-  transform-box: view-box;
-  transform-origin: 95.5px 38px;
-  animation: offline-reach 1.6s ease-in-out 3;
-}
-
-@keyframes offline-reach {
-  50% {
-    transform: rotate(-7deg);
-  }
-}
-
 .film-offline {
   gap: 10px;
   padding: 16px;
   text-align: center;
 }
 
+
+/* ───────────────────────────────────────────────────────────────────────────────────────────────────────
+ * Tiles (DESIGN.md › Direction). Every place is an app with one colour: a tile on the start screen, a band at
+ * the top of its page. Sizes come from --wide-w, the width the tiles and bands share; reading text stays in
+ * the narrower column under them.
+ * ─────────────────────────────────────────────────────────────────────────────────────────────────────── */
+:root {
+  --wide: 1180px;
+  --wide-w: min(var(--wide), calc(100vw - var(--gutter-left) - var(--gutter-right)));
+  --gap: 10px;
+  --tile-r: 18px;
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@media (max-width: 520px) {
+  :root {
+    --gap: 8px;
+    --tile-r: 14px;
+  }
+}
+
+/* Each tone sets a background and the text colour drawn on it. The names are slots, not fixed colours:
+   index.html gives all eight a new palette on every page load (two rich, six light), none of them dark or grey.
+   On the light ground every tile carries a hairline edge, since a pale slot can come out close to it */
+.tone-navy { --tile-bg: var(--color-tile-navy); --tile-fg: var(--color-tile-navy-ink); --tile-line: var(--tile-edge); }
+.tone-mint { --tile-bg: var(--color-tile-mint); --tile-fg: var(--color-tile-mint-ink); --tile-line: var(--tile-edge); }
+.tone-salmon { --tile-bg: var(--color-tile-salmon); --tile-fg: var(--color-tile-salmon-ink); --tile-line: var(--tile-edge); }
+.tone-indigo { --tile-bg: var(--color-tile-indigo); --tile-fg: var(--color-tile-indigo-ink); --tile-line: var(--tile-edge); }
+.tone-pane { --tile-bg: var(--color-tile-pane); --tile-fg: var(--color-tile-pane-ink); --tile-line: var(--tile-edge); }
+.tone-ink { --tile-bg: var(--color-tile-ink); --tile-fg: var(--color-tile-ink-ink); --tile-line: var(--tile-edge); }
+.tone-paper { --tile-bg: var(--color-tile-paper); --tile-fg: var(--color-tile-paper-ink); --tile-line: var(--tile-edge); }
+.tone-amber { --tile-bg: var(--color-tile-amber); --tile-fg: var(--color-tile-amber-ink); --tile-line: var(--tile-edge); }
+.tone-white { --tile-bg: var(--color-tile-white); --tile-fg: var(--color-tile-white-ink); --tile-line: var(--tile-edge); }
+
+/* ── The start screen ── */
+.start {
+  width: var(--wide-w);
+  margin-inline: calc((100% - var(--wide-w)) / 2);
+  padding-bottom: 72px;
+}
+
+.start-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: end;
+  gap: 12px 48px;
+  padding: 8px 2px 36px;
+}
+
+.start-name {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0;
+  font-size: inherit;
+  line-height: inherit;
+  font-weight: 400;
+}
+
+/* The pixel name. --px is one of its pixels; the em is 11 of them, so whole --px values keep it crisp.
+   Six pixels of line height hold the five-pixel letters with nothing to spare */
+.wordmark {
+  --px: 20px;
+  display: block;
+  font-family: var(--font-pixel);
+  font-size: calc(var(--px) * 11);
+  line-height: calc(var(--px) * 6);
+  letter-spacing: 0;
+  color: var(--color-ink);
+  padding-bottom: var(--px);
+  white-space: nowrap;
+}
+
+.wordmark-l {
+  display: inline-block;
+}
+
+/* The one load moment: each letter builds up from its bottom row in pixel steps, then the colours drop in */
+.wordmark[data-build] .wordmark-l {
+  animation: wordmark-build 0.42s steps(6, end) backwards;
+  animation-delay: calc(var(--i) * 70ms);
+}
+
+@keyframes wordmark-build {
+  from {
+    clip-path: inset(100% -50% -50% -50%);
+  }
+  to {
+    clip-path: inset(-50% -50% -50% -50%);
+  }
+}
+
+/* A full stop of one amber pixel, the site's one accent, that lands after the letters have built */
+.wordmark-dot {
+  display: inline-block;
+  width: var(--px);
+  height: var(--px);
+  margin-left: var(--px);
+  background: var(--color-accent);
+}
+
+.wordmark[data-build] .wordmark-dot {
+  animation: wordmark-dot 0.3s steps(1, end) 0.62s backwards;
+}
+
+@keyframes wordmark-dot {
+  from {
+    opacity: 0;
+  }
+}
+
+.start-full {
+  font-family: var(--font-display);
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  color: var(--color-ink);
+}
+
+.start-role {
+  max-width: 34ch;
+  font-size: 19px;
+  line-height: 28px;
+  color: var(--color-body);
+  justify-self: end;
+}
+
+.tiles-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 0 2px 14px;
+}
+
+.tiles-bar p {
+  color: var(--color-muted);
+  font-size: 15px;
+  line-height: 20px;
+}
+
+.tiles-pause {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid var(--color-line);
+  color: var(--color-ink);
+  font-size: 15px;
+  transition: border-color 0.2s ease;
+}
+
+.tiles-pause:hover,
+.tiles-pause:focus-visible {
+  border-color: var(--color-ink);
+}
+
+@media (max-width: 900px) {
+  .wordmark {
+    --px: 14px;
+  }
+
+  .start-head {
+    grid-template-columns: minmax(0, 1fr);
+    padding-bottom: 28px;
+  }
+
+  .start-role {
+    justify-self: start;
+    font-size: 18px;
+    line-height: 27px;
+  }
+}
+
+@media (max-width: 520px) {
+  .wordmark {
+    --px: 11px;
+  }
+
+  .start-full {
+    font-size: 20px;
+    line-height: 26px;
+  }
+
+  .start-role {
+    font-size: 17px;
+    line-height: 25px;
+  }
+
+  .start {
+    padding-bottom: 48px;
+  }
+}
+
+/* ── The tiles ── */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  /* Square at rest; a tile whose words need more room grows its row instead of clipping them */
+  grid-auto-rows: minmax(calc((var(--wide-w) - 7 * var(--gap)) / 8), auto);
+  grid-auto-flow: dense;
+  gap: var(--gap);
+}
+
+.w4 { grid-column: span 4; grid-row: span 2; }
+.m2 { grid-column: span 2; grid-row: span 2; }
+
+.t {
+  position: relative;
+  display: grid;
+  grid-template-areas: 'ico k' 'body body' 'lab lab';
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  padding: 16px;
+  min-width: 0;
+  border-radius: var(--tile-r);
+  overflow: hidden;
+  background: var(--tile-bg);
+  color: var(--tile-fg);
+  box-shadow: inset 0 0 0 1px var(--tile-line, transparent);
+  container-type: inline-size;
+  text-decoration: none;
+  transform-origin: center;
+  transition: transform 0.18s var(--ease-out), filter 0.18s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Only tiles that do something answer the pointer: a static fact tile stays still */
+:is(a, button).t:focus-visible {
+  transform: scale(0.975);
+  filter: brightness(1.07);
+}
+
+/* Touch screens report a hover after every tap, which would leave a tile shrunk or flipped */
+@media (hover: hover) {
+  :is(a, button).t:hover {
+    transform: scale(0.975);
+    filter: brightness(1.07);
+  }
+
+  .t-flips:hover .flip {
+    transform: rotateX(180deg);
+  }
+}
+
+.t:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+/* A press tilts the tile toward the finger (Tiles.tsx sets --rx and --ry from where it landed) */
+:is(a, button).t:active {
+  transform: perspective(700px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(0.955);
+  transition-duration: 0.08s;
+}
+
+/* The load moment's second half: the tiles turn in like cards, left edge first, after the name has built.
+   backwards, not both, so hover and press transforms work once it is over */
+.tiles[data-enter] .t {
+  animation: tile-turn 0.7s var(--ease-out) backwards;
+  animation-delay: calc(420ms + var(--d, 0ms));
+}
+
+@keyframes tile-turn {
+  from {
+    transform: perspective(900px) rotateY(-75deg);
+    transform-origin: left center;
+    opacity: 0;
+  }
+}
+
+.t-lab {
+  grid-area: lab;
+  margin-top: 10px;
+  font-size: 15px;
+  line-height: 19px;
+  font-weight: 600;
+}
+
+.t-k {
+  grid-area: k;
+  justify-self: end;
+  margin-bottom: 8px;
+  text-align: right;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+}
+
+.face {
+  grid-area: body;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 6px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.flip {
+  grid-area: body;
+  display: grid;
+  transform-style: preserve-3d;
+  transition: transform 0.7s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+/* The back shows the measured result: on the live beat, or while the tile is pointed at or focused */
+.flip.on,
+.t-flips:focus-visible .flip {
+  transform: rotateX(180deg);
+}
+
+/* Both faces share one cell, so the tile is as tall as the taller of them */
+.flip > .face {
+  grid-area: 1 / 1;
+}
+
+.face-back {
+  transform: rotateX(180deg);
+}
+
+.t-name,
+.t-figure {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 300;
+  line-height: 0.92;
+  letter-spacing: -0.04em;
+}
+
+.t-name {
+  font-size: 17cqi;
+}
+
+.t-figure {
+  font-size: 21cqi;
+  font-weight: 250;
+}
+
+.t-figure-sm {
+  font-size: 19cqi;
+}
+
+.t-sm {
+  display: block;
+  font-size: max(14px, 6.2cqi);
+  line-height: 1.25;
+  font-weight: 500;
+  text-wrap: pretty;
+}
+
+/* A line that slides up from below when it changes */
+.roll {
+  display: block;
+  position: relative;
+  overflow: hidden;
+}
+
+.roll > span {
+  display: block;
+  animation: roll-up 0.55s var(--ease-out) both;
+}
+
+@keyframes roll-up {
+  from {
+    transform: translateY(110%);
+    opacity: 0;
+  }
+}
+
+.t-about {
+  grid-area: body;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.t-about-line {
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: max(22px, 6cqi);
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  max-width: 19ch;
+  text-wrap: balance;
+}
+
+.t-roll-about {
+  font-size: max(16px, 3.2cqi);
+  line-height: 1.3;
+  font-weight: 500;
+  height: 2.6em;
+}
+
+/* The art some tiles draw instead of words */
+.t-art {
+  grid-area: body;
+  position: relative;
+  min-height: 0;
+}
+
+.t-wires svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+.t-wires path,
+.t-wires rect {
+  vector-effect: non-scaling-stroke;
+}
+
+.wire-on,
+.wire-off {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+}
+
+.wire-off {
+  stroke-dasharray: 5 5;
+  opacity: 0.55;
+}
+
+.node-on {
+  fill: currentColor;
+}
+
+.node-off {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  opacity: 0.55;
+}
+
+/* A run's token travelling the taken branch */
+.wire-token {
+  fill: none;
+  stroke: var(--tile-bg);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-dasharray: 10 160;
+  animation: wire-token 2.4s linear infinite;
+}
+
+@keyframes wire-token {
+  from {
+    stroke-dashoffset: 170;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* nook: the newest space splits in half as each window opens */
+.t-panes {
+  display: grid;
+  gap: 5px;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+}
+
+.t-panes i {
+  display: block;
+  background: currentColor;
+  opacity: 0.9;
+  border-radius: 7px;
+}
+
+.t-panes i:nth-child(1) { grid-row: 1 / span 2; }
+.panes-1 i:nth-child(1) { grid-column: 1 / span 2; }
+.panes-1 i:nth-child(n + 2) { display: none; }
+.panes-2 i:nth-child(2) { grid-row: 1 / span 2; }
+.panes-2 i:nth-child(n + 3) { display: none; }
+.panes-3 i:nth-child(4) { display: none; }
+.panes-4 { grid-template-columns: 1fr 1fr 1fr; }
+
+/* A year of GitHub in miniature: the last five weeks */
+.t-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+  width: 58%;
+  margin-bottom: auto;
+}
+
+.t-days i {
+  display: block;
+  aspect-ratio: 1;
+  border-radius: 2px;
+  background: currentColor;
+  opacity: 0.16;
+}
+
+.t-days i[data-l='1'] { opacity: 0.42; }
+.t-days i[data-l='2'] { opacity: 0.7; }
+.t-days i[data-l='3'] { opacity: 1; }
+
+.t-ico {
+  grid-area: ico;
+  margin-bottom: 8px;
+  width: 24px;
+  height: 24px;
+}
+
+
+/* Play: a ball kept up off the floor */
+.t-play i {
+  position: absolute;
+  display: block;
+  background: currentColor;
+}
+
+.t-ball {
+  left: 50%;
+  top: 0;
+  width: 16cqi;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  translate: -50% 0;
+  animation: ball 0.9s cubic-bezier(0.33, 0, 0.67, 1) infinite alternate;
+}
+
+.t-floor {
+  left: 18%;
+  right: 18%;
+  bottom: 0;
+  height: 3px;
+  border-radius: 2px;
+}
+
+@keyframes ball {
+  to {
+    top: calc(100% - 16cqi - 3px);
+  }
+}
+
+/* Paused, off screen or hidden: the loops hold where they are */
+.tiles[data-still] .wire-token,
+.tiles[data-still] .t-ball {
+  animation-play-state: paused;
+}
+
+@media (max-width: 900px) {
+  .tiles {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-rows: minmax(calc((var(--wide-w) - 3 * var(--gap)) / 4), auto);
+  }
+}
+
+@media (max-width: 520px) {
+  .t {
+    padding: 12px;
+  }
+
+    .t-lab {
+    font-size: 14px;
+  }
+
+  .t-ico {
+    width: 22px;
+    height: 22px;
+  }
+
+
+  .t-sm {
+    font-size: 13.5px;
+    line-height: 1.22;
+  }
+}
+
+/* ── The band at the top of every page ── */
+.band {
+  position: relative;
+  width: var(--wide-w);
+  margin-inline: calc((100% - var(--wide-w)) / 2);
+  margin-bottom: 44px;
+  padding: 16px 28px 32px;
+  border-radius: var(--tile-r);
+  background: var(--tile-bg);
+  color: var(--tile-fg);
+  box-shadow: inset 0 0 0 1px var(--tile-line, transparent);
+  overflow: hidden;
+  container-type: inline-size;
+}
+
+.band-start {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px 0 10px;
+  border-radius: 999px;
+  border: 2px solid currentColor;
+  font-size: 15px;
+  font-weight: 600;
+  color: inherit;
+  text-decoration: none;
+  transition: background-color 0.18s ease;
+}
+
+.band-start:hover,
+.band-start:focus-visible {
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+
+.band-start:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+
+/* The app's name, thin and huge; a long one runs off the band's edge on purpose */
+.band-app {
+  display: block;
+  margin: 24px 0 0;
+  font-family: var(--font-display);
+  font-weight: 200;
+  font-size: min(18cqi, 210px);
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  white-space: nowrap;
+  color: inherit;
+  animation: band-slide 0.6s 0.08s var(--ease-out) both;
+}
+
+h1.band-app {
+  font-size: min(18cqi, 210px);
+  line-height: 0.9;
+}
+
+.band-title {
+  margin: 18px 0 0;
+  max-width: 24ch;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(30px, 4.6cqi, 54px);
+  line-height: 1.06;
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+  color: inherit;
+}
+
+@keyframes band-slide {
+  from {
+    transform: translateX(14%);
+    opacity: 0;
+  }
+}
+
+.band-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 18px;
+  max-width: 62ch;
+  font-size: 17px;
+  line-height: 26px;
+}
+
+.band-meta p {
+  font-size: inherit;
+  line-height: inherit;
+  color: inherit;
+}
+
+.band-summary {
+  font-size: clamp(19px, 2.2cqi, 24px) !important;
+  line-height: 1.35 !important;
+  font-weight: 500;
+}
+
+/* Links inside a band draw their line in the band's own text colour */
+.band .link-line {
+  color: inherit;
+  background-image:
+    linear-gradient(currentColor, currentColor),
+    linear-gradient(color-mix(in srgb, currentColor 50%, transparent), color-mix(in srgb, currentColor 50%, transparent));
+}
+
+.band :focus-visible {
+  outline-color: currentColor;
+}
+
+@media (max-width: 520px) {
+  .band {
+    padding: 12px 16px 24px;
+    margin-bottom: 32px;
+  }
+
+  .band-app {
+    margin-top: 20px;
+  }
+
+  .band-meta {
+    font-size: 16px;
+    line-height: 24px;
+  }
+}
+
+
+/* ── Page changes: a turn, like the tiles' own, instead of a slide. The tile that was opened grows into
+   the new page's band (app-band); Start shrinks the band back into its tile ── */
+@keyframes turn-leave {
+  to {
+    opacity: 0;
+    transform: perspective(1400px) rotateY(var(--turn-out, 9deg)) translateX(var(--vt-step));
+  }
+}
+
+@keyframes turn-arrive {
+  from {
+    opacity: 0;
+    transform: perspective(1400px) rotateY(var(--turn-in, -11deg)) translateX(calc(var(--vt-step) * -2));
+  }
+}
+
+:root[data-vt='back'] {
+  --turn-out: -9deg;
+  --turn-in: 11deg;
+}
+
+::view-transition-old(root) {
+  transform-origin: left center;
+  animation: turn-leave 0.22s cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+::view-transition-new(root) {
+  transform-origin: left center;
+  animation: turn-arrive 0.38s var(--ease-out) 0.06s both;
+}
+
+::view-transition-group(app-band) {
+  animation-duration: 0.5s;
+  animation-timing-function: var(--ease-out);
+  border-radius: var(--tile-r);
+  overflow: clip;
+}
+
+::view-transition-old(app-band),
+::view-transition-new(app-band) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: left top;
+}
+
+::view-transition-old(app-band) {
+  animation: vt-fade-out 0.24s ease both;
+}
+
+::view-transition-new(app-band) {
+  animation: vt-fade-in 0.32s ease 0.12s both;
+}
+
+@keyframes vt-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .offline-reach {
+  .tiles[data-enter] .t,
+  .wordmark[data-build] .wordmark-dot,
+  .wordmark[data-build] .wordmark-l,
+  .roll > span,
+  .band-app,
+  .wire-token,
+  .t-ball {
     animation: none;
   }
+
+  .t,
+  .flip {
+    transition: none;
+  }
+
+  .t:hover,
+  .t:focus-visible,
+  .t:active {
+    transform: none;
+  }
+}
+
+@media print {
+  .reading,
+  .row {
+    display: block;
+    width: auto;
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+
+  .row {
+    padding-block: 8px;
+    border: 0 !important;
+  }
+
+  .row-lead .row-body p {
+    font-size: 16px;
+    line-height: 24px;
+  }
+
+  .spec {
+    display: block;
+    border-color: #999;
+  }
+
+  .spec-result .spec-figure {
+    font-size: 28px;
+  }
+
+  .spec-result {
+    margin-bottom: 12px;
+  }
+
+  .band-pills {
+    display: none;
+  }
+
+  .board {
+    display: block;
+    width: auto;
+    margin: 0;
+    padding: 0;
+  }
+
+  .module {
+    padding: 0;
+    margin-bottom: 14px;
+    break-inside: avoid;
+  }
+
+  .module[hidden] {
+    display: flex;
+  }
+
+  .module .module-count,
+  .module .tool-note {
+    color: #444;
+  }
+
+  .band {
+    width: auto;
+    margin-inline: 0;
+    padding: 0;
+    background: none;
+    color: #000;
+    box-shadow: none;
+  }
+
+  .band-start,
+  .band-app[aria-hidden],
+  .start .tiles,
+  .tiles-bar {
+    display: none;
+  }
+}
+
+.run-more::after {
+  inset: -13px 0;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-ink) 7%, var(--color-bg));
+  color: var(--color-ink);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: transform 0.18s var(--ease-out), background-color 0.18s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (hover: hover) {
+  .chip:hover {
+    background: color-mix(in srgb, var(--color-ink) 13%, var(--color-bg));
+    transform: scale(0.97);
+  }
+}
+
+.chip:active {
+  transform: scale(0.94);
+}
+
+/* The appearance: a ring for dark, a filled dot for light */
+.theme-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+}
+
+:root[data-theme='light'] .theme-dot {
+  background: currentColor;
+}
+
+/* On a band the chips take the band's own ink */
+.band .chip {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  color: inherit;
+}
+
+@media (hover: hover) {
+  .band .chip:hover {
+    background: color-mix(in srgb, currentColor 20%, transparent);
+  }
+}
+
+.band-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.tiles-bar-end {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ── The footer: one quiet line under a hairline ── */
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 24px;
+  width: var(--wide-w);
+  margin: 56px calc((100% - var(--wide-w)) / 2) 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-line);
+}
+
+/* The name in Micro 5 at two pixels a square */
+.foot-mark {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-family: var(--font-pixel);
+  font-size: 22px;
+  line-height: 1;
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.foot-contacts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.foot-contact {
+  display: inline-flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  color: var(--color-body);
+  font-size: 14px;
+  text-decoration: none;
+  text-underline-offset: 5px;
+}
+
+.foot-contact:focus-visible {
+  color: var(--color-ink);
+  text-decoration: underline;
+}
+
+@media (hover: hover) {
+  .foot-contact:hover {
+    color: var(--color-ink);
+    text-decoration: underline;
+  }
+}
+
+.foot-legal {
+  margin-left: auto;
+  color: var(--color-muted);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+@media (max-width: 520px) {
+  .foot {
+    margin-top: 40px;
+  }
+
+  .foot-legal {
+    width: 100%;
+    margin: 0;
+  }
+}
+
+/* ── Panels: a tile the width of the grid that holds a whole section (Writing, Play, the CV's parts, runs).
+   Inside one, the page's colour tokens become the tile's, so text, links, focus rings and the games' canvas
+   all draw in the tile's ink ── */
+.panel {
+  --color-ink: var(--tile-fg);
+  --color-body: color-mix(in srgb, var(--tile-fg) 90%, var(--tile-bg));
+  --color-muted: color-mix(in srgb, var(--tile-fg) 84%, var(--tile-bg));
+  --color-line: color-mix(in srgb, var(--tile-fg) 30%, var(--tile-bg));
+  --color-bg: var(--tile-bg);
+  --color-accent: var(--tile-fg);
+  --cell-bg: color-mix(in srgb, var(--tile-fg) 7%, var(--tile-bg));
+  --cell-hover: color-mix(in srgb, var(--tile-fg) 12%, var(--tile-bg));
+  --cell-r: calc(var(--tile-r) - 6px);
+  container-type: inline-size;
+  width: var(--wide-w);
+  margin: 0 calc((100% - var(--wide-w)) / 2) var(--gap);
+  padding: 22px 22px 22px;
+  border-radius: var(--tile-r);
+  background: var(--tile-bg);
+  color: var(--tile-fg);
+  box-shadow: inset 0 0 0 1px var(--tile-line, transparent);
+  scroll-margin-top: 20px;
+}
+
+/* The panels continue the grid at its own gap, so Writing and Play read as more of the same tiles */
+.start:has(+ .home-panels) {
+  padding-bottom: var(--gap);
+}
+
+.panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 20px;
+  margin-bottom: 18px;
+}
+
+/* The section's name, thin and large like a band's, at a size a tile can hold */
+.panel-title {
+  font-family: var(--font-display);
+  font-weight: 250;
+  font-size: clamp(40px, 6.4cqi, 76px);
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+  color: inherit;
+}
+
+.panel-k {
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--color-muted);
+}
+
+.cells {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cells-four {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.cells-one {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 100%;
+  padding: 16px 18px 18px;
+  border-radius: var(--cell-r);
+  background: var(--cell-bg);
+  color: inherit;
+  text-decoration: none;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+a.cell {
+  min-height: 176px;
+  transition: transform 0.18s var(--ease-out), background-color 0.18s ease;
+}
+
+@media (hover: hover) {
+  a.cell:hover {
+    background: var(--cell-hover);
+    transform: scale(0.985);
+  }
+}
+
+a.cell:active {
+  transform: scale(0.965);
+}
+
+.cell:focus-visible {
+  outline: 3px solid var(--tile-fg);
+  outline-offset: 2px;
+}
+
+.cell-k {
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+  color: var(--color-muted);
+}
+
+.cell-title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 22px;
+  line-height: 27px;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+  color: inherit;
+}
+
+.cell-sub {
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--color-body);
+}
+
+.cell-foot {
+  margin-top: auto;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-muted);
+}
+
+/* How far this browser got through a post, along the cell's foot */
+.cell-read {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: calc(var(--read, 0) * 100%);
+  height: 4px;
+  background: currentColor;
+}
+
+/* A role: the job on the left, what I did there on the right */
+.cell-role {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 10px 32px;
+  padding: 20px 22px 22px;
+}
+
+.cell-role-head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cell-role .cell-title {
+  font-size: 30px;
+  line-height: 34px;
+  font-weight: 350;
+}
+
+.cell-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding-left: 18px;
+  list-style: disc;
+  font-size: 15px;
+  line-height: 23px;
+  color: var(--color-body);
+}
+
+.cell-list li::marker {
+  color: var(--color-muted);
+}
+
+/* A stack group: each skill on its own line beside its logo, masked to the tile's ink */
+.cell-skills {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 15px;
+  line-height: 20px;
+}
+
+.cell-skills li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cell-logo {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  background: currentColor;
+  mask: var(--logo) center / contain no-repeat;
+  -webkit-mask: var(--logo) center / contain no-repeat;
+}
+
+@media (max-width: 899.98px) {
+  .cells,
+  .cells-four {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cells-one {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cell-role {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 559.98px) {
+  .panel {
+    padding: 16px 14px 14px;
+  }
+
+  .cells {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cells-four {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  a.cell {
+    min-height: 0;
+  }
+
+  .cell,
+  .cell-role {
+    padding: 14px 15px 16px;
+  }
+
+  .cell-role .cell-title {
+    font-size: 26px;
+    line-height: 30px;
+  }
+}
+
+@media (max-width: 380px) {
+  .cells-four {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ── Play: the game picker as tiles in the paper tile, the stage beside them ── */
+.games-body {
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+
+.games-picker {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+.games-stagebox {
+  min-width: 0;
+}
+
+.chip-game {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-height: 64px;
+  padding: 11px 14px 12px;
+  border-radius: var(--cell-r);
+  background: var(--cell-bg);
+  color: inherit;
+  text-align: left;
+  transition: transform 0.18s var(--ease-out), background-color 0.18s ease, color 0.18s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (hover: hover) {
+  .chip-game:hover {
+    background: var(--cell-hover);
+    transform: scale(0.98);
+  }
+}
+
+.chip-game:active {
+  transform: scale(0.96);
+}
+
+.chip-game:focus-visible {
+  outline: 3px solid var(--tile-fg);
+  outline-offset: 2px;
+}
+
+/* The game in play is ringed in ink, so the choice reads by shape, without a dark block on the tile */
+.chip-game[aria-pressed='true'] {
+  background: var(--cell-hover);
+  box-shadow: inset 0 0 0 2.5px var(--tile-fg);
+}
+
+.chip-game-name {
+  font-family: var(--font-display);
+  font-size: 20px;
+  line-height: 25px;
+  font-weight: 450;
+  letter-spacing: -0.01em;
+}
+
+.chip-game-hint {
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+}
+
+@media (max-width: 899.98px) {
+  .games-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .games-picker {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 559.98px) {
+  .games-picker {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .chip-game {
+    min-height: 56px;
+  }
+
+  .chip-game-name {
+    font-size: 18px;
+    line-height: 23px;
+  }
+}
+
+/* ── The CV's last row: education, the PDF and the clock, as tiles ── */
+.cv-foot {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: var(--gap);
+  width: var(--wide-w);
+  margin: 0 calc((100% - var(--wide-w)) / 2);
+}
+
+.cv-foot .t {
+  min-height: 200px;
+  font: inherit;
+  text-align: left;
+}
+
+.cv-edu {
+  grid-column: span 4;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* The heading comes first for screen readers and sits at the foot like every tile's label */
+.cv-edu .t-lab {
+  order: 2;
+  margin-top: auto;
+  padding-top: 10px;
+}
+
+.cv-edu .t-name {
+  font-size: clamp(30px, 7cqi, 48px);
+  line-height: 1;
+}
+
+.cv-edu .t-sm {
+  font-size: 15px;
+}
+
+.cv-edu .t-lab {
+  font-size: 15px;
+}
+
+.cv-pdf,
+.cv-clock {
+  grid-column: span 2;
+  cursor: pointer;
+}
+
+.cv-clock {
+  cursor: default;
+  align-items: end;
+}
+
+@media (max-width: 899.98px) {
+  .cv-foot {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cv-edu {
+    grid-column: 1 / -1;
+  }
+
+  .cv-pdf,
+  .cv-clock {
+    grid-column: auto;
+    min-height: 150px;
+  }
+}
+
+/* ── Activity: the year in three figures, small tiles inside the monitor ── */
+.stat-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--gap);
+  margin: 16px 0 0;
+}
+
+.stat-tiles > div {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 76px;
+  padding: 10px 16px;
+  border-radius: var(--cell-r);
+  background: var(--tile-bg);
+  color: var(--tile-fg);
+}
+
+.stat-tiles dt {
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 500;
+  text-wrap: pretty;
+}
+
+.stat-tiles dd {
+  order: -1;
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: 46px;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+@media (max-width: 760px) {
+  .stat-tiles {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stat-tiles > div {
+    min-height: 64px;
+  }
+
+  .stat-tiles dd {
+    min-width: 2ch;
+    font-size: 38px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chip,
+  .cell,
+  .chip-game {
+    transition: none;
+  }
+
+  .chip:hover,
+  .chip:active,
+  a.cell:hover,
+  a.cell:active,
+  .chip-game:hover,
+  .chip-game:active {
+    transform: none;
+  }
+}
+
+/* Paper: the panels and tiles print as plain black text on white */
+@media print {
+  .panel,
+  .cell,
+  .board,
+  .module,
+  .tool,
+  .cv-foot .t {
+    --color-ink: #000;
+    --color-body: #222;
+    --color-muted: #444;
+    background: none !important;
+    color: #000 !important;
+    box-shadow: none !important;
+    width: auto;
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+
+  .cv-foot {
+    display: block;
+    width: auto;
+    margin: 0;
+  }
+
+  .cv-foot .t {
+    min-height: 0;
+    padding-bottom: 0;
+  }
+
+  .cv-edu .t-lab {
+    position: static;
+  }
+
+  .panel-title {
+    font-size: 20px;
+  }
+
+  /* Containment and clipping make a box unbreakable, so a tall panel would jump whole to the next page */
+  .panel,
+  .cell,
+  .t {
+    container-type: normal;
+    overflow: visible;
+  }
+
+  .cells-one {
+    display: block;
+  }
+
+  .cell {
+    break-inside: avoid;
+    padding-left: 0;
+  }
+
+  .cell-logo {
+    display: none;
+  }
+}
+
+/* Tiles that only show something (education, the clock, the stats) hold still: only what opens responds */
+.t:not(a, button):hover,
+.t:not(a, button):active {
+  transform: none;
+  filter: none;
+}
+
+.chip-game[aria-pressed='true'] .chip-game-hint {
+  color: var(--tile-fg);
 }

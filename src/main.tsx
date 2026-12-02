@@ -2,7 +2,10 @@ import {StrictMode} from 'react';
 import {createRoot, hydrateRoot} from 'react-dom/client';
 import { HelmetProvider } from 'react-helmet-async';
 import App from './App.tsx';
-import '@fontsource-variable/inter/opsz.css';
+// Self-hosted faces (DESIGN.md › Type): Micro 5 for the name only, Bricolage for display, Hanken for text
+import '@fontsource/micro-5/latin-400.css';
+import '@fontsource-variable/bricolage-grotesque/opsz.css';
+import '@fontsource-variable/hanken-grotesk/wght.css';
 import './index.css';
 
 const root = document.getElementById('root')!;

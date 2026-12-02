@@ -1,4 +1,8 @@
-import { BlogPost, CaseBlock, CaseSection, CvSection, Experience, PersonalInfo, Project, SkillGroup } from '../types';
+import { BlogPost, CaseBlock, CaseSection, CvSection, Experience, PersonalInfo, Project, SkillGroup, TileTone } from '../types';
+
+// A project's `tile` names a colour slot, not a colour: every slot changes on every page load (index.html),
+// navy and indigo staying rich and the others light
+const TONES: TileTone[] = ['navy', 'mint', 'salmon', 'indigo', 'pane', 'ink', 'paper', 'amber'];
 import { calculateReadTime, parsePostDate } from './utils';
 
 type Frontmatter = Record<string, string | number | boolean | string[]>;
@@ -91,8 +95,6 @@ const pair = (line: string) => {
   return { label: line.slice(0, at).trim(), value: line.slice(at + 3).trim() };
 };
 
-// "1:05" → 65
-const seconds = (stamp: string) => stamp.split(':').reduce((total, part) => total * 60 + Number(part), 0);
 
 function blocksOf(text: string): CaseBlock[] {
   return text
@@ -136,12 +138,6 @@ export const PROJECTS: Project[] = files(
   summary: str(data.summary),
   ...caseOf(body),
   facts: list(data.facts).filter(line => line.includes(' | ')).map(pair),
-  scenes: list(data.scenes)
-    .filter(line => line.includes(' | '))
-    .map(line => {
-      const { label, value } = pair(line);
-      return { at: seconds(label), title: value };
-    }),
   notes: list(data.notes)
     .filter(line => line.includes(' | '))
     .map(line => {
@@ -152,7 +148,11 @@ export const PROJECTS: Project[] = files(
   link: str(data.link) || undefined,
   demoUrl: str(data.demoUrl) || undefined,
   logo: str(data.logo) || undefined,
+  mark: str(data.mark) || undefined,
   outcome: str(data.outcome) || undefined,
+  tile: TONES.includes(str(data.tile) as TileTone) ? (str(data.tile) as TileTone) : 'pane',
+  figure: str(data.figure) || undefined,
+  figureNote: str(data.figureNote) || undefined,
   media: str(data.media) || undefined,
   mediaAlt: str(data.mediaAlt) || undefined,
   mediaSize: str(data.mediaSize) || undefined,

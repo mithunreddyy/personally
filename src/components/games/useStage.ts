@@ -47,7 +47,7 @@ export function useStage(game: StageGame) {
     const ctx = canvas?.getContext('2d');
     const s = st.current;
     if (!canvas || !ctx || !s.width) return;
-    const colors = (s.colors ??= readColors());
+    const colors = (s.colors ??= readColors(canvas));
     const dpr = canvas.width / s.width;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, s.width, s.height);
@@ -135,7 +135,7 @@ export function useStage(game: StageGame) {
 
     // The theme toggle swaps the tokens, so the drawing picks up the new ink
     const theme = new MutationObserver(() => {
-      s.colors = readColors();
+      s.colors = readColors(canvasRef.current);
       paint(performance.now());
     });
     theme.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] });

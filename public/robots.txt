@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
 
+# Every page also has a plain Markdown copy, listed at https://mithun.fyi/sitemap.md
+# A short guide to the site for language models: https://mithun.fyi/llms.txt
 Sitemap: https://mithun.fyi/sitemap.xml

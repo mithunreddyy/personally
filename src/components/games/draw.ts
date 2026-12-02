@@ -1,5 +1,5 @@
-// Drawing shared by every game: one stick figure in the walker's proportions, the ball, and the
-// walker's grass. World units are metres with y up; a View maps them onto the canvas in CSS pixels.
+// Drawing shared by every game: one figure built from flat rounded shapes, the ball, and the ground.
+// World units are metres with y up; a View maps them onto the canvas in CSS pixels.
 
 export type Pt = [number, number];
 
@@ -9,8 +9,9 @@ export interface Colors {
   bg: string;
 }
 
-export function readColors(): Colors {
-  const style = getComputedStyle(document.documentElement);
+/** The colours in force where the game is drawn, so a stage inside a tile draws in that tile's ink */
+export function readColors(el?: Element | null): Colors {
+  const style = getComputedStyle(el ?? document.documentElement);
   const get = (name: string) => style.getPropertyValue(name).trim();
   return { ink: get('--color-ink'), muted: get('--color-muted'), bg: get('--color-bg') };
 }
@@ -18,7 +19,7 @@ export function readColors(): Colors {
 export const reducedMotion = () =>
   typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// The walker's proportions in metres
+// The figure's proportions in metres
 export const HEAD_R = 0.17;
 export const THIGH = 0.4;
 export const SHIN = 0.38;
@@ -91,77 +92,79 @@ export function makePen(ctx: CanvasRenderingContext2D, colors: Colors, s: number
     ctx.globalAlpha = 1;
   };
 
+  // A filled rounded square centred on (cx, cy) in canvas pixels
+  const tile = (cx: number, cy: number, side: number, radius: number) => {
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(cx - side / 2, cy - side / 2, side, side, radius);
+    else ctx.rect(cx - side / 2, cy - side / 2, side, side);
+    ctx.fill();
+  };
+
+  // Limbs are capsules, the torso a thicker one, the head a rounded square: one flat shape language with the
+  // tiles around the stage
+  const limbW = Math.max(2.6, 0.1 * s);
+  const bodyW = Math.max(4.4, 0.19 * s);
   const figure = (pose: Pose, alpha = 1) => {
     const { hip, dir, feet, hands } = pose;
     const lean = pose.lean ?? 0;
     const shoulder: Pt = [hip[0] + lean * dir, hip[1] + TORSO];
-    const neck: Pt = [shoulder[0] + lean * 0.3 * dir, shoulder[1] + 0.13];
-    const head: Pt = [neck[0], neck[1] + HEAD_R + 0.02];
-    // Knees bend toward where he faces, elbows away from it
+    const neck: Pt = [shoulder[0] + lean * 0.3 * dir, shoulder[1] + 0.09];
+    const head: Pt = [neck[0] + lean * 0.15 * dir, neck[1] + HEAD_R + 0.06];
+    // Knees bend toward where it faces, elbows away from it
     const limb = (root: Pt, end: Pt, a: number, b: number, bend: number, a2: number) => {
       const tip = reach(root, end, a + b);
-      line([root, joint(root, tip, a, b, bend), tip], colors.ink, lw, a2);
+      line([root, joint(root, tip, a, b, bend), tip], colors.ink, limbW, a2);
     };
-    // Far side first and in half-tone, as the walker draws them
+    // Far side first and in half-tone, so the near limbs read in front
     limb(hip, feet[1], THIGH, SHIN, dir, 0.45 * alpha);
     limb(shoulder, hands[1], UPPER_ARM, FOREARM, -dir, 0.45 * alpha);
-    line([hip, neck], colors.ink, lw, alpha);
+    line([hip, shoulder], colors.ink, bodyW, alpha);
     limb(hip, feet[0], THIGH, SHIN, dir, alpha);
     limb(shoulder, hands[0], UPPER_ARM, FOREARM, -dir, alpha);
     ctx.globalAlpha = alpha;
-    ctx.strokeStyle = colors.ink;
-    ctx.lineWidth = lw;
-    ctx.fillStyle = colors.bg;
-    ctx.beginPath();
-    ctx.arc(X(head[0]), Y(head[1]), HEAD_R * s, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
+    ctx.fillStyle = colors.ink;
+    const side = HEAD_R * 2.1 * s;
+    tile(X(head[0]), Y(head[1]), side, side * 0.3);
     ctx.globalAlpha = 1;
   };
 
-  // An outline with one panel, turning with the spin
+  // A solid disc with one small square on it, turning with the spin
   const ball = (x: number, y: number, radius: number, spin: number) => {
     const r = Math.max(3.2, radius * s);
     const bx = X(x);
     const by = Math.min(Y(y), Y(0) - r);
-    ctx.fillStyle = colors.bg;
-    ctx.strokeStyle = colors.ink;
-    ctx.lineWidth = Math.max(1.2, lw * 0.75);
+    ctx.fillStyle = colors.ink;
     ctx.beginPath();
     ctx.arc(bx, by, r, 0, Math.PI * 2);
     ctx.fill();
+    // A ring in the stage colour keeps the ball apart from the figure when they touch
+    ctx.strokeStyle = colors.bg;
+    ctx.lineWidth = 2;
     ctx.stroke();
-    ctx.fillStyle = colors.ink;
-    ctx.beginPath();
-    for (let i = 0; i < 5; i++) {
-      const a = spin + (i * Math.PI * 2) / 5;
-      const px = bx + Math.cos(a) * r * 0.42;
-      const py = by + Math.sin(a) * r * 0.42;
-      if (i) ctx.lineTo(px, py);
-      else ctx.moveTo(px, py);
-    }
-    ctx.fill();
+    ctx.fillStyle = colors.bg;
+    const side = r * 0.55;
+    tile(bx + Math.cos(spin) * r * 0.38, by + Math.sin(spin) * r * 0.38, side, side * 0.3);
   };
 
-  // The walker's ground line and tufts, fixed to the world so a camera move reads as travel
+  // The ground: a flat band under the line, with short marks fixed to the world so a camera move reads as
+  // travel
   const grass = (left: number, right: number, spacing = 3.3) => {
     // A bad camera (zero scale, so an endless view) must never turn into an endless loop
     if (!Number.isFinite(left) || !Number.isFinite(right) || right - left > 2000) return;
-    line([[left - 1, 0], [right + 1, 0]], colors.muted, 1);
-    ctx.strokeStyle = colors.muted;
-    ctx.lineWidth = 1;
-    ctx.beginPath();
+    const y0 = Y(0);
+    ctx.fillStyle = colors.muted;
+    ctx.globalAlpha = 0.16;
+    ctx.fillRect(X(left - 1), y0, X(right + 1) - X(left - 1), ctx.canvas.height);
+    ctx.globalAlpha = 1;
+    line([[left - 1, 0], [right + 1, 0]], colors.muted, 2);
+    ctx.globalAlpha = 0.5;
     for (let x = Math.floor(left / spacing) * spacing; x < right + spacing; x += spacing) {
-      const tx = X(x + Math.sin(x * 7.1) * spacing * 0.27);
-      const ty = Y(0);
-      ctx.moveTo(tx, ty);
-      ctx.lineTo(tx - 1.6, ty - 3.6);
-      ctx.moveTo(tx + 2, ty);
-      ctx.lineTo(tx + 2.4, ty - 4.6);
-      ctx.moveTo(tx + 4, ty);
-      ctx.lineTo(tx + 6, ty - 3.2);
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(X(x), y0 + 5, Math.max(6, 0.3 * s), 3, 1.5);
+      else ctx.rect(X(x), y0 + 5, Math.max(6, 0.3 * s), 3);
+      ctx.fill();
     }
-    ctx.stroke();
+    ctx.globalAlpha = 1;
   };
 
   return { ctx, colors, s, lw, X, Y, line, figure, ball, grass };

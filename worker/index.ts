@@ -1,3 +1,5 @@
+import { calendarUrl, eventsUrl, looksComplete, parseCalendar, parseRuns } from '../src/lib/activity';
+
 interface Fetcher {
   fetch(request: Request): Promise<Response>;
 }
@@ -103,6 +105,42 @@ async function repos(): Promise<Response> {
   }
 }
 
+const ACTIVITY_TTL = 6 * 60 * 60;
+
+/** A year of the owner's public contributions from GitHub's calendar, shared through the edge cache for six
+    hours, with the last good copy kept for a week when GitHub refuses */
+async function activity(): Promise<Response> {
+  const fresh = new Request('https://mithun.fyi/api/activity/v1');
+  const stale = new Request('https://mithun.fyi/api/activity/v1-stale');
+  const hit = await caches.default.match(fresh);
+  if (hit) return hit;
+  try {
+    const [upstream, events] = await Promise.all([
+      fetch(calendarUrl(GITHUB_USER), { headers: { 'user-agent': HOST } }),
+      fetch(eventsUrl(GITHUB_USER), { headers: { 'user-agent': HOST, accept: 'application/vnd.github+json' } }).catch(
+        () => null,
+      ),
+    ]);
+    if (!upstream.ok) throw new Error(String(upstream.status));
+    const days = parseCalendar(await upstream.text());
+    if (!looksComplete(days)) throw new Error('shape');
+    // Without the events the page keeps its snapshot's runs, so leave the field out rather than send none
+    const runs = events?.ok ? parseRuns(await events.json().catch(() => null)) : undefined;
+    const body = { user: GITHUB_USER, checkedAt: new Date().toISOString(), days, ...(runs && { runs }) };
+    const res = json(body, 200, `public, max-age=${ACTIVITY_TTL}`);
+    await Promise.all([
+      caches.default.put(fresh, res.clone()),
+      caches.default.put(stale, json(body, 200, `public, max-age=${GITHUB_STALE_TTL}`)),
+    ]);
+    return res;
+  } catch {
+    const old = await caches.default.match(stale);
+    if (old) return json(await old.json(), 200, 'public, max-age=300');
+    // The page keeps its build-time snapshot
+    return json({ error: 'activity unavailable' }, 503);
+  }
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
@@ -128,9 +166,29 @@ export default {
       return counter.fetch(new Request(request.url, { method: request.method, headers }));
     }
 
+    if (url.pathname === '/api/activity') {
+      if (request.method !== 'GET') return json({ error: 'method not allowed' }, 405);
+      return activity();
+    }
+
     if (url.pathname === '/api/github') {
       if (request.method !== 'GET') return json({ error: 'method not allowed' }, 405);
       return repos();
+    }
+
+    // Each page's Markdown copy (/work/sieve.md) goes out as UTF-8 Markdown text, so a reader or tool sees
+    // it as text rather than a download. Its canonical is the HTML page it copies, so search engines treat
+    // the two as one page; /sitemap.md has no HTML twin. A missing copy is still the site's 404
+    if (url.pathname.endsWith('.md')) {
+      const asset = await env.ASSETS.fetch(request);
+      if (!asset.ok) return asset;
+      const headers = new Headers(asset.headers);
+      headers.set('content-type', 'text/markdown; charset=utf-8');
+      if (url.pathname !== '/sitemap.md') {
+        const page = url.pathname === '/index.md' ? '/' : url.pathname.slice(0, -3);
+        headers.set('link', `<https://${HOST}${page}>; rel="canonical"`);
+      }
+      return new Response(asset.body, { status: asset.status, headers });
     }
 
     return env.ASSETS.fetch(request);

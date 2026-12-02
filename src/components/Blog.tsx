@@ -1,72 +1,79 @@
 import { CSSProperties, useEffect, useState } from "react";
 
+import { BLOG_POSTS } from "../constants";
 import { FINISHED, readProgress, STARTED, timeLeft } from "../lib/readingProgress";
-import { BlogPost } from "../types";
-import { Arrow, Row, Section, TextLink } from "./List";
+import { formatPostDate } from "../lib/utils";
+import { BlogPost, TileTone } from "../types";
+import { TransitionLink } from "./List";
 
-/** One line per post: title on the left, read time on the right. A post this browser has started shows the
-    time left instead, and its underline is drawn in muted as far as the reader got */
-export function Blog({
-  blogs,
-  title = "writing",
-  delay = 0,
-  showFeed = false,
-}: {
-  blogs: BlogPost[];
-  title?: string;
-  delay?: number;
-  showFeed?: boolean;
-}) {
-  // Read after mount, so the prerendered page (which knows no reader) matches the first render
+/** The id a post's tile carries, so the post's band can shrink back into it (Band.tsx) */
+export const postTile = (slug: string) => `post-${slug}`;
+
+export const postTitle = (post: BlogPost) => post.title.replace(/\n/g, " ");
+
+/** The excerpt's first sentence, where a tile has no room for all of it */
+export const firstSentence = (text: string) => text.match(/^.+?[.!?](?=\s|$)/)?.[0] ?? text;
+
+/** How far this browser got through each post it has started. Read after mount, so the prerendered page (which
+    knows no reader) matches the first render */
+function useReading(posts: BlogPost[]) {
   const [reading, setReading] = useState<Record<string, number>>({});
+  const key = posts.map(p => p.slug).join("|");
   useEffect(() => {
     const found: Record<string, number> = {};
-    blogs.forEach(post => {
+    posts.forEach(post => {
       const progress = readProgress(post.slug);
       if (progress !== null && progress >= STARTED) found[post.slug] = progress;
     });
     setReading(found);
-  }, [blogs]);
+    // posts is rebuilt on every render; key changes only when the list does
+  }, [key]);
+  return reading;
+}
 
+/** One post as a tile: its day set large like a calendar leaf, the title, what it is about, and how long it
+    takes (or how long is left, with a bar as far as the reader got). The tile grows into the post's band */
+function PostTile({ post, progress }: { post: BlogPost; progress?: number }) {
+  const finished = progress !== undefined && progress >= FINISHED;
+  const detail = progress === undefined ? post.readTime : finished ? "finished" : timeLeft(post.readTime, progress);
+  const [day, ...month] = formatPostDate(post.date, "long").split(" ");
   return (
-    <Section id="blog" title={title} delay={delay}>
-      {blogs.length === 0 ? (
-        <p className="text-muted">No posts yet. New writing will show up here.</p>
-      ) : (
-        <ol className="focus-index flex flex-col gap-1.5 max-[359.98px]:gap-2.5">
-          {blogs.map(post => {
-            const progress = reading[post.slug];
-            const finished = progress !== undefined && progress >= FINISHED;
-            return (
-              <li key={post.id} className="focus-item">
-                <Row
-                  name={
-                    <span
-                      className={`focus-title${progress !== undefined ? " has-read" : ""}`}
-                      style={progress !== undefined ? ({ "--read": finished ? 1 : progress } as CSSProperties) : undefined}
-                    >
-                      <TextLink to={`/blog/${post.slug}`} travel>
-                        {post.title.replace(/\n/g, " ")}
-                      </TextLink>
-                    </span>
-                  }
-                  detail={progress === undefined ? post.readTime : finished ? "finished" : timeLeft(post.readTime, progress)}
-                />
-              </li>
-            );
-          })}
-        </ol>
-      )}
-      {showFeed && blogs.length > 0 && (
-        <p className="text-body">
-          New posts also go out through the{" "}
-          <a href={`${import.meta.env.BASE_URL}feed.xml`} className="group">
-            <span className="link-line">RSS feed</span>
-            <Arrow />
-          </a>
-          .
+    <TransitionLink to={`/blog/${post.slug}`} id={`tile-${postTile(post.slug)}`} data-band={postTile(post.slug)} className="cell post">
+      <time className="post-date" dateTime={post.date}>
+        <span className="post-day">{day}</span>
+        <span className="post-month">{month.join(" ")}</span>
+      </time>
+      <span className="cell-title">{postTitle(post)}</span>
+      {post.excerpt && <span className="cell-sub">{firstSentence(post.excerpt)}</span>}
+      <span className="cell-foot">
+        {post.category}, {detail}
+        {post.slug === BLOG_POSTS[0]?.slug && <span className="post-new">Newest</span>}
+      </span>
+      {progress !== undefined && <span className="cell-read" aria-hidden="true" style={{ "--read": finished ? 1 : progress } as CSSProperties} />}
+    </TransitionLink>
+  );
+}
+
+/** A set of posts as one parent tile: its name down the side, a tile for each post inside */
+export function PostGroup({ id, title, posts, tone = "ink" }: { id: string; title: string; posts: BlogPost[]; tone?: TileTone }) {
+  const reading = useReading(posts);
+  return (
+    <section id={id} aria-labelledby={`${id}-title`} className={`panel group tone-${tone}`}>
+      <header className="group-head">
+        <h2 id={`${id}-title`} className="group-title">
+          {title}
+        </h2>
+        <p className="panel-k">
+          {posts.length} {posts.length === 1 ? "post" : "posts"}
         </p>
-      )}
-    </Section>
+      </header>
+      <ol className="group-posts">
+        {posts.map(post => (
+          <li key={post.id}>
+            <PostTile post={post} progress={reading[post.slug]} />
+          </li>
+        ))}
+      </ol>
+    </section>
   );
 }

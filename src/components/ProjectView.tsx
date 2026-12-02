@@ -1,21 +1,18 @@
 import { Fragment, ReactNode } from 'react';
 import { useParams } from 'react-router-dom';
 
-import { PROJECTS } from '../constants';
+import { PERSONAL_INFO, PROJECTS } from '../constants';
 import { sinceWords, useLastPush } from '../lib/github';
 import { displayUrl } from '../lib/utils';
 import { Project } from '../types';
-import { Article, ArticleSection } from './Article';
+import { Article, ArticleSection, NextRow } from './Article';
 import { Block } from './CaseProse';
 import { TextLink } from './List';
-import { hasModel, ProjectModel } from './models/ProjectModel';
 import { NotFound } from './NotFound';
 import { ProjectFilm } from './ProjectFilm';
-import { Projects } from './Projects';
+import { ProjectMark } from './ProjectMark';
 import { ProjectSpan } from './ProjectSpan';
-import { SEO } from './SEO';
-
-const number = (i: number) => String(i + 1).padStart(2, '0');
+import { SEO, SITE_URL } from './SEO';
 
 /** A URL that may wrap only after a slash, never mid-word ("github.com/mithunreddyy/<wbr>nook") */
 const url = (link: string) =>
@@ -33,8 +30,8 @@ const url = (link: string) =>
     ));
 
 /**
- * A case study, kept like a lab notebook: a dateline under the name, the result and what it is, the film,
- * the model to try, the write-up in numbered chapters, and the details and sources last
+ * A case study: a band in the project's colour holding the name, what it is, the measured result and the facts;
+ * under it what it does, the film, the write-up's chapters, the sources and the next project
  */
 export function ProjectView() {
   const { slug } = useParams();
@@ -43,76 +40,103 @@ export function ProjectView() {
 
   if (!project) return <NotFound />;
 
-  // The write-up's own sections, in order
-  const sections: { id: string; title: string; body: ReactNode }[] = project.sections.map(section => ({
-    id: section.id,
-    title: section.title,
-    body: section.blocks.map((block, j) => <Block key={j} block={block} />),
-  }));
-  sections.push({ id: 'details', title: 'Details', body: <Details project={project} /> });
-  if (hasModel(project.id)) sections.unshift({ id: 'try-it', title: 'Try it', body: <ProjectModel id={project.id} title={project.title} /> });
+  const next = PROJECTS.length > 1 ? PROJECTS[(position + 1) % PROJECTS.length] : null;
 
   return (
     <>
-      <SEO title={project.title} description={project.intro || project.summary} path={`/work/${project.id}`} />
+      <SEO
+        title={project.title}
+        description={project.intro || project.summary}
+        path={`/work/${project.id}`}
+        schema={projectSchema(project)}
+      />
 
       <Article
-        variant="case"
-        index={`work / ${number(position)}`}
-        toc={sections.map((c, i) => ({ id: c.id, label: `${number(i)} ${c.title}` }))}
-        // Centred like a product's own page: the icon, the name, what it is, then when it ran
-        title={
-          <span className="case-title">
-            {project.logo && (
-              <img
-                src={`${import.meta.env.BASE_URL}${project.logo}`}
-                alt=""
-                width={56}
-                height={56}
-                className="case-logo"
-              />
-            )}
-            <span className="vt-title">{project.title}</span>
-          </span>
-        }
+        // The band in the project's colour, the one its tile wears on the home page
+        band={{
+          tone: project.tile,
+          app: project.title,
+          tile: project.id,
+          mark: project.mark ? <ProjectMark project={project} className="band-mark" /> : undefined,
+        }}
         meta={
           <>
-            <span className="case-summary">{project.summary}</span>
-            <span className="case-dateline">
+            <p className="band-summary">{project.summary}</p>
+            <p className="band-line">
               <ProjectSpan project={project} />
-              {project.link && (
-                <>
-                  {', on '}
-                  <TextLink to={project.link}>GitHub</TextLink>
-                </>
-              )}
-            </span>
+            </p>
+            <Spec project={project} />
           </>
         }
       >
-        {/* The lead: a measured result when there is one, then what it is */}
-        <div className="case-lead flex flex-col gap-3">
-          {project.outcome && <p className="text-ink">{project.outcome}</p>}
-          {project.intro && <p className={project.outcome ? 'text-body' : 'text-ink'}>{project.intro}</p>}
-        </div>
+        {project.intro && (
+          <ArticleSection lead>
+            <p>{project.intro}</p>
+          </ArticleSection>
+        )}
 
-        {project.media && <ProjectFilm project={project} />}
+        {project.media && (
+          <div className="row row-wide">
+            <ProjectFilm project={project} />
+          </div>
+        )}
 
-        {sections.map((section, i) => (
-          <ArticleSection key={section.id} id={section.id} title={<Chapter n={i}>{section.title}</Chapter>}>
-            {section.body}
+        {project.sections.map(section => (
+          <ArticleSection key={section.id} id={section.id} title={section.title}>
+            {section.blocks.map((block, j) => (
+              <Block key={j} block={block} />
+            ))}
           </ArticleSection>
         ))}
-      </Article>
 
-      <Projects projects={PROJECTS.filter(p => p.id !== slug)} delay={160} />
+        {project.notes.length > 0 && (
+          <ArticleSection id="sources" title="Sources">
+            <ol className="case-sources" aria-label="Sources">
+              {project.notes.map((note, i) => (
+                <li key={note.url} id={`source-${i + 1}`}>
+                  <span className="case-sources-n tabular-nums">{i + 1}</span>
+                  <TextLink to={note.url}>{note.text}</TextLink>
+                </li>
+              ))}
+            </ol>
+          </ArticleSection>
+        )}
+
+        {next && <NextRow to={`/work/${next.id}`} label="Next project" title={next.title} line={next.summary} />}
+      </Article>
     </>
   );
 }
 
-/** The facts a reader looks up rather than reads, then the sources the write-up cites */
-function Details({ project }: { project: Project }) {
-  const sheet: { label: string; value: ReactNode }[] = [
+/**
+ * Structured data for a case study, from the same frontmatter the page shows. A project with public code is
+ * SoftwareSourceCode pointing at its repository; one without stays a plain CreativeWork, so nothing claims
+ * a repository that isn't there
+ */
+function projectSchema(project: Project) {
+  const url = `${SITE_URL}/work/${project.id}`;
+  const repo = project.link?.startsWith('https://github.com/') ? project.link : undefined;
+  return {
+    '@context': 'https://schema.org',
+    '@type': repo ? 'SoftwareSourceCode' : 'CreativeWork',
+    '@id': `${url}#work`,
+    name: project.title,
+    headline: project.title,
+    description: project.summary,
+    url,
+    ...(repo && { codeRepository: repo }),
+    ...(project.tech.length > 0 && { keywords: project.tech.join(', ') }),
+    ...(project.date && { dateCreated: project.date }),
+    image: `${SITE_URL}/og/work/${project.id}.png`,
+    author: { '@type': 'Person', '@id': `${SITE_URL}/#person`, name: PERSONAL_INFO.name, url: SITE_URL },
+    inLanguage: 'en',
+  };
+}
+
+/** What a reader looks up rather than reads, inside the band: the measured result set large, then the facts,
+    the stack and the links as ruled lines */
+function Spec({ project }: { project: Project }) {
+  const lines: { label: string; value: ReactNode }[] = [
     ...project.facts,
     project.tech.length > 0 && { label: 'Built with', value: project.tech.join(', ') },
     project.demoUrl && { label: 'Live', value: <TextLink to={project.demoUrl}>{url(project.demoUrl)}</TextLink> },
@@ -120,52 +144,34 @@ function Details({ project }: { project: Project }) {
   ].filter(Boolean) as { label: string; value: ReactNode }[];
 
   return (
-    <>
-      <dl className="case-sheet">
-        {sheet.map(row => (
-          <div key={row.label}>
-            <dt>{row.label}</dt>
-            <dd>{row.value}</dd>
+    <div className="spec" data-result={project.outcome ? true : undefined}>
+      {project.outcome && (
+        <div className="spec-result">
+          {project.figure && <p className="spec-figure">{project.figure}</p>}
+          <p className="spec-outcome">{project.outcome}</p>
+        </div>
+      )}
+      <dl className="spec-lines">
+        {lines.map(line => (
+          <div key={line.label}>
+            <dt>{line.label}</dt>
+            <dd>{line.value}</dd>
           </div>
         ))}
       </dl>
-      {project.notes.length > 0 && (
-        <ol className="case-sources" aria-label="Sources">
-          <li className="case-sources-label" aria-hidden="true">
-            Sources
-          </li>
-          {project.notes.map((note, i) => (
-            <li key={note.url} id={`source-${i + 1}`}>
-              <span className="case-sources-n tabular-nums">{i + 1}</span>
-              <TextLink to={note.url}>{note.text}</TextLink>
-            </li>
-          ))}
-        </ol>
-      )}
-    </>
+    </div>
   );
 }
 
-/** A chapter label: its number in muted figures, then the title */
-function Chapter({ n, children }: { n: number; children: ReactNode }) {
-  return (
-    <span className="case-chapter">
-      <span className="case-chapter-n tabular-nums" aria-hidden="true">
-        {number(n)}
-      </span>
-      {children}
-    </span>
-  );
-}
-
-/** "Source" with when the repo last changed, once GitHub answers, however long ago that was */
+/** The repository's address, with when it last changed once GitHub answers. Without an answer (offline, or a
+    host without the worker's /api/github) it is the address alone */
 function Source({ link }: { link: string }) {
   const pushed = useLastPush(link);
   return (
     <>
       <TextLink to={link}>{url(link)}</TextLink>
       {pushed && (
-        <span className="text-muted">
+        <span>
           , updated <time dateTime={pushed.toISOString()}>{sinceWords(pushed)}</time>
         </span>
       )}

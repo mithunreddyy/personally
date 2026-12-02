@@ -2,101 +2,92 @@ import { useEffect, useState } from 'react';
 
 import { CV_SECTIONS, CV_UPDATED, EXPERIENCES, PERSONAL_INFO } from '../constants';
 import { formatPostDate } from '../lib/utils';
-import { CvSection } from '../types';
+import { Band } from './Band';
 import { EmailCopy } from './EmailCopy';
 import { ExperienceSection, Skills } from './Experience';
 import { downloadResume } from './Hero';
-import { CollapsibleSection } from './CollapsibleSection';
-import { Connect } from './Connect';
-import { appear, Entry, Section } from './List';
 import { SEO } from './SEO';
 
 const HOME_ZONE = 'Asia/Kolkata';
 
-// Empty until mounted, so the prerendered page carries no build-time clock (see useHomeClock in Hero.tsx)
-function useSecondsClock() {
+// Empty until mounted, so the prerendered page carries no build-time clock
+function useClock() {
   const [now, setNow] = useState<Date | null>(null);
   useEffect(() => {
     setNow(new Date());
     const timer = window.setInterval(() => setNow(new Date()), 1000);
     return () => window.clearInterval(timer);
   }, []);
-  return now
-    ?.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', second: '2-digit', timeZone: HOME_ZONE })
-    .toLowerCase() ?? '';
+  return now?.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: HOME_ZONE }) ?? '';
 }
 
-function Entries({ section }: { section?: CvSection }) {
-  if (!section?.entries.length) {
-    return <p className="text-muted">Nothing here yet. Add entries in content/cv.md.</p>;
-  }
-  return (
-    <div className="flex flex-col gap-4">
-      {section.entries.map((entry, i) => (
-        <Entry key={i} name={entry.name} detail={entry.detail} sub={entry.sub} place={entry.place} />
-      ))}
-    </div>
-  );
+/** "Mithun Reddy Sudireddy's CV: Data Engineer at HSBC, before that Pentagram InfoTech and Zensar Technologies. …" */
+function cvDescription() {
+  const [current, ...earlier] = EXPERIENCES;
+  const before = earlier.map(job => job.company);
+  const jobs = current
+    ? `${current.role} at ${current.company}${before.length ? `, before that ${before.join(' and ')}` : ''}. `
+    : '';
+  return `${PERSONAL_INFO.name}'s CV: ${jobs}Experience, education and skills, with a PDF to download.`;
 }
 
 export function CvView() {
-  const time = useSecondsClock();
-  const section = (title: string) => CV_SECTIONS.find(s => s.title.toLowerCase() === title.toLowerCase());
+  const time = useClock();
+  const education = CV_SECTIONS.find(s => s.title.toLowerCase() === 'education')?.entries ?? [];
 
   return (
     <>
-      <SEO title="CV" description={`${PERSONAL_INFO.name}, ${PERSONAL_INFO.role}.`} path="/cv" />
+      <SEO title="CV" description={cvDescription()} path="/cv" />
 
-      <header
-        className="appear grid grid-cols-[minmax(0,1fr)_auto] max-[479px]:grid-cols-1 gap-x-4 gap-y-3 items-baseline pb-7"
-        style={appear(0)}
-      >
-        <div>
-          <h1 className="text-ink font-normal">{PERSONAL_INFO.name}</h1>
-          {CV_UPDATED && (
-            <p className="text-muted">
-              Updated <time dateTime={CV_UPDATED}>{formatPostDate(CV_UPDATED, 'long')}</time>
-            </p>
-          )}
-        </div>
+      <Band tone="paper" app="cv" heading={PERSONAL_INFO.name}>
+        {CV_UPDATED && (
+          <p className="band-line">
+            Updated <time dateTime={CV_UPDATED}>{formatPostDate(CV_UPDATED, 'long')}</time>
+          </p>
+        )}
         <EmailCopy email={PERSONAL_INFO.email} />
-      </header>
+      </Band>
 
-      <Section title="Currently" delay={40}>
-        <Entries section={section('Currently')} />
-      </Section>
+      <ExperienceSection experiences={EXPERIENCES} />
 
-      <ExperienceSection experiences={EXPERIENCES} delay={80} />
+      <Skills />
 
-      <Skills delay={120} />
+      {/* The last row: where I studied, the PDF, and the time where I am */}
+      <div className="cv-foot">
+        <section aria-labelledby="education-title" className="t tone-mint cv-edu">
+          <h2 id="education-title" className="t-lab">
+            Education
+          </h2>
+          {education.length ? (
+            education.map((entry, i) => (
+              <div key={i} className="cv-edu-entry">
+                <p className="t-name">{entry.name}</p>
+                <p className="t-sm">
+                  {[entry.sub, entry.detail, entry.place].filter(Boolean).join(', ')}
+                </p>
+              </div>
+            ))
+          ) : (
+            <p className="t-sm">Nothing here yet. Add entries in content/cv.md.</p>
+          )}
+        </section>
 
-      <CollapsibleSection title="Earlier" delay={160}>
-        <Entries section={section('Earlier')} />
-      </CollapsibleSection>
-
-      <CollapsibleSection title="Education" delay={200}>
-        <Entries section={section('Education')} />
-      </CollapsibleSection>
-
-      {/* The printed CV already carries the email in its header */}
-      <div className="print:hidden">
-        <Connect personalInfo={PERSONAL_INFO} delay={240} />
-      </div>
-
-      <section className="appear pb-7 print:hidden" style={appear(280)}>
-        <button type="button" onClick={() => downloadResume(PERSONAL_INFO.resumeUrl)} className="link-line">
-          Download PDF
+        <button type="button" onClick={() => downloadResume(PERSONAL_INFO.resumeUrl)} className="t tone-salmon cv-pdf print:hidden">
+          <svg className="t-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
+          </svg>
+          <span className="t-lab">Download PDF</span>
         </button>
-      </section>
 
-      <footer className="appear flex items-baseline gap-2.5 text-[10.5px] min-[721px]:text-[11px] leading-5 tracking-[0.02em] text-muted tabular-nums print:hidden" style={appear(320)}>
-        <span>GMT+5:30</span>
-        <time>{time}</time>
-      </footer>
+        <div className="t tone-pane cv-clock print:hidden">
+          <time className="t-figure t-figure-sm">{time || '\u00a0'}</time>
+          <span className="t-lab">Hyderabad, GMT+5:30</span>
+        </div>
+      </div>
 
       <footer className="hidden print:block pt-6 border-t border-black/15 text-[12px] text-black/60">
         <div className="flex justify-between items-baseline">
-          <span>{PERSONAL_INFO.name} — {PERSONAL_INFO.role}</span>
+          <span>{PERSONAL_INFO.name}, {PERSONAL_INFO.role}</span>
           <span>https://mithun.fyi/cv</span>
         </div>
       </footer>

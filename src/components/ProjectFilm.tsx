@@ -5,15 +5,10 @@ import { useSearchParams } from 'react-router-dom';
 import { Project } from '../types';
 import { announce } from './Notice';
 import { useOnline } from '../hooks/useOnline';
-import { OfflineWalker } from './OfflineWalker';
-import { StrideFigure } from './StrideFigure';
 
 const VIDEO = /\.(mp4|webm|mov)$/i;
-// The walker's box and stride, as on the reading path: one step is 19.9 units of the 40/62-scale figure, and a
-// full stride (two steps) is 1.1s of the CSS walk cycle, so this many pixels of travel play exactly one step
-const WALKER = 21;
-const STEP_PX = 19.9 * (40 / 62);
-const CYCLE_MS = 1100;
+// The playhead is a small square tile this wide; the track's ends leave room for it
+const HEAD = 14;
 
 const clock = (s: number) => {
   const whole = Math.max(0, Math.floor(s));
@@ -21,10 +16,9 @@ const clock = (s: number) => {
 };
 
 /**
- * A project's film: the recording at the column's widest, and under it the hero's path as the seek bar.
- * The walker stands at the playhead and his stride is driven by playback, so his feet stay planted at any
- * speed; posts on the path mark where each scene starts. It plays muted once it is mostly on screen, and
- * stops when it leaves (unless the sound is on). A screenshot instead of a recording is shown as before
+ * A project's film: the recording at the column's widest, and under it a track with a square
+ * playhead as the seek bar. It plays muted once it is mostly on screen, and stops when it leaves (unless the sound is on).
+ * A screenshot instead of a recording is shown as a plain image
  */
 export function ProjectFilm({ project }: { project: Project }) {
   const base = import.meta.env.BASE_URL;
@@ -56,7 +50,6 @@ function Film({
 }) {
   const video = useRef<HTMLVideoElement>(null);
   const track = useRef<HTMLDivElement>(null);
-  const walker = useRef<HTMLDivElement>(null);
   const chosePause = useRef(false);
   const scrubbing = useRef(false);
 
@@ -67,39 +60,16 @@ function Film({
   const [status, setStatus] = useState<'ready' | 'loading' | 'error'>('ready');
   const online = useOnline();
 
-  const scenes = project.scenes;
-  const sceneIndex = scenes.reduce((found, scene, i) => (time + 0.05 >= scene.at ? i : found), -1);
-  const scene = sceneIndex >= 0 ? scenes[sceneIndex] : undefined;
-
-  // Places the walker at the playhead. Travel plays his stride; scrubbing back turns him round
-  const lastX = useRef<number | null>(null);
-  const travelled = useRef(0);
+  // Moves the playhead and the filled part of the track to the current time
   const place = useCallback(() => {
     const v = video.current;
     const box = track.current;
-    const figure = walker.current;
-    if (!v || !box || !figure) return;
-    const length = v.duration || 0;
-    const room = box.clientWidth - WALKER;
-    const x = length ? (v.currentTime / length) * room : 0;
-    box.style.setProperty('--room', `${room}px`);
-    figure.style.transform = `translateX(${x.toFixed(1)}px)`;
-
-    const last = lastX.current;
-    if (last !== null && x !== last) {
-      const back = scrubbing.current && x < last;
-      figure.classList.toggle('film-walker-back', back);
-      // A loop back to the start is a jump, not a walk
-      if (Math.abs(x - last) < room / 2) travelled.current += Math.abs(x - last);
-      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        const at = (travelled.current / (STEP_PX * 2)) * CYCLE_MS;
-        figure.getAnimations({ subtree: true }).forEach(animation => (animation.currentTime = at));
-      }
-    }
-    lastX.current = x;
+    if (!v || !box) return;
+    const at = v.duration ? v.currentTime / v.duration : 0;
+    box.style.setProperty('--at', at.toFixed(4));
   }, []);
 
-  // While playing, follow every frame; when paused, place him on each seek and resize
+  // While playing, follow every frame; when paused, place it on each seek
   useEffect(() => {
     if (!playing) {
       place();
@@ -138,7 +108,7 @@ function Film({
     return () => observer.disconnect();
   }, [wake]);
 
-  // A scene link (/work/sieve?t=21) opens the film at that moment. Read after mount, never during render,
+  // A time link (/work/sieve?t=21, from Copy link) opens the film at that moment. Read after mount, never during render,
   // so the prerendered page and the first client render agree
   const [params] = useSearchParams();
   const at = params.get('t');
@@ -154,7 +124,7 @@ function Film({
       chosePause.current = false;
       if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         v.play().catch(() => {
-          // Autoplay refused: the film waits at the scene, and Play is right there
+          // Autoplay refused: the film waits at that moment, and Play is right there
         });
       }
     },
@@ -190,11 +160,6 @@ function Film({
   useEffect(() => {
     if (video.current) video.current.muted = muted;
   }, [muted]);
-
-  useEffect(() => {
-    window.addEventListener('resize', place);
-    return () => window.removeEventListener('resize', place);
-  }, [place]);
 
   // Plays muted once most of it is on screen, unless the reader paused it or asked for less motion
   useEffect(() => {
@@ -239,11 +204,6 @@ function Film({
     }
   };
 
-  const playScene = (at: number) => {
-    seek(at);
-    chosePause.current = false;
-    video.current?.play().catch(() => setStatus('error'));
-  };
 
   const retry = () => {
     setStatus('loading');
@@ -255,7 +215,7 @@ function Film({
     const v = video.current;
     if (!box || !v?.duration) return;
     const rect = box.getBoundingClientRect();
-    const fraction = (event.clientX - rect.left - WALKER / 2) / (rect.width - WALKER);
+    const fraction = (event.clientX - rect.left - HEAD / 2) / (rect.width - HEAD);
     seek(Math.min(Math.max(fraction, 0), 1) * v.duration);
   };
 
@@ -305,11 +265,10 @@ function Film({
             {...size}
           />
           {/* Films stream from the network and are never saved for offline use, so without a connection the
-              film says so plainly, with the walker looking for a signal; it clears itself when the connection
+              film says so plainly; it clears itself when the connection
               returns. Everything else on the page was saved and still works */}
           {!online && (duration === 0 || status === 'error') && (
             <div className="film-error film-offline" role="status">
-              <OfflineWalker />
               <p>Films need a connection. The rest of the site works offline.</p>
             </div>
           )}
@@ -333,7 +292,7 @@ function Film({
             aria-valuemin={0}
             aria-valuemax={Math.round(duration)}
             aria-valuenow={Math.round(time)}
-            aria-valuetext={`${clock(time)} of ${clock(duration)}${scene ? `, ${scene.title}` : ''}`}
+            aria-valuetext={`${clock(time)} of ${clock(duration)}`}
             onKeyDown={onKey}
             onPointerDown={event => {
               event.currentTarget.setPointerCapture(event.pointerId);
@@ -343,16 +302,11 @@ function Film({
             onPointerMove={event => {
               if (scrubbing.current) seekFromPointer(event);
             }}
-            onPointerUp={() => {
-              scrubbing.current = false;
-              walker.current?.classList.remove('film-walker-back');
-            }}
+            onPointerUp={() => (scrubbing.current = false)}
             onPointerCancel={() => (scrubbing.current = false)}
           >
             <span className="film-path-line" aria-hidden="true" />
-            <div ref={walker} className="film-walker" aria-hidden="true">
-              <StrideFigure width={WALKER} />
-            </div>
+            <span className="film-path-head" aria-hidden="true" />
           </div>
 
           <div className="film-controls">
@@ -376,24 +330,6 @@ function Film({
           </div>
         </div>
       </figure>
-
-      {scenes.length > 0 && (
-        <ol className="film-scenes" aria-label="Scenes">
-          {scenes.map((s, i) => (
-            <li key={s.at}>
-              <button
-                type="button"
-                className="film-scene"
-                aria-current={i === sceneIndex && (playing || time > 0) ? 'true' : undefined}
-                onClick={() => playScene(s.at)}
-              >
-                <span className="film-scene-time tabular-nums">{clock(s.at)}</span>
-                <span className="film-scene-title">{s.title}</span>
-              </button>
-            </li>
-          ))}
-        </ol>
-      )}
     </>
   );
 }

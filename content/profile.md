@@ -1,6 +1,6 @@
 ---
-name: "Mithun Reddy Sudireddy"
-role: "AI and Data Engineer"
+name: "mithun"
+role: "ai and data engineer"
 # location: "Hyderabad, India"
 email: "hi@mithun.fyi"
 github: "mithunreddyy"

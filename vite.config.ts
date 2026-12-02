@@ -13,6 +13,8 @@ export default defineConfig(({mode, isSsrBuild}) => {
     plugins: [react(), tailwindcss(), feed(), sitemap()],
     define: {
       'process.env.GEMINI_API_KEY': JSON.stringify(env.GEMINI_API_KEY),
+      // The footer's © year, fixed at build time so the prerendered page and the browser agree
+      __BUILD_YEAR__: JSON.stringify(new Date().getFullYear()),
     },
     build: {
  // The server build (scripts/prerender.mjs) only needs the render code, not a second copy of public/

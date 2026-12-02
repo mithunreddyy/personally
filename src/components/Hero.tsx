@@ -1,40 +1,16 @@
-import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { CSSProperties, useEffect, useState } from 'react';
 
 import { toggleTheme } from '../hooks/useTheme';
-
-import { EXPERIENCES } from '../constants';
 import { PersonalInfo } from '../types';
 import { announce } from './Notice';
-import { appear, Arrow } from './List';
-import { Walker } from './Walker';
+import { Tiles } from './Tiles';
 
 const SHORTCUT_KEYS = ['m', 'v', 'd', 't'];
-const HOME_ZONE = 'Asia/Kolkata';
-const HOME_CITY = 'hyderabad, india';
+// The name people search for; the profile's own name is the lowercase brand (docs/seo, A-8)
+const FULL_NAME = 'Mithun Reddy Sudireddy';
 
-// Greets by the hour in Hyderabad so it agrees with the clock beside it; late night gets a plain hello
-function greeting(hour: number) {
-  if (hour >= 1 && hour < 12) return 'good morning';
-  if (hour >= 12 && hour < 17) return 'good afternoon';
-  if (hour >= 17 && hour < 24) return 'good evening';
-
-  return 'hello';
-}
-
-// Null until the page is running in a browser: the prerendered HTML is built ahead of time, so it must not
-// carry a time of its own, and the first browser render has to match it before the clock fills in
-function useHomeClock() {
-  const [now, setNow] = useState<Date | null>(null);
-  useEffect(() => {
-    setNow(new Date());
-    const timer = window.setInterval(() => setNow(new Date()), 15_000);
-    return () => window.clearInterval(timer);
-  }, []);
-  if (!now) return null;
-  const time = now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: HOME_ZONE });
-  return { hello: greeting(Number(time.slice(0, 2))), time };
-}
+// The name builds once per page load, like the tiles
+let built = false;
 
 export function downloadResume(url: string) {
   const link = document.createElement('a');
@@ -45,9 +21,26 @@ export function downloadResume(url: string) {
   document.body.removeChild(link);
 }
 
-export function Hero({ personalInfo }: { personalInfo: PersonalInfo }) {
-  const clock = useHomeClock();
+/** The name in Micro 5, a face drawn on a grid of 1/11 em. Each letter builds up from its bottom row in
+    pixel steps, then an amber pixel lands as its full stop */
+function Wordmark({ text }: { text: string }) {
+  const [build] = useState(() => !built);
+  useEffect(() => {
+    built = true;
+  }, []);
+  return (
+    <span className="wordmark" data-build={build || undefined} aria-hidden="true">
+      {[...text].map((letter, i) => (
+        <span key={i} className="wordmark-l" style={{ '--i': i } as CSSProperties}>
+          {letter}
+        </span>
+      ))}
+      <span className="wordmark-dot" />
+    </span>
+  );
+}
 
+export function Hero({ personalInfo }: { personalInfo: PersonalInfo }) {
   // M, V, D and T work everywhere on the home page; ⌘K lists them beside their commands
   useEffect(() => {
     const handleKeyPress = (e: KeyboardEvent) => {
@@ -75,80 +68,18 @@ export function Hero({ personalInfo }: { personalInfo: PersonalInfo }) {
     return () => window.removeEventListener('keydown', handleKeyPress);
   }, [personalInfo.email, personalInfo.resumeUrl]);
 
-  const firstName = (personalInfo.name || '').split(' ')[0];
-  const current = EXPERIENCES[0];
-  // The greeting is his line: it shows once he has walked in and turned to wave
-  const [greeted, setGreeted] = useState(false);
-  // "a data engineer who also builds AI tools." from content/profile.md
-  const summary = (personalInfo.summary || '').trim();
-
   return (
-    <>
-    <section id="hero" aria-label="Introduction" className="home-hero">
-      <div className="home-hero-inner flex flex-col gap-3 max-[720px]:gap-2.5">
-      {/* He walks in, stops and waves, and the greeting appears beside him as what he says */}
-      <div className="hero-arrival mb-3">
-        <Walker arrive onGreet={() => setGreeted(true)} />
-        <p className="hero-said text-muted" data-said={greeted || undefined} aria-live="off">
-          {/* A non-breaking space holds the line's height until the clock arrives, so nothing shifts */}
-          {clock ? (
-            <>
-              “{clock.hello} from {HOME_CITY},{' '}
-              {/* "where it's 19:42" stays on one line, so a narrow screen breaks before it, never inside it */}
-              <span className="whitespace-nowrap">
-                where it's <time className="tabular-nums">{clock.time}</time>”
-              </span>
-            </>
-          ) : (
-            '\u00a0'
-          )}
+    <section id="hero" aria-labelledby="start-title" className="start">
+      <header className="start-head">
+        <h1 id="start-title" className="start-name">
+          <Wordmark text={personalInfo.name || 'mithun'} />
+          <span className="start-full">{FULL_NAME}</span>
+        </h1>
+        <p className="start-role">
+          {personalInfo.summary.replace(/^a /, 'A ')} By day I work on data pipelines at HSBC.
         </p>
-      </div>
-
-      <div className="appear flex flex-col gap-0.5 mb-2" style={appear(0)}>
-        <h1 className="home-name">{personalInfo.name}</h1>
-        {/* The newest role, from content/experience; the company stays grey */}
-        {current && (
-          <p className="text-muted">
-            <span className="text-ink">{current.role}</span>, {current.company}
-          </p>
-        )}
-      </div>
-
-      <p className="appear text-ink" style={appear(40)}>
-        I'm {firstName}, {summary} At HSBC I work on data pipelines and the APIs on top of them. In my own time I build
-        local tools for AI coding agents and small apps for the Mac.
-      </p>
-
-      <p className="appear text-ink" style={appear(60)}>
-        Before HSBC I built blockchain analytics at Pentagram InfoTech and e-commerce systems at Zensar Technologies.
-        The full story is in my <Link to="/cv" className="pencil">CV</Link>, also a PDF you can{' '}
-        <a href={personalInfo.resumeUrl} target="_blank" rel="noreferrer" className="group">
-          <span className="pencil">view</span>
-          <Arrow newTab />
-        </a>{' '}
-        or{' '}
-        <button type="button" onClick={() => downloadResume(personalInfo.resumeUrl)} className="pencil">
-          download
-        </button>
-        .
-      </p>
-
-      <p className="appear text-ink" style={appear(80)}>
-        Email reaches me fastest:{' '}
-        <a href={`mailto:${personalInfo.email}`} className="pencil">
-          {personalInfo.email}
-        </a>
-        . I'm also on{' '}
-        <a href={`https://linkedin.com/in/${personalInfo.linkedin}`} target="_blank" rel="noreferrer" className="group">
-          <span className="pencil">LinkedIn</span>
-          <Arrow newTab />
-        </a>
-        .
-      </p>
-
-      </div>
+      </header>
+      <Tiles />
     </section>
-    </>
   );
 }

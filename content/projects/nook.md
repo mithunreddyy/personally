@@ -1,4 +1,5 @@
 ---
+tile: "indigo"
 date: "2026-10-04"
 title: "nook"
 summary: "Automatic window tiling for macOS."
@@ -18,27 +19,19 @@ facts:
   - "Runs on | macOS 15 or later, Apple silicon or Intel"
   - "Lives in | The menu bar. Needs Accessibility access"
   - "Privacy | No network requests. Window titles are never stored"
-scenes:
-  - "0:00 | Open a window"
-  - "0:03 | Each new window takes half of the newest space"
-  - "0:09 | Close one, the rest fill the space"
-  - "0:12 | Grid, Columns, Rows, Side"
-  - "0:16 | More windows than tiles stack"
-  - "0:20 | Drag an edge, the neighbours follow"
-  - "0:23 | No peek"
 notes:
   - "Architecture in nook's README, which names each private API and why | https://github.com/mithunreddyy/nook#architecture"
 ---
 
-Open a window and it gets a place; close one and the rest fill the space. Nook lives in the menu bar and follows one rule: each new window takes half of the newest space.
+Nook lives in the menu bar and tiles your windows for you. Each new window takes half of the newest space, and closing one lets the rest fill it.
 
 ## What I built
 
-- A pure Swift layout engine: each screen is a split tree, solved into window frames with gaps, split weights, and per-app minimum sizes.
-- Retiling that moves little: each new window takes half of the newest space, and closing one lets the rest fill it. Only windows whose frames change are moved.
-- Built on Accessibility observers, Carbon hotkeys, and a global mouse monitor. Each window event retiles the affected screens.
+- A pure Swift layout engine: each screen is a split tree, solved into window frames with gaps, split weights and per-app minimum sizes.
+- Retiling that moves little: only windows whose frames change are moved.
+- Event-driven: it listens through Accessibility observers, Carbon hotkeys and a global mouse monitor, and each window event retiles the screens it affects.
 - Apps that won't shrink: Nook learns each app's minimum size, moves split lines to fit it, and floats the window when it can't fit.
-- Added Focus mode, No Peek, Clean Space, Tab View, stacks, pins, workspaces, and session restore, with a `nook://` URL scheme and a bundled CLI.
+- More ways to arrange: Focus mode, No Peek, Clean Space, Tab View, stacks, pins, workspaces and session restore, plus a `nook://` URL scheme and a bundled CLI.
 
 ## What it doesn't do
 

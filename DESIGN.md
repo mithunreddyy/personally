@@ -1,8 +1,9 @@
 # DESIGN.md: mithun.fyi
 
-Status: research done; direction not chosen. Three mockups wait for the owner's pick:
-https://claude.ai/artifact/H14rVX91RJVQr7BpTNFrey. Nothing gets built until one is chosen.
-The previous DESIGN.md (October to November 2026) is in git: `git show HEAD:DESIGN.md`.
+Status: direction chosen on 2 December 2026. The owner picked **Tiles** from the mockup canvas
+(https://claude.ai/artifact/3Y6qWz6c6neBKnexy47aGQ) and asked for it across the whole site, with Micro 5
+for the name and better sans-serif faces than the mockup's Unbounded and Figtree.
+The previous DESIGN.md is in git: `git show HEAD:DESIGN.md`.
 
 ## Who it is for
 
@@ -37,60 +38,124 @@ What the ten share:
 - **Work as evidence:** a dated row, a screenshot or a number, not a card grid.
 - **Restraint:** none of them has a dock, a status pill, a game or a cursor effect.
 
+## Direction: Tiles
+
+A phone home screen of live tiles, some of them holding smaller tiles. Every place on the site is an app with
+its own colour slot: a tile on the home page opens a page whose band wears the same colour, and the tile grows
+into that band as the page changes. There is no header and no nav bar. The tiles are the navigation: on home,
+the grid; on every other page, the band's back button at the top. The footer repeats no places.
+
+The home grid is three rows at eight columns: About and Writing; the four projects; Stack, Activity and Play.
+The games open under it.
+
+Design read: a portfolio for hiring managers and engineers, in a live-tile language, dial
+ENERGY 3 / RHYTHM 3 / MOTION 2.
+
+### Type
+
+| Face | Use | Why |
+|---|---|---|
+| Micro 5 | The name "mithun", large on the home page and small in the footer. Nothing else | A 5-pixel-high bitmap face: a data engineer's name drawn in the smallest grid that still reads |
+| Bricolage Grotesque (variable: opsz, wght) | Tile figures, page titles, section heads, the app bands | Its optical-size axis keeps it thin and tight at 200px and sturdy at 15px, so one face carries every size of display type |
+| Hanken Grotesk (variable) | Body text, labels, lists | A plain grotesk with open shapes that reads well at 15 to 17px and stays out of the display face's way |
+| Geist Mono | Code blocks in posts only | Code needs fixed width; nothing else on the site is set in mono |
+
+All four are self-hosted through @fontsource. No Inter, no Google Fonts request.
+
+### Colour
+
+The ground, text and accent are fixed and neutral, so only the tiles carry colour:
+
+| Token | Dark (default) | Light | Use |
+|---|---|---|---|
+| bg | #121214 | #ECECE9 | The ground behind the tiles: neutral charcoal, or a light grey |
+| ink | #F1F1EF (16.5:1) | #121214 (15.8:1) | Text |
+| body | #C4C4C2 (10.7:1) | #3F3F43 (8.9:1) | Running prose |
+| muted | #9B9B9F (6.8:1) | #5E5E63 (5.5:1) | Dates, labels |
+| accent | #E9A23B (8.6:1) | #8A5300 (5.3:1) | Focus rings. Nothing else |
+
+Tiles come in eight slots, and the palette script in `index.html` gives all of them new colours on every page
+load, before the first paint. No tile is ever black, near-black, charcoal or grey.
+
+| Slot | Role (OKLCH lightness) | Ink |
+|---|---|---|
+| navy, indigo | Rich: deep but saturated (about 0.45), hues kept out of the muddy yellow-olive arc | Near-white |
+| mint | Pastel (0.91) | Near-black |
+| salmon | Soft (0.84) | Near-black |
+| amber | Vivid (0.79) | Near-black |
+| pane | Earthy (0.75) | Near-black |
+| ink | Muted (0.81) | Near-black |
+| paper | Cream (0.94) | Near-black |
+| white | Fixed #FFFFFF, not part of the palette: the Play tile and the games panel only | #17171A |
+
+- Every pair a tile draws is checked before a colour is used: ink on the tile 6:1 or more, and muted and body
+  text on a cell tint 4.5:1 and 5:1. If a colour fails, the built-in palette in `src/index.css` stays.
+- Nothing is stored. Moving between pages keeps the palette; a refresh draws a new one.
+- A project's slot comes from `tile:` in its frontmatter. Sieve sits on a rich slot so its white-or-ink mark
+  stands out.
+- Light tiles on the light ground get a 1px edge.
+
+### Shape and motion
+
+- Tiles, panels and app bands have an 18px radius, 14px on phones; the cells inside a panel 6px less.
+  Chips and buttons are pills. Flat fills only: no gradients, drop shadows or glows. The one shadow on the
+  site is a project mark's flat silhouette.
+- A section that holds content is a panel: one tile the width of the grid, in one tone. Inside a panel the
+  page's colour tokens become the tile's, so text, links, focus rings and the game canvas use its ink.
+- Nested tiles: Writing and Stack are parent tiles holding smaller ones. The parent is not a link; the inner
+  tiles and its title are. An inner surface is either the parent's 7% cell tint or a whole tile colour.
+- Each section has its own layout:
+  - Writing page: a parent tile per category, its name down the side, a tile per post led by a large day number.
+  - Stack page: one board with a smaller tile per group and a compact row per tool; chips in the band show one
+    group at a time.
+  - Activity: one monitor panel (the year in one band on wide screens, two or three on narrow ones) with the
+    three figures as small tiles inside it, and the recent runs under it.
+  - Reading pages (case studies and posts) wear one colour: the band's. It holds everything a reader looks up:
+    for a project the result set large and the facts, stack and links as ruled lines; for a post the title,
+    category, date, reading time and the share link. Under it the page is plain ground: rows split by hairlines,
+    each section's name in the margin beside its text, then one line to the next project or post.
+- Dropster and sieve show their own mark file, drawn as a mask in the tile's ink, with the same silhouette cast
+  behind it in a darker mix of the tile colour. It plays twice on a project page and follows the live tiles'
+  Pause on home.
+- The footer: one quiet line under a hairline: the name as the way home (not on home), the contact links, and
+  © with the build year.
+- The games draw in the same language: a figure of capsule limbs and a rounded-square head, a solid ball,
+  flat ground, and clouds as stacked rounded bars.
+- One load moment on the home page: the name builds up row by row, then the tiles turn in.
+- Live tiles flip and roll through real facts: results from frontmatter, post titles, the Hyderabad
+  clock, the last push to each repo, a year of GitHub activity. They pause off screen, when the tab is
+  hidden, when the visitor presses Pause, and they never move under reduced motion.
+- A tile press tilts the tile. Opening a tile grows it into the next page's band (View Transitions).
+  The band's back button grows it back.
+- Hover and keyboard focus always look the same.
+
 ## Hard rules
 
-These come from the owner on 1 December 2026, plus antislop.
 - No Inter. No purple gradients. No glowing buttons, borders or cards.
 - No serif headline with one word in italic. No row of four stat cards.
 - No em dashes in UI text. Sentence case. No uppercase, wide-tracked labels.
-- Every number is real and comes from `content/`. A missing fact shows as `[placeholder]`.
-- Text contrast of at least 4.5:1, or 3:1 at 24px and over, checked with the antislop-human script.
-- Tap targets of at least 44px. Links inside a sentence are exempt under WCAG 2.5.8, but get a wider hit area anyway.
-- No horizontal scroll at 375px.
-- Motion answers the reader: hover, open, scroll position. There is one load moment at most, and none under reduced motion.
-- The walker, the stick figure, stays as the mascot, drawn in ink.
-- If a page could belong to anyone's portfolio, it is not done.
-
-## The three directions
-
-### 1. Ledger, after minwookshin.com and arlan.me
-- **Layout:** a 600px column. Work, jobs and writing are one table: year, name, what it is, result. Below 560px the last two columns drop under the name.
-- **Type:** IBM Plex Sans, 14/22, tabular figures. Names at weight 500.
-- **Colour:** ground #fafaf8, ink #161616 (17.3:1), muted #6b6b66 (5.1:1), and one green #1f6f43 (5.9:1) used only for measured results.
-- **Why it is his:** a data engineer's portfolio as a clean dataset, where the result column is the point.
-
-### 2. Spoken, after mattrothenberg.com
-- **Layout:** a 720px column of 28px sentences, 22px on phones. sieve, dropster and nook are inline chips with their real logos, and each sentence says what one does and what it measured. Writing is a small list below.
-- **Type:** Schibsted Grotesk, 28/40, at -0.012em.
-- **Colour:** warm charcoal #1c1a17, ink #f2efe9 (15.1:1), muted #a39d93 (6.5:1) for the figures and the asides.
-- **Why it is his:** reads like someone explaining their work out loud, which suits a person who writes explainers.
-
-### 3. Drawing, after z1han.com
-- **Layout:** a pale steel field with one line drawing on top. The walker carries a big block of data into a sieve, and a small block comes out. Below it: the name, one line, then sieve, dropster and nook in three columns, stacked on phones.
-- **Type:** Public Sans 16/26; name at 40px, weight 600.
-- **Colour:** #dfe7ea ground, ink #10202a (13.3:1), muted #42525b (6.5:1).
-- **Why it is his:** the drawing is sieve's idea, a lot in and a little out, done by his own mascot.
-
-## Components
-
-The owner asked for shadcn/ui for every component and Magic UI for the small animated details.
-- **shadcn/ui:** copied into `src/components/ui/` and restyled with the chosen direction's tokens. Its default zinc palette, rounded cards and shadows go; that default is what makes sites look alike.
-- **shadcn/ui parts in use:** Button (link and ghost variants only), Command in Dialog for ⌘K, Collapsible for job details, Toggle for the theme, Tooltip.
-- **Magic UI allowed:** NumberTicker for a measured result, counted once when it scrolls into view. BlurFade for one load moment on the home page only. AnimatedBeam only if direction 3 animates its line.
-- **Magic UI banned by the rules above:** ShimmerButton, ShineBorder, BorderBeam, MagicCard, RainbowButton, Meteors, Particles, SparklesText, RetroGrid, DotPattern.
-- **Names:** check them against the Magic UI registry at install time.
+- Every number is real and comes from `content/` or a live API. A missing fact is left out.
+- Text contrast of at least 4.5:1, or 3:1 at 24px and over, checked with the antislop-human script. New text on
+  a coloured tile uses only the pairs the palette script checks: ink on the tile, muted or body on a cell.
+- Tap targets of at least 44px.
+- No horizontal scroll at 320px. Tile text is never clipped: tiles grow with their words.
+- Anything that moves on its own can be paused, and stops under reduced motion.
+- No stick figures or characters outside the games.
+- Writing and Stack have pages of their own and a parent tile on home. The games stay on the home page, under
+  the tiles.
 
 ## Consistency rules
 
 - **A project:** always name, one line on what it is, the measured result if there is one, in that order, on every page.
 - **Labels:** nouns in sentence case: Work, Writing, Experience. No numbering unless the content is a sequence.
-- **Links:** one style per direction. Hover and keyboard focus always look the same.
-- **Spacing:** comes from one scale: 4, 8, 12, 16, 24, 32, 48, 72, 96.
-- **Frame:** the same header and footer on every route.
+- **Frame:** no header. Every band has the way back on its left and the appearance chip on its right; home
+  has the appearance chip in the bar over the tiles. Every page ends with the footer line. No contents rail and
+  no repeated place links.
+- **Pages:** every page opens with an app band in its app's colour.
 
 ## Done means
 
-- **Widths and themes:** checked at 375, 768 and 1440px, in every theme the chosen direction ships.
+- **Widths and themes:** checked at 320, 375, 768, 1024 and 1440px, in dark and light.
 - **Phone layout:** no horizontal scroll, and tap targets of 44px or more.
 - **Hover and focus:** every hover state has a matching `focus-visible` state.
 - **Build:** `npm run lint` and `npm run build` pass, with no console errors.

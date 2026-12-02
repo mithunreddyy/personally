@@ -6,109 +6,6 @@ import { navigateWithTransition } from '../lib/viewTransition';
 
 const appear = (delay: number) => ({ '--appear-delay': `${delay}ms` }) as CSSProperties;
 
-/** A muted label over its content: the one section shape every page uses */
-export function Section({
-  id,
-  title,
-  action,
-  delay = 0,
-  children,
-}: {
-  id?: string;
-  title: ReactNode;
-  /** Quiet link on the right of the label, e.g. "All" */
-  action?: ReactNode;
-  delay?: number;
-  children: ReactNode;
-}) {
-  return (
-    <section
-      id={id}
-      aria-labelledby={id ? `${id}-title` : undefined}
-      className="appear pb-10 flex flex-col gap-3.5 scroll-mt-6"
-      style={appear(delay)}
-    >
-      {action ? (
-        <div className="section-head flex items-baseline justify-between gap-4">
-          <h2 id={id ? `${id}-title` : undefined} className="text-muted font-normal">
-            {title}
-          </h2>
-          {action}
-        </div>
-      ) : (
-        <h2 id={id ? `${id}-title` : undefined} className="text-muted font-normal">
-          {title}
-        </h2>
-      )}
-      {children}
-    </section>
-  );
-}
-
-/** Below 480px the right-hand details leave the columns and join one quiet line under the entry */
-export function PhoneMeta({ parts }: { parts: ReactNode[] }) {
-  const shown = parts.filter(Boolean);
-  if (!shown.length) return null;
-  return (
-    // A span, not a p, so it is valid inside the Experience toggle button
-    <span className="block min-[480px]:hidden print:hidden mt-0.5 text-muted">
-      {shown.map((part, i) => (
-        <span key={i}>
-          {i > 0 && ', '}
-          {part}
-        </span>
-      ))}
-    </span>
-  );
-}
-
-/** Two-line CV entry: name and detail on top, a muted line and place beneath */
-export function Entry({
-  name,
-  detail,
-  sub,
-  place,
-}: {
-  name: ReactNode;
-  detail?: ReactNode;
-  sub?: ReactNode;
-  place?: ReactNode;
-}) {
-  return (
-    <div className="print:break-inside-avoid">
-      <div className="flex items-baseline justify-between gap-4">
-        <span className="text-ink min-w-0 print:text-black print:font-medium">{name}</span>
-        {detail && <span className="text-muted shrink-0 max-[479px]:hidden print:inline print:text-black/80">{detail}</span>}
-      </div>
-      {(sub || place) && (
-        <div className="flex flex-wrap items-baseline justify-between gap-x-4 text-muted print:text-black/70">
-          {sub && <span className="min-w-0">{sub}</span>}
-          {place && <span className="shrink-0 max-[479px]:hidden print:inline">{place}</span>}
-        </div>
-      )}
-      <PhoneMeta parts={[detail, place]} />
-    </div>
-  );
-}
-
-/** Name on the left, quiet detail on the right; stacks under 360px, like the reference */
-export function Row({ name, detail }: { name: ReactNode; detail?: ReactNode }) {
-  return (
-    <div className="row grid grid-cols-[minmax(0,1fr)_auto] max-[359.98px]:grid-cols-1 items-baseline gap-x-4">
-      <div className="min-w-0">{name}</div>
-      {detail && (
-        <div className="text-muted text-right max-[359.98px]:text-left max-[359.98px]:text-[13.5px] max-[359.98px]:leading-[19px]">
-          {detail}
-        </div>
-      )}
-    </div>
-  );
-}
-
-export function RowList({ children }: { children: ReactNode }) {
-  return <div className="flex flex-col gap-1.5 max-[359.98px]:gap-2.5">{children}</div>;
-}
-
 /**
  * North-east arrow after a link, drawn like the shedsgns.me icon. It marks a link that leaves
  * the site (and project titles); the underline stays on the text, not the arrow.
@@ -171,7 +68,16 @@ export function TransitionLink({
         }
         e.preventDefault();
         const link = e.currentTarget;
-        navigateWithTransition(navigate, to, travel ? (link.querySelector<HTMLElement>('.link-line') ?? link) : null, beforeChange);
+        // A tile (data-band) grows into the band of the page it opens; a band's Start shrinks back into its tile
+        const band = link.closest<HTMLElement>('.band');
+        // The tile is the link, or the parent tile a link sits in; a link to a section lands there without a morph
+        const tile = to.includes('#') ? null : link.closest<HTMLElement>('[data-band]');
+        const morph = tile
+          ? { from: tile, to: '.band' }
+          : band?.dataset.tile && link.classList.contains('band-start')
+            ? { from: band, to: `#tile-${band.dataset.tile}` }
+            : undefined;
+        navigateWithTransition(navigate, to, travel && !morph ? (link.querySelector<HTMLElement>('.link-line') ?? link) : null, beforeChange, morph);
       }}
     />
   );

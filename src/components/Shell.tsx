@@ -1,11 +1,8 @@
-import { Contrast } from 'lucide-react';
 import { lazy, ReactNode, Suspense, useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 
-import { PERSONAL_INFO } from '../constants';
-import { Notice, announce } from './Notice';
-import { TextLink } from './List';
-import { toggleTheme, useTheme } from '../hooks/useTheme';
+import { announce, Notice } from './Notice';
+import { SiteFooter } from './SiteFooter';
 
 // The command menu (and the Motion library it animates with) loads on first use, not with every page
 const CommandPalette = lazy(() => import('./CommandPalette').then(module => ({ default: module.CommandPalette })));
@@ -40,36 +37,8 @@ function PaletteLoader() {
   );
 }
 
-function ThemeToggle() {
-  const { theme } = useTheme();
-  return (
-    <button
-      type="button"
-      onClick={toggleTheme}
-      aria-pressed={theme === 'dark'}
-      aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-      className="theme-toggle fixed z-50 flex items-center justify-center w-11 h-11 text-muted opacity-70 hover:opacity-100 hover:text-ink transition print:hidden"
-    >
-      <Contrast size={16} strokeWidth={1.75} aria-hidden="true" />
-    </button>
-  );
-}
-
-/** Every page but home ends with the way back and the ways to reach me, in plain text. Home has its own
-    Connect section, so it doesn't repeat them */
-function PageFooter() {
-  const { email, github, linkedin } = PERSONAL_INFO;
-  return (
-    <footer className="mt-10 flex flex-wrap gap-x-5 print:hidden [&_a]:inline-block [&_a]:py-[10.5px]">
-      <TextLink to="/">Index</TextLink>
-      <TextLink to={`mailto:${email}`}>{email}</TextLink>
-      <TextLink to={`https://github.com/${github}`}>GitHub</TextLink>
-      <TextLink to={`https://linkedin.com/in/${linkedin}`}>LinkedIn</TextLink>
-    </footer>
-  );
-}
-
-/** Frame shared by every route: theme switch, command menu, notice line, one reading column */
+/** Frame shared by every route: command menu, notice line, one reading column, and the footer. There is
+    no header: each page's band carries the way back and the appearance (Band.tsx) */
 export function Shell({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
 
@@ -86,22 +55,29 @@ export function Shell({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  const { hash } = useLocation();
+  // A new page starts at its top, or at the section its address names (/cv#skills)
   useEffect(() => {
-    window.scrollTo(0, 0);
+    const section = hash ? document.getElementById(hash.slice(1)) : null;
+    if (section) section.scrollIntoView();
+    else window.scrollTo(0, 0);
+    // Only a change of page lands; a hash change on the same page is the page's own scroll
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname]);
 
   return (
     <>
       <a href="#content" className="skip-link print:hidden">Skip to content</a>
-      <ThemeToggle />
       <PaletteLoader />
       <Notice />
-      {/* .page-column sets the margins on every side from the screen's size (src/index.css). data-path is
-          the route actually on screen, which a page change waits for (lib/viewTransition.ts) */}
-      <main id="content" tabIndex={-1} data-path={pathname} className="page-column outline-none relative min-w-0 text-[15px] leading-[23px] print:p-0 print:max-w-none print:w-full">
-        {children}
-        {pathname !== '/' && <PageFooter />}
-      </main>
+      {/* .page-column sets the margins on every side from the screen's size (src/index.css). data-path is the
+          route actually on screen, which a page change waits for (lib/viewTransition.ts) */}
+      <div className="page-column min-w-0 text-[16px] leading-[26px] print:p-0 print:max-w-none print:w-full">
+        <main id="content" tabIndex={-1} data-path={pathname} className="outline-none relative min-w-0">
+          {children}
+          <SiteFooter pathname={pathname} />
+        </main>
+      </div>
     </>
   );
 }

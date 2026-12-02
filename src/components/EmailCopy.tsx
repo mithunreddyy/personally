@@ -22,7 +22,7 @@ export function EmailCopy({ email }: { email: string }) {
 
   return (
     <span className="whitespace-nowrap">
-      <a href={`mailto:${email}`} className="link-line">
+      <a href={`mailto:${email}`} className="link-line hit-44">
         {email}
       </a>
       <button
@@ -30,9 +30,9 @@ export function EmailCopy({ email }: { email: string }) {
         onClick={copyEmail}
         aria-label={`Copy email address ${email}`}
         title="Copy email"
-        className="inline-flex items-center justify-center w-8 h-8 -my-2 align-middle text-muted hover:text-ink transition-colors print:hidden"
+        className="inline-flex items-center justify-center w-11 h-11 -my-3 align-middle text-current opacity-80 hover:opacity-100 focus-visible:opacity-100 transition-opacity print:hidden"
       >
-        {copied ? <Check size={16} className="text-accent" aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
+        {copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
       </button>
       <span role="status" className="sr-only">
         {copied ? 'Email copied to clipboard' : ''}

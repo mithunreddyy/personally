@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Personal portfolio for Mithun Reddy: case studies, an editorial blog, and a live availability status. Stack: React 19, Vite, TypeScript, Tailwind CSS v4, Motion, Lenis, Markdown content files, GitHub Pages.
+Personal portfolio for Mithun Reddy: case studies, an editorial blog, and a live availability status. Stack: React 19, Vite, TypeScript, Tailwind CSS v4, Motion, Markdown content files, GitHub Pages.
 
 ## Commands
 
@@ -13,7 +13,7 @@ No forms or environment variables. The worker serves `/api/github` (when each pu
 
 ## Layout
 
-- `src/components/`: page sections and views (Hero, Projects, Experience, Blog, BlogPostView, NotFound, Shell, and others)
+- `src/components/`: page sections and views (Hero, Tiles, Band, Blog, Experience, BlogPostView, WritingView, StackView, ProjectView, CvView, ActivityView, NotFound, Shell, SiteFooter, and others)
 - `content/`: all site content as Markdown with frontmatter (`profile.md`, `skills.md`, `experience/`, `projects/`, `blog/`). Edit these to change details.
 - `src/lib/content.ts`: parses `content/` at build time; `src/constants.ts` re-exports it
 - `src/index.css`: Tailwind theme tokens and the editorial blog styles
@@ -22,7 +22,7 @@ No forms or environment variables. The worker serves `/api/github` (when each pu
 
 - Direction lives in `DESIGN.md`. Read it before any UI, copy, or layout work.
 - Colors, fonts, and radii come from the `@theme` tokens in `src/index.css`. Do not hardcode new colors.
-- Dark (neutral charcoal `#161616`, not pure black) is the default. Light is a working toggle via `data-theme="light"`. Test both.
+- Dark (neutral charcoal `#121214`, the Tiles ground) is the default. Tile colours change on every page load (the palette script in `index.html`). Light is a working toggle via `data-theme="light"`. Test both.
 
 <!-- antislop:start -->
 ## antislop

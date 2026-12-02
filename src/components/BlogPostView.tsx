@@ -1,4 +1,4 @@
-import "@fontsource-variable/inter/opsz-italic.css";
+import "@fontsource-variable/hanken-grotesk/wght-italic.css";
 import "@fontsource/geist-mono/latin-400.css";
 import "@fontsource/geist-mono/latin-500.css";
 import { Check, Copy } from "lucide-react";
@@ -6,12 +6,12 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 
 import { BLOG_POSTS } from "../constants";
-import { FINISHED, readProgress, scrollToProgress, STARTED } from "../lib/readingProgress";
+import { FINISHED, readProgress, scrollToProgress, STARTED, timeLeft } from "../lib/readingProgress";
 import { formatPostDate } from "../lib/utils";
-import { Article, ArticleSection } from "./Article";
-import { Blog } from "./Blog";
+import { Article, ArticleSection, NextRow } from "./Article";
+import { postTile, postTitle } from "./Blog";
 import { NotFound } from "./NotFound";
-import { ReadingPath } from "./ReadingPath";
+import { ReadingProgress } from "./ReadingProgress";
 import { SEO } from "./SEO";
 
 /* Content parser */
@@ -226,7 +226,7 @@ function RichText({ segments }: { segments: InlineSegment[] }) {
               href={seg.url}
               target={isExternal ? "_blank" : undefined}
               rel={isExternal ? "noreferrer" : undefined}
-              className="link-line text-ink hover:text-accent transition-colors"
+              className="link-line"
             >
               {seg.text}
             </a>
@@ -298,7 +298,7 @@ function Block({ block }: { block: ContentBlock }) {
   }
   if (block.type === "blockquote") {
     return (
-      <blockquote className="my-4 pl-4 border-l-2 border-line text-muted italic">
+      <blockquote className="post-quote">
         <RichText segments={block.segments} />
       </blockquote>
     );
@@ -367,9 +367,7 @@ export function BlogPostView() {
   if (!post) return <NotFound />;
 
   const groups = groupByHeading(post.content ? parseContent(post.content) : []);
-  const toc = groups.flatMap(g => (g.id && g.title ? [{ id: g.id, label: g.title }] : []));
-  const issue = String(BLOG_POSTS.length - position).padStart(3, "0");
-  const otherPosts = BLOG_POSTS.filter(b => b.slug !== slug);
+  const next = BLOG_POSTS.length > 1 ? BLOG_POSTS[(position + 1) % BLOG_POSTS.length] : null;
 
   const copyLink = async () => {
     try {
@@ -404,35 +402,36 @@ export function BlogPostView() {
         }}
       />
 
-      <ReadingPath slug={post.slug} />
+      <ReadingProgress slug={post.slug} />
 
       <Article
-        index={issue}
-        title={post.title.replace(/\n/g, " ")}
-        toc={toc}
+        band={{ tone: "ink", app: "writing", quiet: true, tile: postTile(post.slug), back: { to: "/writing", label: "Writing" }, heading: <span className="vt-title">{post.title.replace(/\n/g, " ")}</span> }}
         meta={
+          // The category, the date and the length on one line; then the link to share, and for a post started
+          // earlier a way back in
           <>
-            Published <time dateTime={post.date}>{formatPostDate(post.date, "long")}</time>, {post.readTime}.{" "}
-            <button type="button" onClick={copyLink} className="link-line">
-              {linkCopied ? "Link copied" : "copy link"}
-            </button>
-            {resumeAt !== null && (
-              <>
-                {", or "}
-                <button type="button" onClick={resume} className="link-line">
-                  pick up where you stopped
+            <p className="band-line">
+              {post.category}, <time dateTime={post.date}>{formatPostDate(post.date, "long")}</time>, {post.readTime}
+            </p>
+            <div className="band-pills">
+              <button type="button" onClick={copyLink} className="chip">
+                {linkCopied ? "Link copied" : "Copy link"}
+              </button>
+              {resumeAt !== null && (
+                <button type="button" onClick={resume} className="chip">
+                  Pick up where you stopped, {timeLeft(post.readTime, resumeAt)}
                 </button>
-              </>
-            )}
-            <span role="status" className="sr-only">
-              {linkCopied ? "Link copied to clipboard" : ""}
-            </span>
+              )}
+              <span role="status" className="sr-only">
+                {linkCopied ? "Link copied to clipboard" : ""}
+              </span>
+            </div>
           </>
         }
       >
         {post.excerpt && (
-          <ArticleSection>
-            <p className="text-ink text-pretty">
+          <ArticleSection lead>
+            <p>
               <RichText segments={parseInline(post.excerpt)} />
             </p>
           </ArticleSection>
@@ -451,9 +450,9 @@ export function BlogPostView() {
             <p className="text-muted">This post has no body yet.</p>
           </ArticleSection>
         )}
-      </Article>
 
-      {otherPosts.length > 0 && <Blog blogs={otherPosts} title="More writing" delay={120} />}
+        {next && <NextRow to={`/blog/${next.slug}`} label="Next post" title={postTitle(next)} line={next.excerpt} />}
+      </Article>
     </>
   );
 }

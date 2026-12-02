@@ -2,7 +2,7 @@
 draft: true
 date: "2026-08-01"
 title: "local pilot"
-summary: "A local AI coding companion for VS Code."
+summary: "Code completion for VS Code from a model on your own machine."
 tech:
   - "Python"
   - "TypeScript"
@@ -12,10 +12,9 @@ tech:
 link: "https://github.com/mithunreddyy/localpilot"
 ---
 
-A privacy-first AI coding companion providing local intelligence directly within the VS Code environment.
+A VS Code extension that asks a model running on your own machine for code completions, so your code stays local.
 
 ## What I built
 
-- Built a FastAPI backend that serves inline completions to a custom VS Code extension.
-- Implemented a hybrid indexing strategy using advanced symbol extraction for high-dimensional code analysis.
-- Optimized code completion accuracy by combining static analysis with symbol-level context extraction.
+- A completion server: a FastAPI backend serves inline completions to a custom VS Code extension.
+- Context from the code: completions use static analysis and the symbols extracted from the project as context.

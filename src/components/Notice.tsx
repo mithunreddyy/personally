@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
 // One line of text at the top of the screen confirming something that has no control of its own to show
-// it: the M, T, V and D shortcuts, a copied film link, the walker's wave. Anything can call announce()
+// it: the M, T, V and D shortcuts, a copied film link. Anything can call announce()
 const listeners = new Set<(message: string) => void>();
 
 export function announce(message: string) {

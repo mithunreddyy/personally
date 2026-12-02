@@ -39,7 +39,9 @@ export function CommandPalette({ defaultOpen = false, returnFocus = null }: { de
 
   const close = useCallback(() => {
     setIsOpen(false);
-    returnFocusRef.current?.focus?.();
+    // The input lives on through the exit fade, and body.focus() does nothing, so let go of it first
+    (document.activeElement as HTMLElement | null)?.blur?.();
+    if (returnFocusRef.current?.isConnected) returnFocusRef.current.focus?.();
   }, []);
 
   useEffect(() => {
@@ -78,10 +80,12 @@ export function CommandPalette({ defaultOpen = false, returnFocus = null }: { de
 
   const commands = useMemo<PaletteCommand[]>(() => [
     { id: 'cv', name: 'CV', run: () => navigate('/cv') },
+    { id: 'activity', name: 'Activity', run: () => navigate('/activity') },
+    { id: 'writing', name: 'Writing', run: () => navigate('/writing') },
+    { id: 'stack', name: 'Stack', run: () => navigate('/stack') },
     { id: 'projects', name: 'Projects', run: () => goTo('projects') },
-    { id: 'blog', name: 'Writing', run: () => goTo('blog') },
     { id: 'games', name: 'Games', run: () => goTo('games') },
-    { id: 'contact', name: 'Connect', run: () => goTo('contact') },
+    { id: 'contact', name: 'Connect', run: () => scrollToSection('contact') },
     {
       id: 'theme',
       name: theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode',
@@ -109,22 +113,8 @@ export function CommandPalette({ defaultOpen = false, returnFocus = null }: { de
     })),
   ], [theme, emailCopied, personalInfo.resumeUrl, navigate, goTo]);
 
-  // Every scene of every project film, opened at its moment; shown only once something is typed, so the
-  // resting list stays short
-  const scenes = useMemo(
-    () =>
-      PROJECTS.flatMap(project =>
-        project.scenes.map((scene): PaletteCommand => ({
-          id: `scene-${project.id}-${scene.at}`,
-          name: `${project.title}: ${scene.title}`,
-          run: () => navigate(`/work/${project.id}?t=${scene.at}`),
-        })),
-      ),
-    [navigate],
-  );
-
   const query = search.trim().toLowerCase();
-  const filtered = (query ? [...commands, ...scenes] : commands).filter((cmd) => cmd.name.toLowerCase().includes(query));
+  const filtered = commands.filter((cmd) => cmd.name.toLowerCase().includes(query));
   const currentIndex = Math.min(activeIndex, Math.max(filtered.length - 1, 0));
   const activeCommand = filtered[currentIndex];
 
