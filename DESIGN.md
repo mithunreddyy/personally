@@ -41,7 +41,7 @@ What the ten share:
 ## Direction: Tiles
 
 A phone home screen of live tiles, some of them holding smaller tiles. Every place on the site is an app with
-its own colour slot: a tile on the home page opens a page whose band wears the same colour, and the tile grows
+its own colour family: a tile on the home page opens a page whose band wears the same colour, and the tile grows
 into that band as the page changes. There is no header and no nav bar. The tiles are the navigation: on home,
 the grid; on every other page, the band's back button at the top. The footer repeats no places.
 
@@ -64,36 +64,45 @@ All four are self-hosted through @fontsource. No Inter, no Google Fonts request.
 
 ### Colour
 
-The ground, text and accent are fixed and neutral, so only the tiles carry colour:
+Retro print colour (direction given by the owner on 3 December 2026: the Garage, Fruit crate and Roadside sets,
+and more in the same style). The ground, text and accent are fixed and warm:
 
 | Token | Dark (default) | Light | Use |
 |---|---|---|---|
-| bg | #121214 | #ECECE9 | The ground behind the tiles: neutral charcoal, or a light grey |
-| ink | #F1F1EF (16.5:1) | #121214 (15.8:1) | Text |
-| body | #C4C4C2 (10.7:1) | #3F3F43 (8.9:1) | Running prose |
-| muted | #9B9B9F (6.8:1) | #5E5E63 (5.5:1) | Dates, labels |
-| accent | #E9A23B (8.6:1) | #8A5300 (5.3:1) | Focus rings. Nothing else |
+| bg | #17130F | #F8F3E9 | The ground behind the tiles: a brown-black, or warm paper |
+| ink | #F3ECDF | #241A10 | Text |
+| body | #CDC4B4 | #4B4034 | Running prose |
+| muted | #A89F90 | #675B4D | Dates, labels |
+| accent | #F5B52E | #8A4B00 | Focus rings and the dot after the name |
 
-Tiles come in eight slots, and the palette script in `index.html` gives all of them new colours on every page
-load, before the first paint. No tile is ever black, near-black, charcoal or grey.
+**The library** is data in `src/lib/palette.ts`, about thirty colours in sets:
 
-| Slot | Role (OKLCH lightness) | Ink |
-|---|---|---|
-| navy, indigo | Rich: deep but saturated (about 0.45), hues kept out of the muddy yellow-olive arc | Near-white |
-| mint | Pastel (0.91) | Near-black |
-| salmon | Soft (0.84) | Near-black |
-| amber | Vivid (0.79) | Near-black |
-| pane | Earthy (0.75) | Near-black |
-| ink | Muted (0.81) | Near-black |
-| paper | Cream (0.94) | Near-black |
-| white | Fixed #FFFFFF, not part of the palette: the Play tile and the games panel only | #17171A |
+| Set | Colours |
+|---|---|
+| Garage (owner) | bone #EFE8DD, dusty teal #76ABAE, flame #FF5722, charcoal #303841 |
+| Fruit crate (owner) | leaf #4F7D32, butter #FFD16A, marigold #F5B52E, tomato #D9361E |
+| Roadside (owner) | ochre #CE7F20, parchment #EEDFC7, moss #607938, brown #533416 |
+| Added | Harbour (faded navy, mustard, sand, coral), Adobe (terracotta, sage, apricot), Diner (petrol, salmon, mint), Kitchen 1972 (avocado, harvest gold, rust, pear), Jukebox (plum, wine, rose, duck egg, lemon) |
 
-- Every pair a tile draws is checked before a colour is used: ink on the tile 6:1 or more, and muted and body
-  text on a cell tint 4.5:1 and 5:1. If a colour fails, the built-in palette in `src/index.css` stays.
-- Nothing is stored. Moving between pages keeps the palette; a refresh draws a new one.
-- A project's slot comes from `tile:` in its frontmatter. Sieve sits on a rich slot so its white-or-ink mark
-  stands out.
+- **Charcoal and brown are text colours**, never tile fills: as tiles they would sink into the dark ground.
+- **Three levels, three colours.** A band or panel wears a colour field, never a near-white. A tile inside it
+  wears a different colour. A cell on that tile wears one of the tile's two companion colours, never its own.
+- **Each section has three looks**, six colours each. Each page load picks one per section before the first
+  paint, and shades 1, 2 and 4 change places. Play is always bone.
+- A cell also differs from the panel two levels up, borrowing another light colour when its own would repeat
+  it. Anything sitting straight on the page (a band, a panel, a home tile, a project or post tile) is never a
+  near-white. No two sections lead with the same colour.
+- Two more added colours serve experience: washed denim and bluebell.
+- A pick is checked before use: all text 4.5:1 or more (WCAG's floor; muted text falls back to the full text
+  colour where a softer one would miss it), no repeated or near-identical colour inside a section, different
+  colours where two sections touch, and every band and panel clear of the page ground. If no pick passes, the
+  built-in one stays.
+- Pointing at a tile or chip moves it; its colour holds, so its text keeps its contrast.
+- Many colours is the point here: each section is told apart by them.
+- Which tile wears which shade is decided in one place, the functions at the foot of `src/lib/palette.ts`.
+  A project's shade follows its position in the list. A tile and the band it grows into wear the same shade.
 - Light tiles on the light ground get a 1px edge.
+- Nothing is stored. Moving between pages keeps the colours; a refresh picks again.
 
 ### Shape and motion
 
@@ -103,17 +112,23 @@ load, before the first paint. No tile is ever black, near-black, charcoal or gre
 - A section that holds content is a panel: one tile the width of the grid, in one tone. Inside a panel the
   page's colour tokens become the tile's, so text, links, focus rings and the game canvas use its ink.
 - Nested tiles: Writing and Stack are parent tiles holding smaller ones. The parent is not a link; the inner
-  tiles and its title are. An inner surface is either the parent's 7% cell tint or a whole tile colour.
+  tiles and its title are. An inner surface is either one of the parent's two cell colours or a whole shade
+  of its family.
 - Each section has its own layout:
   - Writing page: a parent tile per category, its name down the side, a tile per post led by a large day number.
   - Stack page: one board with a smaller tile per group and a compact row per tool; chips in the band show one
     group at a time.
   - Activity: one monitor panel (the year in one band on wide screens, two or three on narrow ones) with the
-    three figures as small tiles inside it, and the recent runs under it.
+    three figures as small tiles inside it, and one line on the source under it.
+  - CV: a panel each for profile, experience, stack, projects and every section of `content/cv.md`. Inside, a
+    section tile per role, group, project or entry, and inside that a cell per fact. Stack groups and projects
+    alternate wide and narrow. A tool says where the CV's own content names it, and never a level.
   - Reading pages (case studies and posts) wear one colour: the band's. It holds everything a reader looks up:
     for a project the result set large and the facts, stack and links as ruled lines; for a post the title,
     category, date, reading time and the share link. Under it the page is plain ground: rows split by hairlines,
     each section's name in the margin beside its text, then one line to the next project or post.
+- Icons never load at run time: stack logos are inline SVG (`src/lib/stackIcons.ts`) and project marks (`src/assets/marks/`) are
+  embedded in the bundle, so no service worker or slow network can blank them.
 - Dropster and sieve show their own mark file, drawn as a mask in the tile's ink, with the same silhouette cast
   behind it in a darker mix of the tile colour. It plays twice on a project page and follows the live tiles'
   Pause on home.
@@ -136,7 +151,7 @@ load, before the first paint. No tile is ever black, near-black, charcoal or gre
 - No em dashes in UI text. Sentence case. No uppercase, wide-tracked labels.
 - Every number is real and comes from `content/` or a live API. A missing fact is left out.
 - Text contrast of at least 4.5:1, or 3:1 at 24px and over, checked with the antislop-human script. New text on
-  a coloured tile uses only the pairs the palette script checks: ink on the tile, muted or body on a cell.
+  a coloured tile uses only the pairs `src/lib/palette.ts` checks.
 - Tap targets of at least 44px.
 - No horizontal scroll at 320px. Tile text is never clipped: tiles grow with their words.
 - Anything that moves on its own can be paused, and stops under reduced motion.
