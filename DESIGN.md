@@ -41,8 +41,8 @@ What the ten share:
 ## Direction: Tiles
 
 A phone home screen of live tiles, some of them holding smaller tiles. Every place on the site is an app with
-its own colour family: a tile on the home page opens a page whose band wears the same colour, and the tile grows
-into that band as the page changes. There is no header and no nav bar. The tiles are the navigation: on home,
+its own colour family: every page repaints on every load, with one pick that holds while you move around, so the tile that is opened grows
+into a band of the same colour. There is no header and no nav bar. The tiles are the navigation: on home,
 the grid; on every other page, the band's back button at the top. The footer repeats no places.
 
 The home grid is three rows at eight columns: About and Writing; the four projects; Stack, Activity and Play.
@@ -85,9 +85,13 @@ and more in the same style). The ground, text and accent are fixed and warm:
 | Added | Harbour (faded navy, mustard, sand, coral), Adobe (terracotta, sage, apricot), Diner (petrol, salmon, mint), Kitchen 1972 (avocado, harvest gold, rust, pear), Jukebox (plum, wine, rose, duck egg, lemon) |
 
 - **Charcoal and brown are text colours**, never tile fills: as tiles they would sink into the dark ground.
+- **Designed bands:** CV marigold, writing plum, stack avocado, activity navy, sieve flame, stepboard teal, dropster
+  leaf, nook butter, 404 tomato. One per page, so a colour names a place.
+- **Every page repaints.** `paint()` writes a new pick onto the root on each load, so home, the CV and every other page share
+  it until the next reload. `DESIGNED` in `src/lib/palette.ts` is the fallback for share cards and visits without scripts.
 - **Three levels, three colours.** A band or panel wears a colour field, never a near-white. A tile inside it
   wears a different colour. A cell on that tile wears one of the tile's two companion colours, never its own.
-- **Each section has three looks**, six colours each. Each page load picks one per section before the first
+- **Each section has three looks**, six colours each. On home, each page load picks one per section before the first
   paint, and shades 1, 2 and 4 change places. Play is always bone.
 - A cell also differs from the panel two levels up, borrowing another light colour when its own would repeat
   it. Anything sitting straight on the page (a band, a panel, a home tile, a project or post tile) is never a
@@ -100,9 +104,9 @@ and more in the same style). The ground, text and accent are fixed and warm:
 - Pointing at a tile or chip moves it; its colour holds, so its text keeps its contrast.
 - Many colours is the point here: each section is told apart by them.
 - Which tile wears which shade is decided in one place, the functions at the foot of `src/lib/palette.ts`.
-  A project's shade follows its position in the list. A tile and the band it grows into wear the same shade.
+  A project's shade follows its position in the list. A tile and its band share a shade number, but home repaints, so their colours can differ.
 - Light tiles on the light ground get a 1px edge.
-- Nothing is stored. Moving between pages keeps the colours; a refresh picks again.
+- Nothing is stored. A refresh picks new home colours; other pages never change.
 
 ### Shape and motion
 
@@ -116,13 +120,15 @@ and more in the same style). The ground, text and accent are fixed and warm:
   of its family.
 - Each section has its own layout:
   - Writing page: a parent tile per category, its name down the side, a tile per post led by a large day number.
-  - Stack page: one board with a smaller tile per group and a compact row per tool; chips in the band show one
-    group at a time.
+  - Stack page: a ruled row per group, its name in the margin, tools set inline with their logos; chips in the band
+    show one group at a time.
   - Activity: one monitor panel (the year in one band on wide screens, two or three on narrow ones) with the
     three figures as small tiles inside it, and one line on the source under it.
-  - CV: a panel each for profile, experience, stack, projects and every section of `content/cv.md`. Inside, a
-    section tile per role, group, project or entry, and inside that a cell per fact. Stack groups and projects
-    alternate wide and narrow. A tool says where the CV's own content names it, and never a level.
+  - CV: the band, then ruled rows on plain ground (profile, experience, stack, projects, every section of
+    `content/cv.md`). No tiles or cells. Experience opens with the signature: the career as a run grid, a row per
+    job and a square per year. Colour there means state only: the accent is the run still going, grey a
+    finished one, and a State column says it in words.
+    A tool carries no "used in" note and never a level.
   - Reading pages (case studies and posts) wear one colour: the band's. It holds everything a reader looks up:
     for a project the result set large and the facts, stack and links as ruled lines; for a post the title,
     category, date, reading time and the share link. Under it the page is plain ground: rows split by hairlines,
@@ -156,7 +162,7 @@ and more in the same style). The ground, text and accent are fixed and warm:
 - No horizontal scroll at 320px. Tile text is never clipped: tiles grow with their words.
 - Anything that moves on its own can be paused, and stops under reduced motion.
 - No stick figures or characters outside the games.
-- Writing and Stack have pages of their own and a parent tile on home. The games stay on the home page, under
+- Writing and Stack have pages of their own and a parent tile on home (Writing's only while a post is published). The games stay on the home page, under
   the tiles.
 
 ## Consistency rules

@@ -6,8 +6,8 @@ import { announce } from './Notice';
 import { Tiles } from './Tiles';
 
 const SHORTCUT_KEYS = ['m', 'v', 'd', 't'];
-// The name people search for; the profile's own name is the lowercase brand (docs/seo, A-8)
-const FULL_NAME = 'Mithun Reddy Sudireddy';
+// The lowercase brand drawn large; the full name under it is the profile's
+const BRAND = 'mithun';
 
 // The name builds once per page load, like the tiles
 let built = false;
@@ -72,8 +72,8 @@ export function Hero({ personalInfo }: { personalInfo: PersonalInfo }) {
     <section id="hero" aria-labelledby="start-title" className="start">
       <header className="start-head">
         <h1 id="start-title" className="start-name">
-          <Wordmark text={personalInfo.name || 'mithun'} />
-          <span className="start-full">{FULL_NAME}</span>
+          <Wordmark text={BRAND} />
+          <span className="start-full">{personalInfo.name}</span>
         </h1>
         <p className="start-role">
           {personalInfo.summary.replace(/^a /, 'A ')} By day I work on data pipelines at HSBC.

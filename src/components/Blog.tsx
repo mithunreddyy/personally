@@ -49,7 +49,6 @@ function PostTile({ post, progress }: { post: BlogPost; progress?: number }) {
       {post.excerpt && <span className="cell-sub">{firstSentence(post.excerpt)}</span>}
       <span className="cell-foot">
         {post.category}, {detail}
-        {post.slug === BLOG_POSTS[0]?.slug && <span className="post-new">Newest</span>}
       </span>
       {progress !== undefined && <span className="cell-read" aria-hidden="true" style={{ "--read": finished ? 1 : progress } as CSSProperties} />}
     </TransitionLink>

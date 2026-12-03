@@ -48,7 +48,7 @@ const text = (font, value, x, y, size, fill) => `<path d="${font.getPath(value, 
 
 // The built-in colours (src/lib/palette.ts). A card is a fixed image, so it takes these rather than a visit's draw
 const TILES = Object.fromEntries(builtIn().map(shade => [shade.name, [shade.hex.bg, shade.hex.fg]]));
-const LABEL = { home: ['mithun', 'cv'], post: ['Writing', 'writing'], project: ['Work', 'projects'] };
+const LABEL = { home: ['mithun', 'cv'], cv: ['CV', 'cv'], post: ['Writing', 'writing'], project: ['Work', 'projects'] };
 const ROW_Y = 452;
 const ROW_H = 118;
 const GAP = 14;

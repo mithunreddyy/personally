@@ -28,11 +28,13 @@ const sameAs = [`https://github.com/${PERSONAL_INFO.github}`, `https://www.linke
 // least DESCRIPTION_MIN characters, so a long intro becomes its first sentence or two instead of a
 // paragraph cut off mid-word, and a short first sentence still gets the one after it
 const DESCRIPTION_MIN = 120;
+const DESCRIPTION_MAX = 165;
 export function metaDescription(text: string): string {
   const sentences = text.replace(/\s+/g, ' ').trim().match(/[^.!?]+[.!?]+(?=\s|$)|[^.!?]+$/g) ?? [text];
   const kept: string[] = [];
   for (const sentence of sentences) {
-    if (kept.join(' ').length >= DESCRIPTION_MIN) break;
+    const length = kept.join(' ').length;
+    if (length >= DESCRIPTION_MIN || (length >= 70 && length + sentence.length > DESCRIPTION_MAX)) break;
     kept.push(sentence.trim());
   }
   return kept.join(' ');
@@ -87,7 +89,7 @@ export function SEO({
 }: SEOProps) {
   const siteTitle = title.includes(SITE_NAME) ? title : `${title} | ${SITE_NAME}`;
   // Every post and project has its own card, drawn at build time (scripts/og-cards.mjs); the rest share the home card
-  const ownCard = /^\/(blog|work)\/[\w-]+$/.test(path) && !noindex;
+  const ownCard = /^\/(cv|writing|(blog|work)\/[\w-]+)$/.test(path) && !noindex;
   image ??= ownCard ? `${SITE_URL}/og${path}.png` : `${SITE_URL}/og-image.png`;
   const canonical = `${SITE_URL}${path}`;
   description = metaDescription(description);

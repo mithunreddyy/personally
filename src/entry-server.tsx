@@ -6,7 +6,7 @@ import { StaticRouter } from 'react-router';
 
 import { Site } from './App';
 import { markdownPath, SITE_DESCRIPTION, SITE_URL } from './components/SEO';
-import { BLOG_POSTS, CV_SECTIONS, CV_STACK, CV_UPDATED, EXPERIENCES, PERSONAL_INFO, PROJECTS, SKILL_GROUPS } from './constants';
+import { BLOG_POSTS, CV_SECTIONS, CV_UPDATED, EXPERIENCES, PERSONAL_INFO, PROJECTS, SKILL_GROUPS } from './constants';
 import { Activity, summarize } from './lib/activity';
 
 // The projects' write-ups as written, for their Markdown copies. Read here, in the build-only server
@@ -39,9 +39,11 @@ export function routes(): string[] {
 }
 
 /** The link-preview card for each page (scripts/og-cards.mjs draws them). Paths match ogImage() in SEO.tsx */
-export function cards(): { file: string; title: string; line: string; kind: 'home' | 'post' | 'project' }[] {
+export function cards(): { file: string; title: string; line: string; kind: 'home' | 'cv' | 'post' | 'project' }[] {
   return [
     { file: 'og-image.png', title: PERSONAL_INFO.name, line: `${PERSONAL_INFO.role}. Case studies, writing and small games.`, kind: 'home' },
+    { file: 'og/cv.png', title: `CV: ${PERSONAL_INFO.name}`, line: 'Experience, stack, projects and education.', kind: 'cv' },
+    { file: 'og/writing.png', title: 'Writing', line: `Posts by ${PERSONAL_INFO.name}.`, kind: 'post' },
     ...PROJECTS.map(project => ({ file: `og/work/${project.id}.png`, title: project.title, line: project.summary, kind: 'project' as const })),
     ...BLOG_POSTS.map(post => ({
       file: `og/blog/${post.slug}.png`,
@@ -142,7 +144,7 @@ export function markdownPages(): { path: string; page: string; title: string; ma
           ...section.entries.map(entry => `- ${[entry.name, entry.sub, entry.detail, entry.place].filter(Boolean).join(', ')}`),
           '',
         ]),
-        ...(CV_STACK.length ? ['## Stack', '', ...CV_STACK.map(group => `- ${group.category}: ${group.skills.join(', ')}`), ''] : []),
+        ...(SKILL_GROUPS.length ? ['## Stack', '', ...SKILL_GROUPS.map(group => `- ${group.category}: ${group.skills.join(', ')}`), ''] : []),
         '## Projects',
         '',
         ...PROJECTS.map(project => `- [${project.title}](${md(`/work/${project.id}`)}): ${project.summary}${project.outcome ? ` ${project.outcome}` : ''}`),

@@ -81,7 +81,7 @@ export function CommandPalette({ defaultOpen = false, returnFocus = null }: { de
   const commands = useMemo<PaletteCommand[]>(() => [
     { id: 'cv', name: 'CV', run: () => navigate('/cv') },
     { id: 'activity', name: 'Activity', run: () => navigate('/activity') },
-    { id: 'writing', name: 'Writing', run: () => navigate('/writing') },
+    ...(BLOG_POSTS.length ? [{ id: 'writing', name: 'Writing', run: () => navigate('/writing') }] : []),
     { id: 'stack', name: 'Stack', run: () => navigate('/stack') },
     { id: 'projects', name: 'Projects', run: () => goTo('projects') },
     { id: 'games', name: 'Games', run: () => goTo('games') },

@@ -1,13 +1,13 @@
 import { useState } from 'react';
 
-import { SKILL_COUNT, STACK_GROUPS, usedIn } from '../lib/stack';
+import { SKILL_COUNT, STACK_GROUPS } from '../lib/stack';
 import { Band } from './Band';
-import { appear, TransitionLink } from './List';
+import { appear } from './List';
 import { SEO } from './SEO';
-import { StackIcon } from './StackIcon';
+import { ElementTable } from './ElementTable';
 
-/** /stack: one board of tiles, a smaller tile for each group in content/skills.md, and a compact row for each
-    tool inside it. The buttons above show one group at a time */
+/** /stack as a periodic table of tools: a row per group in content/skills.md, a numbered element tile per tool.
+    The group buttons in the band bring one row forward and let the others recede */
 export function StackView() {
   const [shown, setShown] = useState<string | null>(null);
 
@@ -19,7 +19,7 @@ export function StackView() {
         <p className="band-summary">
           {SKILL_COUNT} tools in {STACK_GROUPS.length} groups.
         </p>
-        <div role="group" aria-label="Show" className="band-pills">
+        <div role="group" aria-label="Bring forward" className="band-pills">
           {[{ slug: null, category: 'All' }, ...STACK_GROUPS].map(g => (
             <button key={g.category} type="button" className="chip" aria-pressed={shown === g.slug} onClick={() => setShown(g.slug)}>
               {g.category}
@@ -28,41 +28,16 @@ export function StackView() {
         </div>
       </Band>
 
-      <div className="appear board tone-stack-5" style={appear(80)} data-one={shown ? true : undefined}>
-        {STACK_GROUPS.map(group => (
-          <section key={group.slug} id={group.slug} aria-labelledby={`${group.slug}-title`} className={`module tone-${group.tone}`} hidden={shown !== null && shown !== group.slug}>
-            <header className="module-head">
-              <h2 id={`${group.slug}-title`} className="module-title">
-                {group.category}
-              </h2>
-              <p className="module-count">{group.skills.length} tools</p>
-            </header>
-            <ul className="tools">
-              {group.skills.map(skill => {
-                const projects = usedIn(skill);
-                return (
-                  <li key={skill} className="tool">
-                    <StackIcon skill={skill} />
-                    <span className="tool-name">{skill}</span>
-                    {projects.length > 0 && (
-                      <span className="tool-note">
-                        in{' '}
-                        {projects.map((p, i) => (
-                          <span key={p.id}>
-                            {i > 0 && ', '}
-                            <TransitionLink to={`/work/${p.id}`} className="link-line hit-44">
-                              {p.title}
-                            </TransitionLink>
-                          </span>
-                        ))}
-                      </span>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        ))}
+      <div className="appear" style={appear(80)}>
+        <section className="panel tone-stack-5 el-panel" aria-labelledby="el-title">
+          <header className="panel-head">
+            <h2 id="el-title" className="panel-title">
+              Tools
+            </h2>
+            <p className="panel-k">Grouped the way I think about them</p>
+          </header>
+          <ElementTable shown={shown} />
+        </section>
       </div>
     </>
   );

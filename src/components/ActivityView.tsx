@@ -79,12 +79,12 @@ export function ActivityView() {
     <>
       <SEO
         title="Activity"
-        description={`A year of ${PERSONAL_INFO.name}'s public GitHub contributions as a run grid, a square a day.`}
+        description={`A year of ${PERSONAL_INFO.name}'s public GitHub contributions a square for each day of the past year.`}
         path="/activity"
       />
 
       <Band tone="activity" app="activity" tile="activity">
-        <p className="band-summary">A year of public work, laid out like a scheduler's run history.</p>
+        <p className="band-summary">One square for each day of the past year.</p>
       </Band>
 
       {days.length === 0 ? (
@@ -104,10 +104,6 @@ export function ActivityView() {
             <RunGrid days={days} busiest={summary.busiest} selected={selected} onSelect={setSelected} />
             {/* The year in three figures, each a small tile inside the monitor */}
             <dl className="stat-tiles">
-              <div className="tone-activity-1">
-                <dt>active days of {days.length}</dt>
-                <dd>{summary.activeDays}</dd>
-              </div>
               {summary.busiest && (
                 <div className="tone-activity-3">
                   <dt>on the busiest day, {shortDay(summary.busiest.date)}</dt>
@@ -117,6 +113,10 @@ export function ActivityView() {
               <div className="tone-activity-4">
                 <dt>{summary.longestStreak === 1 ? 'day, the longest run' : 'days in a row, the longest run'}</dt>
                 <dd>{summary.longestStreak}</dd>
+              </div>
+              <div className="tone-activity-1">
+                <dt>days with a public contribution</dt>
+                <dd>{summary.activeDays}</dd>
               </div>
             </dl>
           </section>

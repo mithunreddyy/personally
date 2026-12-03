@@ -19,6 +19,18 @@ import redis from '../assets/stack/redis.svg?raw';
 import tensorflow from '../assets/stack/tensorflow.svg?raw';
 import terraform from '../assets/stack/terraform.svg?raw';
 import typescript from '../assets/stack/typescript.svg?raw';
+import react from '../assets/stack/react.svg?raw';
+import tailwindcss from '../assets/stack/tailwindcss.svg?raw';
+import confluence from '../assets/stack/confluence.svg?raw';
+import dbt from '../assets/stack/dbt.svg?raw';
+import express from '../assets/stack/express.svg?raw';
+import fastapi from '../assets/stack/fastapi.svg?raw';
+import git from '../assets/stack/git.svg?raw';
+import github from '../assets/stack/github.svg?raw';
+import googlebigquery from '../assets/stack/googlebigquery.svg?raw';
+import javascript from '../assets/stack/javascript.svg?raw';
+import jira from '../assets/stack/jira.svg?raw';
+import nodedotjs from '../assets/stack/nodedotjs.svg?raw';
 
 export interface StackIconShape {
   viewBox: string;
@@ -43,7 +55,7 @@ const ICONS: Record<string, StackIconShape | undefined> = {
   Python: shape(python),
   LangChain: shape(langchain),
   LangGraph: shape(langgraph),
-  HuggingFace: shape(huggingface),
+  'Hugging Face': shape(huggingface),
   PyTorch: shape(pytorch),
   TensorFlow: shape(tensorflow),
   PySpark: shape(apachespark),
@@ -56,8 +68,20 @@ const ICONS: Record<string, StackIconShape | undefined> = {
   GCP: shape(googlecloud),
   Azure: shape(azure),
   Docker: shape(docker),
-  TerraForm: shape(terraform),
+  Terraform: shape(terraform),
   'GitHub Actions': shape(githubactions),
+  React: shape(react),
+  'Tailwind CSS': shape(tailwindcss),
+  BigQuery: shape(googlebigquery),
+  dbt: shape(dbt),
+  'Node.js': shape(nodedotjs),
+  'Express.js': shape(express),
+  FastAPI: shape(fastapi),
+  JavaScript: shape(javascript),
+  Git: shape(git),
+  GitHub: shape(github),
+  Jira: shape(jira),
+  Confluence: shape(confluence),
 };
 
 export const stackIcon = (skill: string) => ICONS[skill];

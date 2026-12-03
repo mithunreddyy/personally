@@ -1,8 +1,9 @@
 import { CV_SECTIONS, CV_UPDATED, EXPERIENCES, PERSONAL_INFO, PROJECTS } from '../constants';
 import { formatPostDate } from '../lib/utils';
 import { Band } from './Band';
-import { EntryPanels, ExperiencePanel, ProfilePanel, ProjectsPanel, StackPanel } from './CvSections';
-import { SEO } from './SEO';
+import { CvProfile } from './CvProfile';
+import { EntrySections, ExperienceSection, ProjectsSection, StackSection } from './CvSections';
+import { SEO, SITE_URL } from './SEO';
 
 const EXTRA = CV_SECTIONS.map(section => ({ ...section, id: section.title.toLowerCase().replace(/[^a-z0-9]+/g, '-') }));
 
@@ -27,7 +28,22 @@ function cvDescription() {
 export function CvView() {
   return (
     <>
-      <SEO title="CV" description={cvDescription()} path="/cv" />
+      <SEO
+        title="CV"
+        description={cvDescription()}
+        path="/cv"
+        schema={{
+          '@context': 'https://schema.org',
+          '@type': 'Person',
+          '@id': `${SITE_URL}/#person`,
+          name: PERSONAL_INFO.name,
+          url: SITE_URL,
+          jobTitle: PERSONAL_INFO.role,
+          worksFor: EXPERIENCES[0] && { '@type': 'Organization', name: EXPERIENCES[0].company },
+          alumniOf: CV_SECTIONS.find(s => s.title === 'Education')?.entries.map(e => ({ '@type': 'CollegeOrUniversity', name: e.name })),
+          sameAs: [`https://github.com/${PERSONAL_INFO.github}`, `https://www.linkedin.com/in/${PERSONAL_INFO.linkedin}`],
+        }}
+      />
 
       <Band tone="cv" app="cv" heading={PERSONAL_INFO.name}>
         {CV_UPDATED && (
@@ -44,11 +60,11 @@ export function CvView() {
         </nav>
       </Band>
 
-      <ProfilePanel current={EXPERIENCES[0]} />
-      <ExperiencePanel experiences={EXPERIENCES} />
-      <StackPanel />
-      <ProjectsPanel projects={PROJECTS} />
-      <EntryPanels sections={EXTRA} />
+      <CvProfile />
+      <ExperienceSection experiences={EXPERIENCES} updated={CV_UPDATED} />
+      <StackSection />
+      <ProjectsSection projects={PROJECTS} />
+      <EntrySections sections={EXTRA} />
 
       <footer className="hidden print:block pt-6 border-t border-black/15 text-[12px] text-black/60">
         <div className="flex justify-between items-baseline">

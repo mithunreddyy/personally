@@ -1,9 +1,9 @@
-import { BLOG_POSTS } from '../constants';
+import { BLOG_POSTS, PERSONAL_INFO } from '../constants';
 import { categoryTone } from '../lib/palette';
 import { Band } from './Band';
-import { PostGroup } from './Blog';
+import { PostGroup, postTitle } from './Blog';
 import { appear } from './List';
-import { SEO } from './SEO';
+import { SEO, SITE_URL } from './SEO';
 
 /** The categories in the order their newest post appears, each with its posts */
 function byCategory() {
@@ -16,18 +16,32 @@ function byCategory() {
   }));
 }
 
+const blogSchema = () => ({
+  '@context': 'https://schema.org',
+  '@type': 'Blog',
+  url: `${SITE_URL}/writing`,
+  author: { '@id': `${SITE_URL}/#person` },
+  blogPost: BLOG_POSTS.map(post => ({ '@type': 'BlogPosting', headline: postTitle(post), url: `${SITE_URL}/blog/${post.slug}`, datePublished: post.date })),
+});
+
 /** /writing: the band with a jump to each category and the feed, then a parent tile per category holding its
     posts. Each post's tile grows into its band */
 export function WritingView() {
   const groups = byCategory();
   const count = `${BLOG_POSTS.length} ${BLOG_POSTS.length === 1 ? 'post' : 'posts'}`;
 
+  const names = groups.map(g => (g.name === 'AI' ? g.name : g.name.toLowerCase()));
+  const topics = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names.join();
+
   return (
     <>
-      <SEO title="Writing" description={`${count} on how things work, under ${groups.map(g => g.name).join(', ')}.`} path="/writing" />
+      <SEO title="Writing" noindex={!groups.length}
+        description={groups.length ? `${count} by ${PERSONAL_INFO.name} on ${topics}. Latest: ${BLOG_POSTS.slice(0, 2).map(post => postTitle(post)).join('; ')}.` : `Writing by ${PERSONAL_INFO.name}.`}
+        schema={blogSchema()} path="/writing" />
 
       <Band tone="writing" app="writing" tile="writing">
-        <p className="band-summary">Notes on how things work. {count}.</p>
+        <p className="band-summary">{groups.length ? `${count} on ${topics}.` : 'No posts are published right now.'}</p>
+        {groups.length > 0 && (
         <nav aria-label="Categories" className="band-pills">
           {groups.map(group => (
             <a key={group.slug} href={`#${group.slug}`} className="chip">
@@ -38,6 +52,7 @@ export function WritingView() {
             RSS feed
           </a>
         </nav>
+        )}
       </Band>
 
       {groups.length ? (
@@ -47,7 +62,7 @@ export function WritingView() {
           ))}
         </div>
       ) : (
-        <p className="text-muted">No posts yet. New writing will show up here.</p>
+        null
       )}
     </>
   );

@@ -5,7 +5,8 @@ import { Activity, looksComplete, summarize } from '../lib/activity';
 import { sinceWords, useLastPush } from '../lib/github';
 import { SKILL_COUNT, STACK_GROUPS } from '../lib/stack';
 import { postTone } from '../lib/palette';
-import { StackIcon } from './StackIcon';
+import { StackSpotlight } from './StackSpotlight';
+import { BEAT, useTicker } from '../lib/useTicker';
 import { formatPostDate, scrollToSection } from '../lib/utils';
 import { firstSentence, postTile, postTitle } from './Blog';
 import { Project, TileTone } from '../types';
@@ -17,45 +18,8 @@ const SNAPSHOT = Object.values(import.meta.glob('/content/activity.json', { eage
   | Activity
   | undefined;
 
-// A live tile changes every this many ms, each on its own beat of the shared tick
-const BEAT = 3200;
-
 // The tiles turn in once per page load; coming back to the home page later shows them still
 let entered = false;
-
-/**
- * The shared clock of the live tiles. It never runs under reduced motion (the visitor can still press Play),
- * stops while the grid is off screen or the tab is hidden, and always has a Pause button (WCAG 2.2.2).
- * Tick 0 on the server and on the first client render, so the prerendered page matches
- */
-function useTicker(grid: RefObject<HTMLElement | null>) {
-  const [tick, setTick] = useState(0);
-  // null until mounted: the prerender knows nothing of the visitor's motion setting
-  const [paused, setPaused] = useState<boolean | null>(null);
-  const [inView, setInView] = useState(true);
-
-  useEffect(() => {
-    setPaused(window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  }, []);
-
-  useEffect(() => {
-    const el = grid.current;
-    if (!el || !('IntersectionObserver' in window)) return;
-    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting));
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [grid]);
-
-  useEffect(() => {
-    if (paused !== false || !inView) return;
-    const timer = window.setInterval(() => {
-      if (!document.hidden) setTick(t => t + 1);
-    }, BEAT);
-    return () => window.clearInterval(timer);
-  }, [paused, inView]);
-
-  return { tick, still: paused !== false || !inView, paused: paused !== false, toggle: () => setPaused(p => !p) };
-}
 
 const tone = (name: TileTone) => `tone-${name}`;
 
@@ -107,7 +71,7 @@ function AboutTile({ tick, i }: { tick: number; i: number }) {
   const line = lines[tick % lines.length];
 
   return (
-    <TransitionLink to="/cv" id="tile-about" className={`t w4 ${tone('cv')}`} style={delay(i)} aria-label="About me, on the CV page">
+    <TransitionLink to="/cv" id="tile-about" className={`t ${BLOG_POSTS.length ? 'w4' : 'w8'} ${tone('cv')}`} style={delay(i)} aria-label="About me, on the CV page">
       <span className="t-about">
         <span className="t-about-line">I build local tools for AI coding agents, and small apps for the Mac.</span>
         <Roll k={tick % lines.length} className="t-roll-about">{line}</Roll>
@@ -179,7 +143,10 @@ export function ProjectTile({ project, tick, beat, i }: { project: Project; tick
       ) : art ? (
         <>
           {art}
-          <span className="t-lab" aria-hidden="true">{project.title}</span>
+          <span className="t-lab t-lab-sum" aria-hidden="true">
+            <span>{project.title}</span>
+            <span className="t-sm">{project.summary}</span>
+          </span>
         </>
       ) : (
         <span className="face" aria-hidden="true">
@@ -187,7 +154,8 @@ export function ProjectTile({ project, tick, beat, i }: { project: Project; tick
           <span className="t-sm">{project.summary}</span>
         </span>
       )}
-      {pushed && <span className="t-k" aria-hidden="true">pushed {sinceWords(pushed)}</span>}
+      {pushed && <span className="t-k" aria-hidden="true"><span className="t-pushed">pushed </span>
+          {sinceWords(pushed)}</span>}
     </TransitionLink>
   );
 }
@@ -278,30 +246,24 @@ function PlayTile({ i }: { i: number }) {
   );
 }
 
-/** Stack, as a parent tile holding a smaller tile per group, each in its own colour with its tools' logos */
-function StackTile({ i }: { i: number }) {
+/** Stack on the home screen: the spotlight of cells, in a tile that links to /stack */
+function StackTile({ tick, still, i }: { tick: number; still: boolean; i: number }) {
   if (!STACK_GROUPS.length) return null;
   return (
-    <div id="tile-stack" data-band="stack" className={`t w4 nest ${tone('stack')}`} style={delay(i)}>
-      <TransitionLink to="/stack" className="nest-head">
+    <TransitionLink
+      to="/stack"
+      id="tile-stack"
+      data-band="stack"
+      className={`t w4 el-tile ${tone('stack')}`}
+      style={delay(i)}
+      aria-label={`Stack: ${SKILL_COUNT} tools in ${STACK_GROUPS.length} groups, ${STACK_GROUPS.map(g => g.category).join(', ')}`}
+    >
+      <span className="el-tile-head">
         <span className="nest-title">Stack</span>
         <span className="nest-more">All {SKILL_COUNT} tools</span>
-      </TransitionLink>
-      <ul className="nest-groups">
-        {STACK_GROUPS.map(group => (
-          <li key={group.slug}>
-            <TransitionLink to={`/stack#${group.slug}`} className={`sub ${tone(group.tone)}`} aria-label={`${group.category}: ${group.skills.join(', ')}`}>
-              <span className="sub-title">{group.category}</span>
-              <span className="sub-logos" aria-hidden="true">
-                {group.skills.map(skill => (
-                  <StackIcon key={skill} skill={skill} />
-                ))}
-              </span>
-            </TransitionLink>
-          </li>
-        ))}
-      </ul>
-    </div>
+      </span>
+      <StackSpotlight tick={tick} still={still} />
+    </TransitionLink>
   );
 }
 
@@ -322,7 +284,6 @@ export function Tiles() {
   return (
     <>
       <div className="tiles-bar">
-        <p>Tap a tile to open it</p>
         {/* Anything that changes on its own can be stopped (WCAG 2.2.2) */}
         <div className="tiles-bar-end">
           <button type="button" className="tiles-pause" onClick={toggle}>
@@ -345,7 +306,7 @@ export function Tiles() {
         {PROJECTS.map((project, n) => (
           <ProjectTile key={project.id} project={project} tick={tick} beat={n} i={i++} />
         ))}
-        <StackTile i={i++} />
+        <StackTile tick={tick} still={still} i={i++} />
         <ActivityTile i={i++} />
         <PlayTile i={i++} />
       </nav>

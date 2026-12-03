@@ -1,273 +1,177 @@
-import { ReactNode, useEffect, useState } from 'react';
+import { CSSProperties, ReactNode, useRef } from 'react';
 
-import { PERSONAL_INFO } from '../constants';
-import { entryTone, roleTone } from '../lib/palette';
-import { CV_STACK_GROUPS, SKILL_COUNT, usedAt, usedIn } from '../lib/stack';
+import { useTicker } from '../lib/useTicker';
+
 import { CvSection, Experience, Project, TileTone } from '../types';
-import { EmailCopy } from './EmailCopy';
-import { downloadResume } from './Hero';
+import { STACK_GROUPS } from '../lib/stack';
+import { CvPanel } from './CvPanel';
+import { ExperienceTile } from './ExperienceTile';
 import { TransitionLink } from './List';
-import { ProjectMark } from './ProjectMark';
-import { StackIcon } from './StackIcon';
+import { StackSpotlight } from './StackSpotlight';
 
-/* The CV in three levels: a panel per part of the CV (primary), a tile per role, group, project or entry
-   inside it (section), and cells holding one fact each (content) */
+/* The CV in tiles: a panel per part (Profile, Experience, Stack, Projects, Education), and inside it cells that
+   each hold one thing. A cell sits on the panel's two cell colours in turn */
 
-const HOME_ZONE = 'Asia/Kolkata';
+const years = (period: string, now: number) => {
+  const found = period.match(/\d{4}/g)?.map(Number) ?? [];
+  const running = /present/.test(period);
+  return found.length ? { from: found[0], to: running ? now : found[found.length - 1], running } : null;
+};
 
-// Empty until mounted, so the prerendered page carries no build-time clock
-function useClock() {
-  const [now, setNow] = useState<Date | null>(null);
-  useEffect(() => {
-    setNow(new Date());
-    const timer = window.setInterval(() => setNow(new Date()), 1000);
-    return () => window.clearInterval(timer);
-  }, []);
-  return now?.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: HOME_ZONE }) ?? '';
-}
+/** The career as a scheduler's run grid: a row per job, a square per year. The filled square marks the run
+    still going, the muted one a finished run; the State column says it in words too */
+function CareerRuns({ experiences, updated }: { experiences: Experience[]; updated: string }) {
+  const now = Number(updated.slice(0, 4));
+  const runs = [...experiences].reverse().flatMap(job => {
+    const span = years(job.period, now);
+    return span ? [{ name: job.company, ...span }] : [];
+  });
+  if (!runs.length) return null;
+  const first = Math.min(...runs.map(run => run.from));
+  const columns = Array.from({ length: now - first + 1 }, (_, i) => first + i);
 
-const until = (period: string) => period.replace(/ to present$/, ' to now');
-const sentence = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
-const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
-
-function Panel({ id, title, tone, note, children }: { id: string; title: string; tone: TileTone; note?: ReactNode; children: ReactNode }) {
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className={`panel cv-panel tone-${tone}`}>
-      <header className="panel-head">
-        <h2 id={`${id}-title`} className="panel-title">
-          {title}
-        </h2>
-        {note && <div className="panel-k">{note}</div>}
-      </header>
-      {children}
-    </section>
+    <table className="runs cv-cell">
+      <caption className="sr-only">Jobs by year</caption>
+      <thead>
+        <tr>
+          <th scope="col">
+            <span className="sr-only">Run</span>
+          </th>
+          {columns.map(year => (
+            <th key={year} scope="col" className="runs-year">
+              <span aria-hidden="true">{String(year).slice(2)}</span>
+              <span className="sr-only">{year}</span>
+            </th>
+          ))}
+          <th scope="col" className="runs-state">
+            State
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {runs.map(run => (
+          <tr key={run.name} data-running={run.running || undefined}>
+            <th scope="row">{run.name}</th>
+            {columns.map(year => {
+              const on = year >= run.from && year <= run.to;
+              return (
+                <td key={year}>
+                  <i data-on={on || undefined} aria-hidden="true" />
+                  {on && <span className="sr-only">yes</span>}
+                </td>
+              );
+            })}
+            <td className="runs-state">{run.running ? 'Running' : 'Done'}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
   );
 }
 
-export function ProfilePanel({ current }: { current?: Experience }) {
-  const time = useClock();
-  const links = [
-    PERSONAL_INFO.github && { label: 'GitHub', value: PERSONAL_INFO.github, href: `https://github.com/${PERSONAL_INFO.github}` },
-    PERSONAL_INFO.linkedin && { label: 'LinkedIn', value: PERSONAL_INFO.linkedin, href: `https://www.linkedin.com/in/${PERSONAL_INFO.linkedin}` },
-  ].filter(link => !!link);
-
+export function ExperienceSection({ experiences, updated }: { experiences: Experience[]; updated: string }) {
   return (
-    <Panel id="profile" title="Profile" tone="cv-5">
-      <div className="cv-profile">
-        <div className="cv-sec cv-summary tone-cv-3">
-          <p className="cv-lead">{sentence(PERSONAL_INFO.summary)}</p>
-          <ul className="cv-contacts">
-            <li className="cv-cell">
-              <span className="cv-k">Email</span>
-              <EmailCopy email={PERSONAL_INFO.email} />
-            </li>
-            {links.map(link => (
-              <li key={link.label}>
-                <a className="cv-cell cv-link" href={link.href} target="_blank" rel="noreferrer">
-                  <span className="cv-k">{link.label}</span>
-                  <span>{link.value}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        {current && (
-          <a className="cv-sec cv-now tone-cv-1" href="#experience">
-            <span className="cv-k">{/present$/.test(current.period) ? 'Now' : 'Latest role'}</span>
-            <span className="cv-big">{current.company}</span>
-            <span>
-              {current.role}, {until(current.period)}
-            </span>
-          </a>
-        )}
-
-        <button type="button" onClick={() => downloadResume(PERSONAL_INFO.resumeUrl)} className="t tone-cv-4 cv-pdf print:hidden">
-          <svg className="t-ico" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
-          </svg>
-          <span className="t-lab">Download PDF</span>
-        </button>
-
-        <div className="t tone-cv-2 cv-clock print:hidden">
-          <time className="t-figure t-figure-sm">{time || ' '}</time>
-          <span className="t-lab">Hyderabad, GMT+5:30</span>
-        </div>
-      </div>
-    </Panel>
-  );
-}
-
-export function ExperiencePanel({ experiences }: { experiences: Experience[] }) {
-  const since = experiences.length ? experiences[experiences.length - 1].period.slice(0, 4) : '';
-  return (
-    <Panel id="experience" title="Experience" tone="experience" note={since && `${plural(experiences.length, 'role')} since ${since}`}>
-      <ol className="cv-roles">
-        {experiences.map((job, i) => (
-          <li key={job.id} className={`cv-sec cv-role tone-${roleTone(i)}`}>
-            <div className="cv-role-grid" data-bare={job.highlights.length ? undefined : true}>
-              <div className="cv-role-head">
-                <h3 className="cv-big">{job.company}</h3>
-                <p className="cv-role-name">{job.role}</p>
-                <ul className="cv-tags">
-                  <li className="cv-tag">{until(job.period)}</li>
-                  {job.location && <li className="cv-tag">{job.location}</li>}
-                </ul>
-              </div>
-              {job.highlights.length > 0 && (
-                <ul className="cv-points">
-                  {job.highlights.map((line, n) => (
-                    <li key={n} className="cv-cell">
-                      {line}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          </li>
+    <CvPanel id="experience" title="Experience" tone="experience">
+      <CareerRuns experiences={experiences} updated={updated} />
+      <ol className="xt-list">
+        {experiences.map(job => (
+          <ExperienceTile key={job.id} job={job} />
         ))}
       </ol>
-    </Panel>
+    </CvPanel>
   );
 }
 
-/** Where a tool shows up in the CV's own content. A tool nothing names gets no line, and no level either */
-function Used({ skill }: { skill: string }) {
-  const jobs = usedAt(skill);
-  const projects = usedIn(skill);
-  if (!jobs.length && !projects.length) return null;
+/** The home Stack tile's spotlight, wide: a cell per tool, one group lit at a time on the clock, with a Pause
+    button. The full list sits below it for screen readers and the printed CV */
+export function StackSection() {
+  const panel = useRef<HTMLDivElement>(null);
+  const { tick, still, paused, toggle } = useTicker(panel);
   return (
-    <span className="cv-tool-note">
-      {jobs.length > 0 && `At ${jobs.map(job => job.company).join(', ')}`}
-      {jobs.length > 0 && projects.length > 0 && '. '}
-      {projects.length > 0 && (
-        <>
-          In{' '}
-          {projects.map((project, i) => (
-            <span key={project.id}>
-              {i > 0 && ', '}
-              <TransitionLink to={`/work/${project.id}`} className="link-line hit-44">
-                {project.title}
-              </TransitionLink>
-            </span>
-          ))}
-        </>
-      )}
-    </span>
+    <CvPanel id="stack" title="Stack" tone="stack" note={`${STACK_GROUPS.reduce((n, g) => n + g.skills.length, 0)} tools in ${STACK_GROUPS.length} groups`}>
+      <div className="el-live" ref={panel}>
+        <StackSpotlight tick={tick} still={still} detail />
+        <button type="button" className="link-line el-pause print:hidden" onClick={toggle}>
+          {paused ? 'Play the sweep' : 'Pause the sweep'}
+        </button>
+      </div>
+      <dl className="el-list">
+        {STACK_GROUPS.map(group => (
+          <div key={group.slug}>
+            <dt>{group.category}</dt>
+            <dd>{group.skills.join(', ')}</dd>
+          </div>
+        ))}
+      </dl>
+    </CvPanel>
   );
 }
 
-export function StackPanel() {
+function ProjectCell({ project, lead }: { project: Project; lead: boolean }) {
   return (
-    <Panel
-      id="stack"
-      title="Stack"
-      tone="stack-5"
-      note={
-        <>
-          {SKILL_COUNT} tools in {CV_STACK_GROUPS.length} groups.{' '}
-          <TransitionLink to="/stack" className="link-line hit-44 print:hidden">
-            Open the Stack page
+    <li className={`cv-cell cv-project${lead ? ' cv-project-lead' : ''}`}>
+      <div className="cv-project-text">
+        <h3 className="cv-h">
+          <TransitionLink to={`/work/${project.id}`} className="link-line hit-44">
+            {project.title}
           </TransitionLink>
-        </>
-      }
-    >
-      <ul className="cv-stack">
-        {CV_STACK_GROUPS.map(group => (
-          <li key={group.slug} className={`cv-sec cv-group tone-${group.tone}`} data-wide={group.skills.length > 2 || undefined}>
-            <h3 className="cv-group-title">{group.category}</h3>
-            <ul className="cv-tools">
-              {group.skills.map(skill => (
-                <li key={skill} className="cv-cell cv-tool">
-                  <StackIcon skill={skill} />
-                  <span className="cv-tool-name">{skill}</span>
-                  <Used skill={skill} />
-                </li>
-              ))}
-            </ul>
-          </li>
-        ))}
-      </ul>
-    </Panel>
+        </h3>
+        <p>{project.summary}</p>
+        <p className="cv-meta">
+          {project.tech.join(', ')}
+          {project.link && (
+            <>
+              {'. '}
+              <a href={project.link} target="_blank" rel="noreferrer" className="link-line hit-44 print:hidden" aria-label={`${project.title} source code`}>
+                Source
+              </a>
+            </>
+          )}
+        </p>
+        {project.link && <p className="hidden print:block">{project.link}</p>}
+      </div>
+      {project.figure && (
+        <p className="cv-figure-block">
+          <span className="cv-figure">{project.figure}</span>
+          <span className="cv-meta">{project.figureNote}</span>
+        </p>
+      )}
+    </li>
   );
 }
 
-export function ProjectsPanel({ projects }: { projects: Project[] }) {
+export function ProjectsSection({ projects }: { projects: Project[] }) {
   if (!projects.length) return null;
+  const [lead, ...rest] = projects;
+  const columns = rest.length % 3 === 0 ? 3 : rest.length % 2 === 0 ? 2 : Math.min(rest.length, 3);
   return (
-    <Panel id="projects" title="Projects and results" tone="projects-5">
-      <ul className="cv-projects">
-        {projects.map(project => (
-          <li key={project.id} className={`cv-sec cv-project tone-${project.tile}`}>
-            <div className="cv-project-head">
-              <h3 className="cv-big">{project.title}</h3>
-              <ProjectMark project={project} className="cv-mark" />
-            </div>
-            <p className="cv-project-sum">{project.summary}</p>
-            {project.figure ? (
-              <p className="cv-cell cv-result">
-                <span className="cv-figure">{project.figure}</span>
-                <span>{project.figureNote}</span>
-              </p>
-            ) : (
-              // No measured result: the first fact from the project's frontmatter stands in its place
-              project.facts[0] && (
-                <p className="cv-cell cv-result">
-                  <span className="cv-k">{project.facts[0].label}</span>
-                  <span>{project.facts[0].value}</span>
-                </p>
-              )
-            )}
-            <ul className="cv-tags" aria-label="Built with">
-              {project.tech.map(tech => (
-                <li key={tech} className="cv-tag">
-                  {tech}
-                </li>
-              ))}
-            </ul>
-            <p className="cv-actions print:hidden">
-              <TransitionLink to={`/work/${project.id}`} className="chip" aria-label={`${project.title} case study`}>
-                Case study
-              </TransitionLink>
-              {project.link && (
-                <a href={project.link} target="_blank" rel="noreferrer" className="chip" aria-label={`${project.title} source code`}>
-                  Source
-                </a>
-              )}
-            </p>
-            {project.link && <p className="hidden print:block">{project.link}</p>}
-          </li>
+    <CvPanel id="projects" title="Projects" tone="projects">
+      <ul className="cv-project-grid" style={{ '--cols': columns } as CSSProperties}>
+        <ProjectCell project={lead} lead />
+        {rest.map(project => (
+          <ProjectCell key={project.id} project={project} lead={false} />
         ))}
       </ul>
-    </Panel>
+    </CvPanel>
   );
 }
 
-/** Education, and any other section content/cv.md gains (certifications, awards): a panel each, a tile per entry */
-export function EntryPanels({ sections }: { sections: (CvSection & { id: string })[] }) {
-  // Education first; a later section borrows a shade of its own family
-  const tones: TileTone[] = ['education', 'writing-5', 'activity'];
-  return (
-    <div className="cv-extra">
-      {sections.map((section, i) => (
-        <Panel key={section.id} id={section.id} title={section.title} tone={tones[i % tones.length]}>
-          <ul className="cv-entries">
-            {section.entries.map((entry, n) => (
-              <li key={n} className={`cv-sec cv-entry tone-${entryTone(i + n)}`}>
-                <h3 className="cv-big">{entry.name}</h3>
-                {entry.sub && <p className="cv-role-name">{entry.sub}</p>}
-                <ul className="cv-tags">
-                  {[entry.detail, entry.place].filter(Boolean).map(fact => (
-                    <li key={fact} className="cv-tag">
-                      {fact}
-                    </li>
-                  ))}
-                </ul>
-              </li>
-            ))}
-          </ul>
-        </Panel>
-      ))}
-    </div>
-  );
+/** One colour per part of content/cv.md, in turn, so two parts side by side never share one */
+const ENTRY_TONES: TileTone[] = ['education', 'activity'];
+
+/** Education, and any other section content/cv.md gains (certifications, awards) */
+export function EntrySections({ sections }: { sections: (CvSection & { id: string })[] }): ReactNode {
+  return sections.map((section, i) => (
+    <CvPanel key={section.id} id={section.id} title={section.title} tone={ENTRY_TONES[i % ENTRY_TONES.length]}>
+      <ul className="cv-grid">
+        {section.entries.map(entry => (
+          <li key={entry.name} className="cv-cell">
+            <h3 className="cv-h">{entry.name}</h3>
+            <p className="cv-meta">{[entry.sub, entry.detail, entry.place].filter(Boolean).join(', ')}</p>
+          </li>
+        ))}
+      </ul>
+    </CvPanel>
+  ));
 }

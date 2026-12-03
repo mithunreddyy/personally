@@ -86,11 +86,15 @@ export const LOOKS: Record<Family, Look[]> = {
     ['plum', 'mustard', 'blush', 'duck', 'wine', 'orchid'],
     ['rose', 'wine', 'lemon', 'duck', 'plum', 'blush'],
     ['orchid', 'plum', 'lemon', 'mustard', 'blush', 'duck'],
+    ['petrol', 'salmon', 'avocado', 'plum', 'lemon', 'mustard'],
+    ['avocado', 'lemon', 'plum', 'mint', 'orchid', 'blush'],
   ],
   stack: [
     ['moss', 'marigold', 'bone', 'ochre', 'mint', 'sage'],
     ['leaf', 'butter', 'mint', 'coral', 'parchment', 'avocado'],
     ['avocado', 'harvest', 'oat', 'petrol', 'rust', 'sage'],
+    ['orchid', 'rose', 'tomato', 'leaf', 'terracotta', 'mint'],
+    ['duck', 'marigold', 'butter', 'leaf', 'harvest', 'lemon'],
   ],
   activity: [
     ['teal', 'navy', 'sand', 'marigold', 'flame', 'mint'],
@@ -116,7 +120,7 @@ const HOLDS: Record<Family, Record<number, number[]>> = {
   experience: { 0: [3, 2, 5] },
   projects: { 5: [1, 2, 3, 4] },
   writing: { 0: [2, 4, 1] },
-  stack: { 0: [1, 2, 3, 4], 5: [0, 1, 2, 3, 4] },
+  stack: { 0: [1, 2, 3, 4], 5: [1, 2, 3, 4] },
   activity: { 5: [1, 3, 4] },
   education: { 0: [3, 2, 1] },
 };
@@ -143,6 +147,13 @@ const MEET: [Exclude<TileTone, 'white'>, Exclude<TileTone, 'white'>][] = [
   ['experience', 'stack-5'],
   ['stack-5', 'projects-5'],
   ['projects-5', 'education'],
+  // The CV page, top to bottom: band, Profile, Experience, Stack, Projects, Education, Certifications
+  ['cv', 'writing'],
+  ['writing', 'experience'],
+  ['experience', 'stack'],
+  ['stack', 'projects'],
+  ['projects', 'education'],
+  ['education', 'activity'],
 ];
 
 /** The rules every pick passes. Contrast is WCAG's; distances are Euclidean in OKLab */
@@ -280,7 +291,7 @@ export function faults(shades: Shade[]): string[] {
 
 export const ATTEMPTS = 60;
 
-/** A pick of looks that passes every rule, or null if none was found: the built-in colours then stay. Shades 1,
+/** A pick of looks that passes every rule, or null if none was found: the designed colours then stay. Shades 1,
     2 and 4 also change places, so a look does not always fall on the same tiles */
 export function palette(rand: () => number): Shade[] | null {
   const pick = <T,>(list: T[]) => list.splice(Math.floor(rand() * list.length), 1)[0];
@@ -304,11 +315,11 @@ export function palette(rand: () => number): Shade[] | null {
   return null;
 }
 
-/** The built-in colours: one fixed pick that passes */
-export const builtIn = () => {
-  let seed = 11;
-  return palette(() => (seed = (seed * 48271) % 2147483647) / 2147483647)!;
-};
+/** The designed colours: one chosen look per section, the same on every visit. Pages other than home wear these */
+// Bands: CV marigold, writing plum, stack avocado, activity navy; sieve flame, stepboard teal, dropster leaf, nook butter
+const DESIGNED: Record<Family, number> = { cv: 0, experience: 0, projects: 0, writing: 0, stack: 2, activity: 1, education: 0 };
+
+export const builtIn = () => NAMES.flatMap(family => worn(family, LOOKS[family][DESIGNED[family]]));
 
 export const variables = (shades: Shade[]) =>
   shades.flatMap(({ name, hex: c }) =>
@@ -327,7 +338,8 @@ export function stylesheet() {
   return `:root{${root}}${classes}`;
 }
 
-/** Runs in the browser, in <head>. Nothing is stored: moving between pages keeps the palette, a reload draws anew */
+/** Runs in the browser, in <head>. Every page is repainted, so the pick holds as you move around the site and a
+    reload draws anew. Nothing is stored. The designed look stays for the share cards and for no-script visits */
 export function paint() {
   // The browser's crypto source: Math.random can repeat itself across quick reloads of one tab
   const rand = () => {
@@ -338,7 +350,10 @@ export function paint() {
     }
   };
   const shades = palette(rand);
-  if (shades) for (const [k, v] of variables(shades)) document.documentElement.style.setProperty(k, v);
+  if (!shades) return;
+  const style = document.createElement('style');
+  style.textContent = `:root{${variables(shades).map(([k, v]) => `${k}:${v}`).join(';')}}`;
+  document.head.appendChild(style);
 }
 
 // ── Which section wears which shade ──
@@ -354,6 +369,4 @@ export const projectTone = (i: number) => turnOf('projects', [1, 2, 3, 4, 0, 5],
 export const postTone = (i: number) => turnOf('writing', [2, 4, 1], i);
 /** Category panels take shades no post wears, a strong one between the two quiet ones so neighbours differ */
 export const categoryTone = (i: number) => turnOf('writing', [5, 0, 3], i);
-export const stackTone = (i: number) => turnOf('stack', [1, 2, 4, 3, 0, 1], i);
-export const roleTone = (i: number) => turnOf('experience', [3, 2, 5], i);
-export const entryTone = (i: number) => turnOf('education', [3, 2, 1], i);
+export const stackTone = (i: number) => turnOf('stack', [1, 2, 4, 3, 1, 2, 4, 3], i);

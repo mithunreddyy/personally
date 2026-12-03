@@ -1,30 +1,56 @@
-## Data Engineering
+## Programming Languages
 
-- PySpark
-- Databricks
+- Python
+- TypeScript
+- JavaScript
+- SQL
+
+## Frontend Development
+
+- React
+- Tailwind CSS
+
+## Backend Development
+
+- Node.js
+- Express.js
+- FastAPI
+
+## Databases
+
 - PostgreSQL
 - MongoDB
 - Redis
 - Cassandra
 
-## AI & LLMs
-
-- LangChain
-- LangGraph
-- HuggingFace
-- PyTorch
-- TensorFlow
-
-## Languages
-
-- Python
-- TypeScript
-
-## Cloud & DevOps
+## Cloud and Infrastructure
 
 - AWS
 - GCP
 - Azure
+- Terraform
+
+## Data Engineering
+
+- BigQuery
+- dbt
+- PySpark
+- Databricks
+
+## DevOps and Tools
+
 - Docker
-- TerraForm
 - GitHub Actions
+- Git
+- GitHub
+- Jira
+- Confluence
+- Agile/Scrum
+
+## AI and LLM Technologies
+
+- LangChain
+- LangGraph
+- Hugging Face
+- PyTorch
+- TensorFlow

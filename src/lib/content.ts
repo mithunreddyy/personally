@@ -57,6 +57,8 @@ const bulletsOf = (body: string) =>
 const str = (v: Frontmatter[string] | undefined, fallback = '') =>
   typeof v === 'string' ? v : fallback;
 
+const list = (v: Frontmatter[string] | undefined) => (Array.isArray(v) ? v : []);
+
 // Root-relative paths in content point into public/, so they need the deploy base prefix
 const asset = (path: string) =>
   path.startsWith('/') ? `${import.meta.env.BASE_URL}${path.slice(1)}` : path;
@@ -73,6 +75,10 @@ export const PERSONAL_INFO: PersonalInfo = {
   birthYear: Number(profile.data.birthYear),
   resumeUrl: asset(str(profile.data.resumeUrl)),
   summary: profile.body,
+  since: str(profile.data.since),
+  headline: str(profile.data.headline),
+  intro: str(profile.data.intro),
+  focus: list(profile.data.focus),
 };
 
 export const EXPERIENCES: Experience[] = files(
@@ -85,8 +91,6 @@ export const EXPERIENCES: Experience[] = files(
   period: str(data.period),
   highlights: bulletsOf(body),
 }));
-
-const list = (v: Frontmatter[string] | undefined) => (Array.isArray(v) ? v : []);
 
 const pair = (line: string) => {
   const at = line.indexOf(' | ');
@@ -192,22 +196,7 @@ const cvSections: CvSection[] = (cv?.body ?? '')
     };
   });
 
-const isStack = (section: CvSection) => section.title.toLowerCase() === 'stack';
-
-export const CV_SECTIONS = cvSections.filter(section => !isStack(section) && section.entries.length > 0);
-
-// cv.md's "## Stack" regroups the tools in skills.md for the CV: "- Group | tool, tool". It adds none: a name
-// skills.md lacks is dropped, and a tool no line names keeps its skills.md group, so none goes missing
-export const CV_STACK: SkillGroup[] = (() => {
-  const known = new Set(SKILL_GROUPS.flatMap(group => group.skills));
-  const placed = new Set<string>();
-  const groups = (cvSections.find(isStack)?.entries ?? []).map(entry => ({
-    category: entry.name,
-    skills: entry.detail.split(',').map(name => name.trim()).filter(name => known.has(name) && !placed.has(name) && placed.add(name)),
-  }));
-  const rest = SKILL_GROUPS.map(group => ({ category: group.category, skills: group.skills.filter(name => !placed.has(name)) }));
-  return [...groups, ...rest].filter(group => group.skills.length > 0);
-})();
+export const CV_SECTIONS = cvSections.filter(section => section.entries.length > 0);
 
 export const BLOG_POSTS: BlogPost[] = files(
   import.meta.glob('/content/blog/*.md', { query: '?raw', import: 'default', eager: true }),

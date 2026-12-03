@@ -102,4 +102,9 @@ export interface PersonalInfo {
   birthYear: number;
   resumeUrl: string;
   summary: string;
+  /** First month of work, as YYYY-MM */
+  since: string;
+  headline: string;
+  intro: string;
+  focus: string[];
 }
