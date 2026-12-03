@@ -7,7 +7,6 @@ import { StaticRouter } from 'react-router';
 import { Site } from './App';
 import { markdownPath, SITE_DESCRIPTION, SITE_URL } from './components/SEO';
 import { BLOG_POSTS, CV_SECTIONS, CV_UPDATED, EXPERIENCES, PERSONAL_INFO, PROJECTS, SKILL_GROUPS } from './constants';
-import { Activity, summarize } from './lib/activity';
 export { cvSheet } from './lib/cvSheet';
 
 // The projects' write-ups as written, for their Markdown copies. Read here, in the build-only server
@@ -16,9 +15,6 @@ const PROJECT_FILES = import.meta.glob('/content/projects/*.md', { query: '?raw'
   string,
   string
 >;
-const ACTIVITY = Object.values(import.meta.glob('/content/activity.json', { eager: true, import: 'default' }))[0] as
-  | Activity
-  | undefined;
 const bodyOf = (raw = '') =>
   raw
     .replace(/\r\n/g, '\n')
@@ -87,8 +83,6 @@ function header(title: string, path: string, lines: (string | false | undefined)
  */
 export function markdownPages(): { path: string; page: string; title: string; markdown: string }[] {
   const [current, ...earlier] = EXPERIENCES;
-  const activity = ACTIVITY && ACTIVITY.days.length > 0 ? ACTIVITY : undefined;
-  const stats = activity ? summarize(activity.days) : undefined;
   const pages: { page: string; title: string; markdown: (string | false | undefined)[] }[] = [
     {
       page: '/',
@@ -170,17 +164,10 @@ export function markdownPages(): { path: string; page: string; title: string; ma
       page: '/activity',
       title: 'Activity',
       markdown: [
-        ...header('Activity', '/activity', [activity?.checkedAt && `- Checked: ${activity.checkedAt.slice(0, 10)}`]),
+        ...header('Activity', '/activity', []),
         `A year of ${PERSONAL_INFO.name}'s public GitHub contributions, as counted by GitHub for https://github.com/${PERSONAL_INFO.github}. Public work only.`,
         '',
-        ...(stats && activity
-          ? [
-              `- Contributions in the past year: ${stats.total}`,
-              `- Active days: ${stats.activeDays} of ${activity.days.length}`,
-              stats.busiest ? `- Busiest day: ${stats.busiest.date}, ${stats.busiest.count} contributions` : '',
-              `- Longest run: ${stats.longestStreak} days in a row`,
-            ]
-          : ['The contribution calendar could not be read when the site was built.']),
+        'The calendar is read from GitHub when the page opens, so this copy carries no figures. Open the page for the live grid.',
       ],
     },
     ...PROJECTS.map(project => ({

@@ -1,17 +1,12 @@
 import { KeyboardEvent, PointerEvent, useEffect, useMemo, useRef, useState } from 'react';
 
 import { PERSONAL_INFO } from '../constants';
-import { Activity, ActivityDay, looksComplete, summarize } from '../lib/activity';
+import { ActivityDay, summarize } from '../lib/activity';
+import { useActivity } from '../lib/useActivity';
 import { Band } from './Band';
 import { appear, TextLink } from './List';
 import { announce } from './Notice';
 import { SEO } from './SEO';
-
-// The build's snapshot (scripts/activity.mjs); the worker's fresher copy replaces it after mount
-const SNAPSHOT = Object.values(import.meta.glob('/content/activity.json', { eager: true, import: 'default' }))[0] as
-  | Activity
-  | undefined;
-const EMPTY: Activity = { user: PERSONAL_INFO.github, checkedAt: '', days: [] };
 
 // A square a day, 10 units with a 2 unit gap; each SVG scales to its band, so these are proportions
 const CELL = 10;
@@ -33,46 +28,21 @@ const bandsFor = (width: number) => (width >= 880 ? 1 : width >= 480 ? 2 : 3);
 /** Four steps of ink; an empty day is only an outline */
 const level = (count: number) => (count === 0 ? 0 : count < 4 ? 1 : count < 10 ? 2 : count < 20 ? 3 : 4);
 
-async function load(signal?: AbortSignal): Promise<Activity | null> {
-  const res = await fetch(`${import.meta.env.BASE_URL}api/activity`, { signal, cache: 'no-store' });
-  const next = res.ok ? ((await res.json()) as Activity) : null;
-  return next && Array.isArray(next.days) && looksComplete(next.days) ? next : null;
-}
-
 /** /activity: a year of public GitHub contributions as a run grid, a square a day */
 export function ActivityView() {
-  const [data, setData] = useState<Activity>(SNAPSHOT ?? EMPTY);
-  const [fresh, setFresh] = useState(false);
+  const { data, state, refresh } = useActivity();
   const [checking, setChecking] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
 
-  const accept = (next: Activity) => {
-    setData(next);
-    setFresh(true);
-  };
-
-  useEffect(() => {
-    const controller = new AbortController();
-    load(controller.signal)
-      .then(next => next && accept(next))
-      // No worker (local dev, the Pages backup) or GitHub refused: the snapshot stays, and the note says when it is from
-      .catch(() => {});
-    return () => controller.abort();
-  }, []);
-
   const checkAgain = async () => {
     setChecking(true);
-    const next = await load().catch(() => null);
+    const ok = await refresh();
     setChecking(false);
-    if (next) {
-      accept(next);
-      announce('Activity checked just now');
-    } else {
-      announce("GitHub couldn't be reached. Showing the saved copy");
-    }
+    announce(ok ? 'Activity checked just now' : "GitHub couldn't be reached. Showing the last copy");
   };
 
-  const days = data.days;
+  const days = data?.days ?? [];
+  const user = data?.user ?? PERSONAL_INFO.github;
   const summary = summarize(days);
 
   return (
@@ -88,9 +58,14 @@ export function ActivityView() {
       </Band>
 
       {days.length === 0 ? (
-        <p className="text-muted">
-          The contribution calendar couldn't be read. It's on GitHub at{' '}
-          <TextLink to={`https://github.com/${data.user}`}>{data.user}</TextLink>.
+        <p className="text-muted" role="status">
+          {state === 'loading' ? (
+            'Reading the contribution calendar from GitHub.'
+          ) : (
+            <>
+              The contribution calendar couldn't be read. It's on GitHub at <TextLink to={`https://github.com/${user}`}>{user}</TextLink>.
+            </>
+          )}
         </p>
       ) : (
         <div className="appear flex flex-col gap-3" style={appear(60)}>
@@ -122,11 +97,11 @@ export function ActivityView() {
           </section>
 
           <p className="text-[13px] leading-[20px] text-muted mt-3">
-            GitHub's own count for <TextLink to={`https://github.com/${data.user}`}>{data.user}</TextLink>, public work
+            GitHub's own count for <TextLink to={`https://github.com/${user}`}>{user}</TextLink>, public work
             only.{' '}
-            {data.checkedAt && (
+            {data?.checkedAt && (
               <>
-                {fresh ? 'Checked' : 'Saved'} <time dateTime={data.checkedAt}>{dayWords(data.checkedAt.slice(0, 10))}</time>.{' '}
+                Checked <time dateTime={data.checkedAt}>{dayWords(data.checkedAt.slice(0, 10))}</time>.{' '}
               </>
             )}
             <button type="button" className="run-check hit-44" onClick={checkAgain} disabled={checking}>

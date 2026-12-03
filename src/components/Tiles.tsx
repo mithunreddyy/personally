@@ -1,7 +1,8 @@
 import { CSSProperties, MouseEvent, PointerEvent, ReactNode, RefObject, useEffect, useRef, useState } from 'react';
 
 import { BLOG_POSTS, EXPERIENCES, PROJECTS } from '../constants';
-import { Activity, looksComplete, summarize } from '../lib/activity';
+import { summarize } from '../lib/activity';
+import { useActivity } from '../lib/useActivity';
 import { sinceWords, useLastPush } from '../lib/github';
 import { SKILL_COUNT, STACK_GROUPS } from '../lib/stack';
 import { postTone } from '../lib/palette';
@@ -14,9 +15,6 @@ import { TransitionLink } from './List';
 import { ProjectMark } from './ProjectMark';
 import { ThemeToggle } from './ThemeToggle';
 
-const SNAPSHOT = Object.values(import.meta.glob('/content/activity.json', { eager: true, import: 'default' }))[0] as
-  | Activity
-  | undefined;
 
 // The tiles turn in once per page load; coming back to the home page later shows them still
 let entered = false;
@@ -203,9 +201,9 @@ function WritingTile({ i }: { i: number }) {
   );
 }
 
-/** The last five weeks of GitHub contributions, a square a day, from the build's snapshot */
+/** The last five weeks of GitHub contributions, a square a day, read live from the worker */
 function ActivityTile({ i }: { i: number }) {
-  const days = SNAPSHOT && looksComplete(SNAPSHOT.days) ? SNAPSHOT.days : null;
+  const days = useActivity().data?.days ?? null;
   const total = days ? summarize(days).total : null;
   const recent = days ? days.slice(-35) : [];
   return (
