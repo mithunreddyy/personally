@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#121214" />
+    <meta name="theme-color" content="#17130F" />
     <script>
       try {
         var theme = localStorage.getItem("theme") === "light" ? "light" : "dark";
@@ -11,87 +11,10 @@
         var theme = "dark";
       }
       document.documentElement.setAttribute("data-theme", theme);
-      document.querySelector('meta[name="theme-color"]').setAttribute("content", theme === "light" ? "#ECECE9" : "#121214");
+      document.querySelector('meta[name="theme-color"]').setAttribute("content", theme === "light" ? "#F8F3E9" : "#17130F");
     </script>
-    <!-- palette:start. Every tile slot gets a new colour on every page load, before the first paint. Each slot
-         keeps its role (two rich, one each of pastel, soft, vivid, earthy, muted and cream) so a grid keeps its
-         balance, no slot is ever black, charcoal or grey, and every colour is checked against the text drawn on
-         it before it is used. Nothing is stored, so a refresh gives a new palette and moving between pages keeps
-         this one. The ground, the text and the accent stay fixed. -->
-    <script>
-      (function () {
-        function lin(c) { return c <= 0.0031308 ? 12.92 * c : 1.055 * Math.pow(c, 1 / 2.4) - 0.055; }
-        // OKLCH to 8-bit sRGB, or null when the colour is outside sRGB
-        function rgb(L, C, h) {
-          var a = C * Math.cos(h * Math.PI / 180), b = C * Math.sin(h * Math.PI / 180);
-          var l = Math.pow(L + 0.3963377774 * a + 0.2158037573 * b, 3);
-          var m = Math.pow(L - 0.1055613458 * a - 0.0638541728 * b, 3);
-          var s = Math.pow(L - 0.0894841775 * a - 1.291485548 * b, 3);
-          var v = [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s, -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s];
-          for (var i = 0; i < 3; i++) { if (v[i] < -0.0005 || v[i] > 1.0005) return null; v[i] = Math.round(Math.min(1, Math.max(0, lin(v[i]))) * 255); }
-          return v;
-        }
-        // The most chroma up to `C` that stays inside sRGB
-        function fit(L, C, h) { for (; C > 0; C -= 0.004) { var c = rgb(L, C, h); if (c) return c; } return rgb(L, 0, h); }
-        function lum(c) { var t = c.map(function (x) { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }); return 0.2126 * t[0] + 0.7152 * t[1] + 0.0722 * t[2]; }
-        function ratio(x, y) { var a = lum(x), b = lum(y); return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); }
-        // color-mix(in srgb, fg p, bg), as the panels mix their muted text and cells
-        function mix(fg, bg, p) { return fg.map(function (v, i) { return Math.round(v * p + bg[i] * (1 - p)); }); }
-        function hex(c) { return "#" + c.map(function (v) { return (v < 16 ? "0" : "") + v.toString(16); }).join(""); }
-        // Every pair a tile draws: its ink, and inside a panel the muted and body text on a cell
-        function readable(bg, fg) {
-          var cell = mix(fg, bg, 0.07);
-          return ratio(fg, bg) >= 6 && ratio(mix(fg, bg, 0.84), cell) >= 4.5 && ratio(mix(fg, bg, 0.9), cell) >= 5;
-        }
-        // A role's lightness and chroma, the ink drawn on it, and which way to step lightness if a pair fails.
-        // Rich is deep but saturated; the others are light enough for dark ink
-        var ROLES = {
-          rich: { L: 0.46, C: 0.16, inkL: 0.985, inkC: 0.008, step: -0.008 },
-          pastel: { L: 0.91, C: 0.065, inkL: 0.24, inkC: 0.05, step: 0.008 },
-          soft: { L: 0.84, C: 0.1, inkL: 0.22, inkC: 0.05, step: 0.012 },
-          vivid: { L: 0.79, C: 0.15, inkL: 0.2, inkC: 0.045, step: 0.012 },
-          earthy: { L: 0.75, C: 0.09, inkL: 0.18, inkC: 0.035, step: 0.012 },
-          muted: { L: 0.81, C: 0.055, inkL: 0.22, inkC: 0.04, step: 0.012 },
-          cream: { L: 0.94, C: 0.04, inkL: 0.24, inkC: 0.04, step: 0.004 },
-        };
-        function make(role, h) {
-          var r = ROLES[role];
-          for (var k = 0, L = r.L; k < 7; k++, L += r.step) {
-            var bg = fit(L, r.C, h), fg = fit(r.inkL, r.inkC, h);
-            if (bg && fg && readable(bg, fg)) return [hex(bg), hex(fg)];
-          }
-          return null;
-        }
-        var RICH = [["navy", "rich"], ["indigo", "rich"]];
-        var LIGHT = [["mint", "pastel"], ["salmon", "soft"], ["amber", "vivid"], ["pane", "earthy"], ["ink", "muted"], ["paper", "cream"]];
-        // The browser's crypto source: Math.random can repeat itself across quick reloads of one tab
-        function rand() {
-          try { var u = new Uint32Array(1); crypto.getRandomValues(u); return u[0] / 4294967296; } catch (e) { return Math.random(); }
-        }
-        try {
-          var out = [];
-          // Rich hues stay out of the 45 to 140 degree arc, where a deep colour turns muddy olive-brown
-          var a = 145 + rand() * 120, b = a + 90 + rand() * Math.min(60, 315 - a);
-          var rich = [a % 360, b % 360];
-          if (rand() < 0.5) rich.reverse();
-          // The six light slots sit 60 degrees apart from a random start, in a random order
-          var h0 = rand() * 360, hues = [0, 1, 2, 3, 4, 5].map(function (i) { return (h0 + i * 60 + (rand() - 0.5) * 18) % 360; });
-          for (var s = hues.length - 1; s > 0; s--) { var t = Math.floor(rand() * (s + 1)), tmp = hues[s]; hues[s] = hues[t]; hues[t] = tmp; }
-          var slots = RICH.concat(LIGHT);
-          for (var i = 0; i < slots.length; i++) {
-            var pair = make(slots[i][1], i < 2 ? rich[i] : hues[i - 2]);
-            if (!pair) return; // keep the built-in palette rather than show a colour that failed its check
-            out.push(pair);
-          }
-          var root = document.documentElement.style;
-          for (var j = 0; j < slots.length; j++) {
-            root.setProperty("--color-tile-" + slots[j][0], out[j][0]);
-            root.setProperty("--color-tile-" + slots[j][0] + "-ink", out[j][1]);
-          }
-        } catch (e) {}
-      })();
-    </script>
-    <!-- palette:end -->
+    <!-- The tile colours: written here by vite-plugin-palette.ts from src/lib/palette.ts -->
+    <!-- palette -->
     <link rel="alternate" type="application/rss+xml" title="Mithun Reddy, writing" href="%BASE_URL%feed.xml" />
 
     <!-- Bump ?v= whenever the icon changes: browsers cache favicons by URL and keep the old one otherwise -->

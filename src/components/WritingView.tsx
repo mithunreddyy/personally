@@ -1,11 +1,9 @@
 import { BLOG_POSTS } from '../constants';
-import { TileTone } from '../types';
+import { categoryTone } from '../lib/palette';
 import { Band } from './Band';
 import { PostGroup } from './Blog';
 import { appear } from './List';
 import { SEO } from './SEO';
-
-const TONES: TileTone[] = ['navy', 'mint', 'indigo', 'salmon', 'pane', 'ink'];
 
 /** The categories in the order their newest post appears, each with its posts */
 function byCategory() {
@@ -13,7 +11,7 @@ function byCategory() {
   return names.map((name, i) => ({
     name,
     slug: `writing-${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
-    tone: TONES[i % TONES.length],
+    tone: categoryTone(i),
     posts: BLOG_POSTS.filter(post => post.category === name),
   }));
 }
@@ -28,7 +26,7 @@ export function WritingView() {
     <>
       <SEO title="Writing" description={`${count} on how things work, under ${groups.map(g => g.name).join(', ')}.`} path="/writing" />
 
-      <Band tone="ink" app="writing" tile="writing">
+      <Band tone="writing" app="writing" tile="writing">
         <p className="band-summary">Notes on how things work. {count}.</p>
         <nav aria-label="Categories" className="band-pills">
           {groups.map(group => (

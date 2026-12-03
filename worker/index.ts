@@ -1,4 +1,4 @@
-import { calendarUrl, eventsUrl, looksComplete, parseCalendar, parseRuns } from '../src/lib/activity';
+import { calendarUrl, looksComplete, parseCalendar } from '../src/lib/activity';
 
 interface Fetcher {
   fetch(request: Request): Promise<Response>;
@@ -115,18 +115,11 @@ async function activity(): Promise<Response> {
   const hit = await caches.default.match(fresh);
   if (hit) return hit;
   try {
-    const [upstream, events] = await Promise.all([
-      fetch(calendarUrl(GITHUB_USER), { headers: { 'user-agent': HOST } }),
-      fetch(eventsUrl(GITHUB_USER), { headers: { 'user-agent': HOST, accept: 'application/vnd.github+json' } }).catch(
-        () => null,
-      ),
-    ]);
+    const upstream = await fetch(calendarUrl(GITHUB_USER), { headers: { 'user-agent': HOST } });
     if (!upstream.ok) throw new Error(String(upstream.status));
     const days = parseCalendar(await upstream.text());
     if (!looksComplete(days)) throw new Error('shape');
-    // Without the events the page keeps its snapshot's runs, so leave the field out rather than send none
-    const runs = events?.ok ? parseRuns(await events.json().catch(() => null)) : undefined;
-    const body = { user: GITHUB_USER, checkedAt: new Date().toISOString(), days, ...(runs && { runs }) };
+    const body = { user: GITHUB_USER, checkedAt: new Date().toISOString(), days };
     const res = json(body, 200, `public, max-age=${ACTIVITY_TTL}`);
     await Promise.all([
       caches.default.put(fresh, res.clone()),
