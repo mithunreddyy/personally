@@ -1,4 +1,5 @@
 import "@fontsource-variable/hanken-grotesk/wght-italic.css";
+import { postTone } from '../lib/palette';
 import "@fontsource/geist-mono/latin-400.css";
 import "@fontsource/geist-mono/latin-500.css";
 import { Check, Copy } from "lucide-react";
@@ -405,7 +406,7 @@ export function BlogPostView() {
       <ReadingProgress slug={post.slug} />
 
       <Article
-        band={{ tone: "ink", app: "writing", quiet: true, tile: postTile(post.slug), back: { to: "/writing", label: "Writing" }, heading: <span className="vt-title">{post.title.replace(/\n/g, " ")}</span> }}
+        band={{ tone: postTone(BLOG_POSTS.findIndex(p => p.slug === post.slug)), app: "writing", quiet: true, tile: postTile(post.slug), back: { to: "/writing", label: "Writing" }, heading: <span className="vt-title">{post.title.replace(/\n/g, " ")}</span> }}
         meta={
           // The category, the date and the length on one line; then the link to share, and for a post started
           // earlier a way back in

@@ -1,7 +1,7 @@
 import { KeyboardEvent, PointerEvent, useEffect, useMemo, useRef, useState } from 'react';
 
 import { PERSONAL_INFO } from '../constants';
-import { Activity, ActivityDay, ActivityRun, looksComplete, summarize } from '../lib/activity';
+import { Activity, ActivityDay, looksComplete, summarize } from '../lib/activity';
 import { Band } from './Band';
 import { appear, TextLink } from './List';
 import { announce } from './Notice';
@@ -16,7 +16,6 @@ const EMPTY: Activity = { user: PERSONAL_INFO.github, checkedAt: '', days: [] };
 // A square a day, 10 units with a 2 unit gap; each SVG scales to its band, so these are proportions
 const CELL = 10;
 const PITCH = CELL + 2;
-const RUNS_PAGE = 5;
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -26,7 +25,6 @@ const dayWords = (date: string) =>
   utc(date).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 const shortDay = (date: string) => utc(date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
 const countWords = (count: number) => (count === 0 ? 'no contributions' : `${count} ${count === 1 ? 'contribution' : 'contributions'}`);
-const runWords = (run: ActivityRun) => `${run.pushes === 1 ? 'pushed' : `${run.pushes} pushes`} to ${run.branch}`;
 
 /** The year is one band on a wide screen, and is cut into two or three as the monitor narrows, so the squares
     stay readable without scrolling sideways */
@@ -41,7 +39,7 @@ async function load(signal?: AbortSignal): Promise<Activity | null> {
   return next && Array.isArray(next.days) && looksComplete(next.days) ? next : null;
 }
 
-/** /activity: a year of public GitHub contributions as a run grid, a square a day, with the recent pushes under it */
+/** /activity: a year of public GitHub contributions as a run grid, a square a day */
 export function ActivityView() {
   const [data, setData] = useState<Activity>(SNAPSHOT ?? EMPTY);
   const [fresh, setFresh] = useState(false);
@@ -49,8 +47,7 @@ export function ActivityView() {
   const [selected, setSelected] = useState<string | null>(null);
 
   const accept = (next: Activity) => {
-    // The worker leaves runs out when the events API refused; the snapshot's stay
-    setData(prev => ({ ...next, runs: next.runs ?? prev.runs }));
+    setData(next);
     setFresh(true);
   };
 
@@ -77,17 +74,16 @@ export function ActivityView() {
 
   const days = data.days;
   const summary = summarize(days);
-  const runs = data.runs ?? [];
 
   return (
     <>
       <SEO
         title="Activity"
-        description={`A year of ${PERSONAL_INFO.name}'s public GitHub contributions as a run grid, a square a day, and the latest pushes.`}
+        description={`A year of ${PERSONAL_INFO.name}'s public GitHub contributions as a run grid, a square a day.`}
         path="/activity"
       />
 
-      <Band tone="pane" app="activity" tile="activity">
+      <Band tone="activity" app="activity" tile="activity">
         <p className="band-summary">A year of public work, laid out like a scheduler's run history.</p>
       </Band>
 
@@ -98,7 +94,7 @@ export function ActivityView() {
         </p>
       ) : (
         <div className="appear flex flex-col gap-3" style={appear(60)}>
-          <section aria-labelledby="activity-grid" className="panel tone-paper run-monitor">
+          <section aria-labelledby="activity-grid" className="panel tone-activity-5 run-monitor">
             <header className="panel-head">
               <h2 id="activity-grid" className="panel-title">
                 Contributions
@@ -108,28 +104,26 @@ export function ActivityView() {
             <RunGrid days={days} busiest={summary.busiest} selected={selected} onSelect={setSelected} />
             {/* The year in three figures, each a small tile inside the monitor */}
             <dl className="stat-tiles">
-              <div className="tone-navy">
+              <div className="tone-activity-1">
                 <dt>active days of {days.length}</dt>
                 <dd>{summary.activeDays}</dd>
               </div>
               {summary.busiest && (
-                <div className="tone-mint">
+                <div className="tone-activity-3">
                   <dt>on the busiest day, {shortDay(summary.busiest.date)}</dt>
                   <dd>{summary.busiest.count}</dd>
                 </div>
               )}
-              <div className="tone-salmon">
+              <div className="tone-activity-4">
                 <dt>{summary.longestStreak === 1 ? 'day, the longest run' : 'days in a row, the longest run'}</dt>
                 <dd>{summary.longestStreak}</dd>
               </div>
             </dl>
           </section>
 
-          {runs.length > 0 && <RecentRuns runs={runs} user={data.user} selected={selected} onSelect={setSelected} />}
-
           <p className="text-[13px] leading-[20px] text-muted mt-3">
             GitHub's own count for <TextLink to={`https://github.com/${data.user}`}>{data.user}</TextLink>, public work
-            only. Runs are the public pushes of the last 90 days.{' '}
+            only.{' '}
             {data.checkedAt && (
               <>
                 {fresh ? 'Checked' : 'Saved'} <time dateTime={data.checkedAt}>{dayWords(data.checkedAt.slice(0, 10))}</time>.{' '}
@@ -301,52 +295,5 @@ function RunGrid({ days, busiest, selected, onSelect }: GridProps) {
         })}
       </div>
     </div>
-  );
-}
-
-interface RunsProps {
-  runs: ActivityRun[];
-  user: string;
-  selected: string | null;
-  onSelect: (date: string) => void;
-}
-
-/** The latest pushes, a row per repo per day. Pointing at a row picks its day in the grid above */
-function RecentRuns({ runs, user, selected, onSelect }: RunsProps) {
-  const [shown, setShown] = useState(RUNS_PAGE);
-  const left = runs.length - shown;
-
-  return (
-    <section aria-labelledby="activity-runs" className="panel run-panel tone-ink">
-      <header className="panel-head">
-        <h2 id="activity-runs" className="panel-title">
-          Recent runs
-        </h2>
-        <p className="panel-k">Public pushes, newest first</p>
-      </header>
-      <ul className="run-log">
-        {runs.slice(0, shown).map(run => (
-          <li key={`${run.date}/${run.repo}`} data-on={run.date === selected || undefined}>
-            <time dateTime={run.date}>{shortDay(run.date)}</time>
-            <a
-              href={`https://github.com/${user}/${run.repo}`}
-              target="_blank"
-              rel="noreferrer"
-              className="link-line hit-44 text-ink"
-              onPointerEnter={() => onSelect(run.date)}
-              onFocus={() => onSelect(run.date)}
-            >
-              {run.repo}
-            </a>
-            <span>{runWords(run)}</span>
-          </li>
-        ))}
-      </ul>
-      {left > 0 && (
-        <button type="button" className="run-more hit-44" onClick={() => setShown(n => n + RUNS_PAGE)}>
-          Show {Math.min(left, RUNS_PAGE)} more
-        </button>
-      )}
-    </section>
   );
 }

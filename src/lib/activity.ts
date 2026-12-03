@@ -8,55 +8,14 @@ export interface ActivityDay {
   count: number;
 }
 
-/** Every push to one repo on one day, folded into a single run */
-export interface ActivityRun {
-  /** YYYY-MM-DD, UTC */
-  date: string;
-  /** The repo's name without the owner */
-  repo: string;
-  pushes: number;
-  /** The branch of the day's latest push */
-  branch: string;
-}
-
 export interface Activity {
   user: string;
   /** When GitHub was last read, ISO 8601 */
   checkedAt: string;
   days: ActivityDay[];
-  /** Newest first. Older snapshots have none */
-  runs?: ActivityRun[];
 }
 
 export const calendarUrl = (user: string) => `https://github.com/users/${encodeURIComponent(user)}/contributions`;
-
-/** GitHub's public events, the last 90 days at most; 100 is the most one page holds */
-export const eventsUrl = (user: string) =>
-  `https://api.github.com/users/${encodeURIComponent(user)}/events/public?per_page=100`;
-
-/** Push events, newest first as GitHub sends them, folded to one run per repo per day */
-export function parseRuns(events: unknown): ActivityRun[] {
-  if (!Array.isArray(events)) return [];
-  const runs: ActivityRun[] = [];
-  const seen = new Map<string, ActivityRun>();
-  for (const event of events as { type?: unknown; created_at?: unknown; repo?: { name?: unknown }; payload?: { ref?: unknown } }[]) {
-    if (event?.type !== 'PushEvent' || typeof event.created_at !== 'string' || typeof event.repo?.name !== 'string') continue;
-    const date = event.created_at.slice(0, 10);
-    const repo = event.repo.name.split('/').pop() ?? event.repo.name;
-    const key = `${date}/${repo}`;
-    const run = seen.get(key);
-    if (run) {
-      run.pushes += 1;
-      continue;
-    }
-    const ref = typeof event.payload?.ref === 'string' ? event.payload.ref : '';
-    const next = { date, repo, pushes: 1, branch: ref.replace(/^refs\/heads\//, '') || 'a branch' };
-    seen.set(key, next);
-    runs.push(next);
-  }
-  // GitHub's order is close to newest first but not exact; sort is stable, so same-day runs keep theirs
-  return runs.sort((a, b) => b.date.localeCompare(a.date));
-}
 
 /**
  * Each calendar cell carries its date and an id; a tooltip pointing at that id says the count, e.g.

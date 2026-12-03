@@ -1,8 +1,6 @@
-import { BlogPost, CaseBlock, CaseSection, CvSection, Experience, PersonalInfo, Project, SkillGroup, TileTone } from '../types';
+import { BlogPost, CaseBlock, CaseSection, CvSection, Experience, PersonalInfo, Project, SkillGroup } from '../types';
 
-// A project's `tile` names a colour slot, not a colour: every slot changes on every page load (index.html),
-// navy and indigo staying rich and the others light
-const TONES: TileTone[] = ['navy', 'mint', 'salmon', 'indigo', 'pane', 'ink', 'paper', 'amber'];
+import { projectTone } from './palette';
 import { calculateReadTime, parsePostDate } from './utils';
 
 type Frontmatter = Record<string, string | number | boolean | string[]>;
@@ -150,7 +148,6 @@ export const PROJECTS: Project[] = files(
   logo: str(data.logo) || undefined,
   mark: str(data.mark) || undefined,
   outcome: str(data.outcome) || undefined,
-  tile: TONES.includes(str(data.tile) as TileTone) ? (str(data.tile) as TileTone) : 'pane',
   figure: str(data.figure) || undefined,
   figureNote: str(data.figureNote) || undefined,
   media: str(data.media) || undefined,
@@ -159,7 +156,9 @@ export const PROJECTS: Project[] = files(
   poster: str(data.poster) || undefined,
   date: str(data.date),
   featured: data.featured === true,
-})).sort((a, b) => Number(b.featured) - Number(a.featured) || b.date.localeCompare(a.date)); // featured, then newest first (ISO dates)
+}))
+  .sort((a, b) => Number(b.featured) - Number(a.featured) || b.date.localeCompare(a.date)) // featured, then newest first (ISO dates)
+  .map((project, i) => ({ ...project, tile: projectTone(i) }));
 
 export const SKILL_GROUPS: SkillGroup[] = Object.values(
   import.meta.glob('/content/skills.md', { query: '?raw', import: 'default', eager: true }),
@@ -178,7 +177,7 @@ const cv = files(import.meta.glob('/content/cv.md', { query: '?raw', import: 'de
 export const CV_UPDATED = str(cv?.data.updated);
 
 // "## Title" starts a section; each "- name | detail | sub | place" line is one entry
-export const CV_SECTIONS: CvSection[] = (cv?.body ?? '')
+const cvSections: CvSection[] = (cv?.body ?? '')
   .replace(/<!--[\s\S]*?-->/g, '')
   .split(/^##\s+/m)
   .filter(section => section.trim())
@@ -192,6 +191,23 @@ export const CV_SECTIONS: CvSection[] = (cv?.body ?? '')
       }),
     };
   });
+
+const isStack = (section: CvSection) => section.title.toLowerCase() === 'stack';
+
+export const CV_SECTIONS = cvSections.filter(section => !isStack(section) && section.entries.length > 0);
+
+// cv.md's "## Stack" regroups the tools in skills.md for the CV: "- Group | tool, tool". It adds none: a name
+// skills.md lacks is dropped, and a tool no line names keeps its skills.md group, so none goes missing
+export const CV_STACK: SkillGroup[] = (() => {
+  const known = new Set(SKILL_GROUPS.flatMap(group => group.skills));
+  const placed = new Set<string>();
+  const groups = (cvSections.find(isStack)?.entries ?? []).map(entry => ({
+    category: entry.name,
+    skills: entry.detail.split(',').map(name => name.trim()).filter(name => known.has(name) && !placed.has(name) && placed.add(name)),
+  }));
+  const rest = SKILL_GROUPS.map(group => ({ category: group.category, skills: group.skills.filter(name => !placed.has(name)) }));
+  return [...groups, ...rest].filter(group => group.skills.length > 0);
+})();
 
 export const BLOG_POSTS: BlogPost[] = files(
   import.meta.glob('/content/blog/*.md', { query: '?raw', import: 'default', eager: true }),

@@ -1,5 +1,6 @@
 import { CSSProperties, useEffect, useState } from "react";
 
+import { postTone } from "../lib/palette";
 import { BLOG_POSTS } from "../constants";
 import { FINISHED, readProgress, STARTED, timeLeft } from "../lib/readingProgress";
 import { formatPostDate } from "../lib/utils";
@@ -34,11 +35,12 @@ function useReading(posts: BlogPost[]) {
 /** One post as a tile: its day set large like a calendar leaf, the title, what it is about, and how long it
     takes (or how long is left, with a bar as far as the reader got). The tile grows into the post's band */
 function PostTile({ post, progress }: { post: BlogPost; progress?: number }) {
+  const tone = postTone(BLOG_POSTS.findIndex(p => p.slug === post.slug));
   const finished = progress !== undefined && progress >= FINISHED;
   const detail = progress === undefined ? post.readTime : finished ? "finished" : timeLeft(post.readTime, progress);
   const [day, ...month] = formatPostDate(post.date, "long").split(" ");
   return (
-    <TransitionLink to={`/blog/${post.slug}`} id={`tile-${postTile(post.slug)}`} data-band={postTile(post.slug)} className="cell post">
+    <TransitionLink to={`/blog/${post.slug}`} id={`tile-${postTile(post.slug)}`} data-band={postTile(post.slug)} className={`cell post tone-${tone}`}>
       <time className="post-date" dateTime={post.date}>
         <span className="post-day">{day}</span>
         <span className="post-month">{month.join(" ")}</span>
@@ -55,7 +57,7 @@ function PostTile({ post, progress }: { post: BlogPost; progress?: number }) {
 }
 
 /** A set of posts as one parent tile: its name down the side, a tile for each post inside */
-export function PostGroup({ id, title, posts, tone = "ink" }: { id: string; title: string; posts: BlogPost[]; tone?: TileTone }) {
+export function PostGroup({ id, title, posts, tone = "writing-5" }: { id: string; title: string; posts: BlogPost[]; tone?: TileTone }) {
   const reading = useReading(posts);
   return (
     <section id={id} aria-labelledby={`${id}-title`} className={`panel group tone-${tone}`}>

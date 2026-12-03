@@ -1,5 +1,4 @@
 ---
-tile: "mint"
 figure: "13 to 34%"
 figureNote: "smaller JPEGs than Apple's own encoder, at the same quality"
 date: "2026-11-10"
@@ -13,7 +12,7 @@ tech:
   - "FFmpeg"
   - "Swift Package Manager"
 link: "https://github.com/mithunreddyy/dropster"
-mark: "projects/dropster-shadow.svg"
+mark: "dropster-shadow.svg"
 media: "projects/dropster.mp4"
 poster: "projects/dropster-poster.webp"
 mediaAlt: "Dropster's 30-second film: the clover dial opening at the cursor, a drop on the window with the space saved, Fit under 10 MB, metadata removal and watch folders."

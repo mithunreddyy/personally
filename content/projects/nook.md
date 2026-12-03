@@ -1,5 +1,4 @@
 ---
-tile: "indigo"
 date: "2026-10-04"
 title: "nook"
 summary: "Automatic window tiling for macOS."

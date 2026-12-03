@@ -1,21 +1,10 @@
-import { CSSProperties, useState } from 'react';
+import { useState } from 'react';
 
-import { SKILL_COUNT, STACK_GROUPS, stackLogo, usedIn } from '../lib/stack';
+import { SKILL_COUNT, STACK_GROUPS, usedIn } from '../lib/stack';
 import { Band } from './Band';
 import { appear, TransitionLink } from './List';
 import { SEO } from './SEO';
-
-/** A skill's logo in the surrounding ink, or its first letter when public/stack/ has none */
-function Logo({ skill }: { skill: string }) {
-  const logo = stackLogo(skill);
-  return logo ? (
-    <span className="tool-logo" aria-hidden="true" style={{ '--logo': logo } as CSSProperties} />
-  ) : (
-    <span className="tool-letter" aria-hidden="true">
-      {skill[0]}
-    </span>
-  );
-}
+import { StackIcon } from './StackIcon';
 
 /** /stack: one board of tiles, a smaller tile for each group in content/skills.md, and a compact row for each
     tool inside it. The buttons above show one group at a time */
@@ -26,7 +15,7 @@ export function StackView() {
     <>
       <SEO title="Stack" description={`The tools I work with, in ${STACK_GROUPS.length} groups: ${STACK_GROUPS.map(g => g.category).join(', ')}.`} path="/stack" />
 
-      <Band tone="amber" app="stack" tile="stack">
+      <Band tone="stack" app="stack" tile="stack">
         <p className="band-summary">
           {SKILL_COUNT} tools in {STACK_GROUPS.length} groups.
         </p>
@@ -39,7 +28,7 @@ export function StackView() {
         </div>
       </Band>
 
-      <div className="appear board tone-paper" style={appear(80)} data-one={shown ? true : undefined}>
+      <div className="appear board tone-stack-5" style={appear(80)} data-one={shown ? true : undefined}>
         {STACK_GROUPS.map(group => (
           <section key={group.slug} id={group.slug} aria-labelledby={`${group.slug}-title`} className={`module tone-${group.tone}`} hidden={shown !== null && shown !== group.slug}>
             <header className="module-head">
@@ -53,7 +42,7 @@ export function StackView() {
                 const projects = usedIn(skill);
                 return (
                   <li key={skill} className="tool">
-                    <Logo skill={skill} />
+                    <StackIcon skill={skill} />
                     <span className="tool-name">{skill}</span>
                     {projects.length > 0 && (
                       <span className="tool-note">

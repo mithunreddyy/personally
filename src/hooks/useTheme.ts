@@ -4,7 +4,7 @@ export type Theme = 'light' | 'dark';
 
 const STORAGE_KEY = 'theme';
 // Browser chrome (mobile address bar) follows the page background
-const THEME_COLOR: Record<Theme, string> = { dark: '#121214', light: '#ECECE9' };
+const THEME_COLOR: Record<Theme, string> = { dark: '#17130F', light: '#F8F3E9' };
 const listeners = new Set<() => void>();
 
 // Dark is the default; only an explicit earlier choice of light overrides it

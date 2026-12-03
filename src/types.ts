@@ -1,5 +1,7 @@
-/** The app colours, one token pair each in src/index.css (--color-tile-<tone> and -ink) */
-export type TileTone = 'navy' | 'mint' | 'salmon' | 'indigo' | 'pane' | 'ink' | 'paper' | 'amber' | 'white';
+/** A shade of a section's colour family (src/lib/palette.ts) */
+import type { TileTone } from './lib/palette';
+
+export type { TileTone };
 
 export interface Project {
   id: string;

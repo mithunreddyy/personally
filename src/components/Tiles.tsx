@@ -3,7 +3,9 @@ import { CSSProperties, MouseEvent, PointerEvent, ReactNode, RefObject, useEffec
 import { BLOG_POSTS, EXPERIENCES, PROJECTS } from '../constants';
 import { Activity, looksComplete, summarize } from '../lib/activity';
 import { sinceWords, useLastPush } from '../lib/github';
-import { SKILL_COUNT, STACK_GROUPS, stackLogo } from '../lib/stack';
+import { SKILL_COUNT, STACK_GROUPS } from '../lib/stack';
+import { postTone } from '../lib/palette';
+import { StackIcon } from './StackIcon';
 import { formatPostDate, scrollToSection } from '../lib/utils';
 import { firstSentence, postTile, postTitle } from './Blog';
 import { Project, TileTone } from '../types';
@@ -105,7 +107,7 @@ function AboutTile({ tick, i }: { tick: number; i: number }) {
   const line = lines[tick % lines.length];
 
   return (
-    <TransitionLink to="/cv" id="tile-about" className={`t w4 ${tone('pane')}`} style={delay(i)} aria-label="About me, on the CV page">
+    <TransitionLink to="/cv" id="tile-about" className={`t w4 ${tone('cv')}`} style={delay(i)} aria-label="About me, on the CV page">
       <span className="t-about">
         <span className="t-about-line">I build local tools for AI coding agents, and small apps for the Mac.</span>
         <Roll k={tick % lines.length} className="t-roll-about">{line}</Roll>
@@ -211,15 +213,15 @@ function WritingTile({ i }: { i: number }) {
   const latest = BLOG_POSTS.slice(0, 3);
   const count = `${BLOG_POSTS.length} ${BLOG_POSTS.length === 1 ? 'post' : 'posts'}`;
   return (
-    <div id="tile-writing" data-band="writing" className={`t w4 nest ${tone('ink')}`} style={delay(i)}>
+    <div id="tile-writing" data-band="writing" className={`t w4 nest ${tone('writing')}`} style={delay(i)}>
       <TransitionLink to="/writing" className="nest-head">
         <span className="nest-title">Writing</span>
         <span className="nest-more">All {count}</span>
       </TransitionLink>
       <ul className="nest-posts">
-        {latest.map(post => (
+        {latest.map((post, n) => (
           <li key={post.slug}>
-            <TransitionLink to={`/blog/${post.slug}`} id={`tile-${postTile(post.slug)}`} data-band={postTile(post.slug)} className="sub">
+            <TransitionLink to={`/blog/${post.slug}`} id={`tile-${postTile(post.slug)}`} data-band={postTile(post.slug)} className={`sub ${tone(postTone(n))}`}>
               <span className="sub-k">
                 {post.category}, <time dateTime={post.date}>{formatPostDate(post.date, 'long')}</time>
               </span>
@@ -243,7 +245,7 @@ function ActivityTile({ i }: { i: number }) {
       to="/activity"
       id="tile-activity"
       data-band="activity"
-      className={`t m2 ${tone('pane')}`}
+      className={`t m2 ${tone('activity')}`}
       style={delay(i)}
       aria-label={total !== null ? `Activity: ${total} GitHub contributions in the last year` : 'Activity on GitHub'}
     >
@@ -280,7 +282,7 @@ function PlayTile({ i }: { i: number }) {
 function StackTile({ i }: { i: number }) {
   if (!STACK_GROUPS.length) return null;
   return (
-    <div id="tile-stack" data-band="stack" className={`t w4 nest ${tone('paper')}`} style={delay(i)}>
+    <div id="tile-stack" data-band="stack" className={`t w4 nest ${tone('stack')}`} style={delay(i)}>
       <TransitionLink to="/stack" className="nest-head">
         <span className="nest-title">Stack</span>
         <span className="nest-more">All {SKILL_COUNT} tools</span>
@@ -291,10 +293,9 @@ function StackTile({ i }: { i: number }) {
             <TransitionLink to={`/stack#${group.slug}`} className={`sub ${tone(group.tone)}`} aria-label={`${group.category}: ${group.skills.join(', ')}`}>
               <span className="sub-title">{group.category}</span>
               <span className="sub-logos" aria-hidden="true">
-                {group.skills.map(skill => {
-                  const logo = stackLogo(skill);
-                  return logo ? <i key={skill} style={{ '--logo': logo } as CSSProperties} /> : null;
-                })}
+                {group.skills.map(skill => (
+                  <StackIcon key={skill} skill={skill} />
+                ))}
               </span>
             </TransitionLink>
           </li>

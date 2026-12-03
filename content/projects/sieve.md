@@ -1,5 +1,4 @@
 ---
-tile: "navy"
 figure: "7%"
 figureNote: "cheaper Claude Code sessions, with all 20 answers still correct"
 date: "2026-11-10"
@@ -14,7 +13,7 @@ tech:
   - "SQLite FTS5"
   - "MCP"
 link: "https://github.com/mithunreddyy/sieve"
-mark: "projects/sieve-hex-white.svg"
+mark: "sieve-hex-white.svg"
 media: "projects/sieve.mp4"
 poster: "projects/sieve-poster.webp"
 mediaAlt: "Sieve's one-minute film: a tool output archived and answered with a short receipt, the measured results, secret masking, Guard blocking a risky command, and the local dashboard."

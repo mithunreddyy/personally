@@ -6,7 +6,7 @@ import { StaticRouter } from 'react-router';
 
 import { Site } from './App';
 import { markdownPath, SITE_DESCRIPTION, SITE_URL } from './components/SEO';
-import { BLOG_POSTS, CV_SECTIONS, CV_UPDATED, EXPERIENCES, PERSONAL_INFO, PROJECTS, SKILL_GROUPS } from './constants';
+import { BLOG_POSTS, CV_SECTIONS, CV_STACK, CV_UPDATED, EXPERIENCES, PERSONAL_INFO, PROJECTS, SKILL_GROUPS } from './constants';
 import { Activity, summarize } from './lib/activity';
 
 // The projects' write-ups as written, for their Markdown copies. Read here, in the build-only server
@@ -118,6 +118,14 @@ export function markdownPages(): { path: string; page: string; title: string; ma
           CV_UPDATED && `- Updated: ${CV_UPDATED}`,
           PERSONAL_INFO.resumeUrl && `- PDF: ${new URL(PERSONAL_INFO.resumeUrl, `${SITE_URL}/`).href}`,
         ]),
+        '## Profile',
+        '',
+        PERSONAL_INFO.summary,
+        '',
+        `- Email: ${PERSONAL_INFO.email}`,
+        `- GitHub: https://github.com/${PERSONAL_INFO.github}`,
+        `- LinkedIn: https://www.linkedin.com/in/${PERSONAL_INFO.linkedin}`,
+        '',
         '## Experience',
         '',
         ...EXPERIENCES.flatMap(job => [
@@ -134,7 +142,10 @@ export function markdownPages(): { path: string; page: string; title: string; ma
           ...section.entries.map(entry => `- ${[entry.name, entry.sub, entry.detail, entry.place].filter(Boolean).join(', ')}`),
           '',
         ]),
-        ...(SKILL_GROUPS.length ? ['## Skills', '', ...SKILL_GROUPS.map(group => `- ${group.category}: ${group.skills.join(', ')}`)] : []),
+        ...(CV_STACK.length ? ['## Stack', '', ...CV_STACK.map(group => `- ${group.category}: ${group.skills.join(', ')}`), ''] : []),
+        '## Projects',
+        '',
+        ...PROJECTS.map(project => `- [${project.title}](${md(`/work/${project.id}`)}): ${project.summary}${project.outcome ? ` ${project.outcome}` : ''}`),
       ],
     },
     {
@@ -163,10 +174,6 @@ export function markdownPages(): { path: string; page: string; title: string; ma
               `- Active days: ${stats.activeDays} of ${activity.days.length}`,
               stats.busiest ? `- Busiest day: ${stats.busiest.date}, ${stats.busiest.count} contributions` : '',
               `- Longest run: ${stats.longestStreak} days in a row`,
-              '',
-              ...((activity.runs ?? []).length
-                ? ['## Recent public pushes', '', ...(activity.runs ?? []).map(run => `- ${run.date}: ${run.repo}, ${run.pushes} ${run.pushes === 1 ? 'push' : 'pushes'} to ${run.branch}`)]
-                : []),
             ]
           : ['The contribution calendar could not be read when the site was built.']),
       ],
@@ -247,10 +254,10 @@ export function llmsTxt(): string {
     '## Pages',
     '',
     line('Home', '/', 'introduction, projects, writing, and how to get in touch'),
-    line('CV', '/cv', `${PERSONAL_INFO.role}: experience, education, and stack`),
+    line('CV', '/cv', `${PERSONAL_INFO.role}: experience, stack, projects and education`),
     line('Writing', '/writing', 'every post, by category'),
     line('Stack', '/stack', 'the tools I work with, by group'),
-    line('Activity', '/activity', 'a year of public GitHub contributions, one square a day, and the latest public pushes'),
+    line('Activity', '/activity', 'a year of public GitHub contributions, one square a day'),
     '',
     '## Projects',
     '',

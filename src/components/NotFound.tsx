@@ -6,7 +6,7 @@ export function NotFound() {
   return (
     <section aria-label="Page not found">
       <SEO title="Not found" description="This page does not exist." noindex />
-      <Band tone="amber" app="404" heading="Nothing lives at this address">
+      <Band tone="cv-4" app="404" heading="Nothing lives at this address">
         <p className="band-summary">It moved, or it was never here. The tiles below go everywhere on the site.</p>
       </Band>
     </section>

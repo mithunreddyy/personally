@@ -8,6 +8,8 @@ import { dirname, join } from 'node:path';
 import { Resvg } from '@resvg/resvg-js';
 import opentype from 'opentype.js';
 
+import { builtIn } from '../src/lib/palette.ts';
+
 const require = createRequire(import.meta.url);
 // opentype.js reads WOFF, not WOFF2, so the cards use the static @fontsource builds of the site's faces
 const fontFile = (family, weight) => require.resolve(`@fontsource/${family}/files/${family}-latin-${weight}-normal.woff`);
@@ -15,9 +17,9 @@ const regular = opentype.loadSync(fontFile('hanken-grotesk', 400));
 const medium = opentype.loadSync(fontFile('bricolage-grotesque', 500));
 
 // The dark theme's tokens (src/index.css): the site's default appearance
-const BG = '#121214';
-const INK = '#F1F1EF';
-const MUTED = '#9B9B9F';
+const BG = '#17130F';
+const INK = '#F3ECDF';
+const MUTED = '#A89F90';
 
 const W = 1200;
 const H = 630;
@@ -44,19 +46,9 @@ function wrap(font, text, size, max, lines) {
 
 const text = (font, value, x, y, size, fill) => `<path d="${font.getPath(value, x, y, size, { kerning: true }).toPathData(2)}" fill="${fill}"/>`;
 
-// The tiles' built-in colours (src/index.css @theme). A card is a fixed image, so it takes the default palette
-// rather than the one a visit draws
-const TILES = {
-  navy: ['#2151AF', '#F9FAFD'],
-  indigo: ['#942464', '#FFF8FB'],
-  mint: ['#BDEFD3', '#032617'],
-  salmon: ['#FDB89F', '#2D1107'],
-  amber: ['#ECAE30', '#211300'],
-  pane: ['#95BB81', '#0B1505'],
-  ink: ['#C6B9E0', '#1D162A'],
-  paper: ['#F5EBCE', '#271E06'],
-};
-const LABEL = { home: ['mithun', 'salmon'], post: ['Writing', 'mint'], project: ['Work', 'amber'] };
+// The built-in colours (src/lib/palette.ts). A card is a fixed image, so it takes these rather than a visit's draw
+const TILES = Object.fromEntries(builtIn().map(shade => [shade.name, [shade.hex.bg, shade.hex.fg]]));
+const LABEL = { home: ['mithun', 'cv'], post: ['Writing', 'writing'], project: ['Work', 'projects'] };
 const ROW_Y = 452;
 const ROW_H = 118;
 const GAP = 14;
@@ -65,7 +57,7 @@ const R = 22;
 /** The row along the bottom: a wide tile with the page's kind, then four square tiles in the other colours */
 function tiles(kind) {
   const [label, tone] = LABEL[kind];
-  const rest = ['navy', 'indigo', 'pane', 'mint', 'salmon', 'amber', 'ink'].filter(t => t !== tone).slice(0, 4);
+  const rest = ['projects', 'writing', 'stack', 'activity', 'cv', 'experience', 'education'].filter(t => t !== tone).slice(0, 4);
   const wide = W - PAD * 2 - 4 * (ROW_H + GAP);
   const [bg, ink] = TILES[tone];
   let out = `<rect x="${PAD}" y="${ROW_Y}" width="${wide}" height="${ROW_H}" rx="${R}" fill="${bg}"/>`;
