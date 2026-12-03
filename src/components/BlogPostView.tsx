@@ -12,6 +12,7 @@ import { formatPostDate } from "../lib/utils";
 import { Article, ArticleSection, NextRow } from "./Article";
 import { postTile, postTitle } from "./Blog";
 import { NotFound } from "./NotFound";
+import { PostChapters } from "./PostChapters";
 import { ReadingProgress } from "./ReadingProgress";
 import { SEO } from "./SEO";
 
@@ -427,6 +428,7 @@ export function BlogPostView() {
                 {linkCopied ? "Link copied to clipboard" : ""}
               </span>
             </div>
+            <PostChapters chapters={groups.filter(g => g.id && g.title).map(g => ({ id: g.id!, title: g.title! }))} />
           </>
         }
       >
@@ -442,7 +444,7 @@ export function BlogPostView() {
           groups.map((group, i) => (
             <ArticleSection key={group.id ?? i} id={group.id} title={group.title}>
               {group.blocks.map((block, bi) => (
-                <Block key={bi} block={block} />
+                <Block key={bi} block={group.title === "Sources" && block.type === "list" ? { ...block, style: "number" } : block} />
               ))}
             </ArticleSection>
           ))

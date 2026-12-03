@@ -1144,7 +1144,8 @@ button[aria-label*="mode"],
   margin-top: 18px;
 }
 
-.band .chip[aria-pressed='true'] {
+.band .chip[aria-pressed='true'],
+.band .chip[aria-current='location'] {
   box-shadow: inset 0 0 0 2.5px currentColor;
   font-weight: 600;
 }
@@ -3731,4 +3732,21 @@ a.cell:active {
   .el-list dt {
     font-weight: 600;
   }
+}
+
+/* Post chapters: numbered links in the band; the one being read is ringed like a pressed chip. A chapter's heading
+   stops clear of the top when a link brings it into view */
+.chapters .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.chapter-n {
+  font-size: 13px;
+  opacity: 0.75;
+}
+
+.reading .row {
+  scroll-margin-top: 24px;
 }

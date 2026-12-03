@@ -6,7 +6,7 @@ email: "hi@mithun.fyi"
 github: "mithunreddyy"
 linkedin: "mithunreddyyy"
 birthYear: 1999
-resumeUrl: "/mithunresume.pdf"
+resumeUrl: "/mithun-reddy-cv.pdf"
 # The CV's Profile panel. The years are counted from `since` to the CV's updated date.
 since: "2022-01"
 headline: "A data engineer who builds backends, pipelines and AI tools."

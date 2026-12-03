@@ -8,6 +8,7 @@ import { Site } from './App';
 import { markdownPath, SITE_DESCRIPTION, SITE_URL } from './components/SEO';
 import { BLOG_POSTS, CV_SECTIONS, CV_UPDATED, EXPERIENCES, PERSONAL_INFO, PROJECTS, SKILL_GROUPS } from './constants';
 import { Activity, summarize } from './lib/activity';
+export { cvSheet } from './lib/cvSheet';
 
 // The projects' write-ups as written, for their Markdown copies. Read here, in the build-only server
 // bundle, so the browser's bundle doesn't carry a second copy of every case study
@@ -39,11 +40,13 @@ export function routes(): string[] {
 }
 
 /** The link-preview card for each page (scripts/og-cards.mjs draws them). Paths match ogImage() in SEO.tsx */
-export function cards(): { file: string; title: string; line: string; kind: 'home' | 'cv' | 'post' | 'project' }[] {
+export function cards(): { file: string; title: string; line: string; kind: 'home' | 'cv' | 'post' | 'project' | 'stack' | 'activity' }[] {
   return [
     { file: 'og-image.png', title: PERSONAL_INFO.name, line: `${PERSONAL_INFO.role}. Case studies, writing and small games.`, kind: 'home' },
     { file: 'og/cv.png', title: `CV: ${PERSONAL_INFO.name}`, line: 'Experience, stack, projects and education.', kind: 'cv' },
     { file: 'og/writing.png', title: 'Writing', line: `Posts by ${PERSONAL_INFO.name}.`, kind: 'post' },
+    { file: 'og/stack.png', title: 'Stack', line: `${SKILL_GROUPS.reduce((n, g) => n + g.skills.length, 0)} tools in ${SKILL_GROUPS.length} groups.`, kind: 'stack' },
+    { file: 'og/activity.png', title: 'Activity', line: 'A year of public GitHub contributions, a square a day.', kind: 'activity' },
     ...PROJECTS.map(project => ({ file: `og/work/${project.id}.png`, title: project.title, line: project.summary, kind: 'project' as const })),
     ...BLOG_POSTS.map(post => ({
       file: `og/blog/${post.slug}.png`,

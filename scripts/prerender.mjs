@@ -5,6 +5,7 @@ import { mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync }
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
+import { writeCv } from './cv-pdf.mjs';
 import { writeCards } from './og-cards.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -13,7 +14,7 @@ const ssrDir = join(root, '.ssr');
 // Same switch as vite.config.ts: the GitHub Pages backup lives under /Portfolio/
 const base = process.env.GITHUB_PAGES ? '/Portfolio/' : '/';
 
-const { render, routes, llmsTxt, cards, markdownPages, sitemapMd } = await import(
+const { render, routes, llmsTxt, cards, cvSheet, markdownPages, sitemapMd } = await import(
   pathToFileURL(join(ssrDir, 'entry-server.js')).href
 );
 const template = readFileSync(join(dist, 'index.html'), 'utf8');
@@ -82,6 +83,9 @@ writeFileSync(join(dist, 'sitemap.md'), sitemapMd());
 
 // Link-preview cards, one per page, over a row of tiles (scripts/og-cards.mjs)
 const cardCount = writeCards(cards(), dist);
+
+// The CV as a PDF, from the same data as the CV page (scripts/cv-pdf.mjs)
+writeCv(cvSheet(), join(dist, 'mithun-reddy-cv.pdf'));
 
 // Service worker: the pages, the app code and styles, the first-paint font and the icons are cached up
 // front, so the site opens offline after one visit. Everything else is cached the first time it is used

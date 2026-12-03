@@ -89,7 +89,7 @@ export function SEO({
 }: SEOProps) {
   const siteTitle = title.includes(SITE_NAME) ? title : `${title} | ${SITE_NAME}`;
   // Every post and project has its own card, drawn at build time (scripts/og-cards.mjs); the rest share the home card
-  const ownCard = /^\/(cv|writing|(blog|work)\/[\w-]+)$/.test(path) && !noindex;
+  const ownCard = /^\/(cv|writing|stack|activity|(blog|work)\/[\w-]+)$/.test(path) && !noindex;
   image ??= ownCard ? `${SITE_URL}/og${path}.png` : `${SITE_URL}/og-image.png`;
   const canonical = `${SITE_URL}${path}`;
   description = metaDescription(description);

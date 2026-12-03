@@ -5,13 +5,14 @@ import {defineConfig, loadEnv} from 'vite';
 import {feed} from './vite-plugin-feed';
 import {sitemap} from './vite-plugin-sitemap';
 import {palette} from './vite-plugin-palette';
+import {cvPdf} from './vite-plugin-cvpdf';
 
 export default defineConfig(({mode, isSsrBuild}) => {
   const env = loadEnv(mode, '.', '');
   return {
     // Cloudflare serves from the domain root; the GitHub Pages backup (GITHUB_PAGES=true in its workflow) serves from /Portfolio/
     base: mode === 'production' && process.env.GITHUB_PAGES ? '/Portfolio/' : '/',
-    plugins: [react(), tailwindcss(), palette(), feed(), sitemap()],
+    plugins: [react(), tailwindcss(), palette(), feed(), sitemap(), cvPdf()],
     define: {
       'process.env.GEMINI_API_KEY': JSON.stringify(env.GEMINI_API_KEY),
       // The footer's © year, fixed at build time so the prerendered page and the browser agree
