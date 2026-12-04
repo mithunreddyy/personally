@@ -1,6 +1,6 @@
 import { CSSProperties, MouseEvent, PointerEvent, ReactNode, RefObject, useEffect, useRef, useState } from 'react';
 
-import { BLOG_POSTS, EXPERIENCES, PROJECTS } from '../constants';
+import { BLOG_POSTS, EXPERIENCES, PERSONAL_INFO, PROJECTS } from '../constants';
 import { summarize } from '../lib/activity';
 import { useActivity } from '../lib/useActivity';
 import { sinceWords, useLastPush } from '../lib/github';
@@ -12,6 +12,7 @@ import { formatPostDate, scrollToSection } from '../lib/utils';
 import { firstSentence, postTile, postTitle } from './Blog';
 import { Project, TileTone } from '../types';
 import { TransitionLink } from './List';
+import { EmailCopy } from './EmailCopy';
 import { ProjectMark } from './ProjectMark';
 import { ThemeToggle } from './ThemeToggle';
 
@@ -233,7 +234,7 @@ function ActivityTile({ i }: { i: number }) {
 
 function PlayTile({ i }: { i: number }) {
   return (
-    <SectionTile to="games" className={`t m2 ${tone('white')}`} style={delay(i)} label="Play: four small games, further down this page">
+    <SectionTile to="games" id="tile-play" className={`t m2 ${tone('white')}`} style={delay(i)} label="Play: four small games, opens below">
       <span className="t-art t-play" aria-hidden="true">
         <i className="t-ball" />
         <i className="t-floor" />
@@ -241,6 +242,34 @@ function PlayTile({ i }: { i: number }) {
       <span className="t-lab" aria-hidden="true">Play</span>
       <span className="t-k" aria-hidden="true">4 games</span>
     </SectionTile>
+  );
+}
+
+/** The way to reach me, as a full-width tile: the email is the biggest thing in it and copies in one press */
+function ContactTile({ i }: { i: number }) {
+  const { email, github, linkedin, resumeUrl } = PERSONAL_INFO;
+  const links = [
+    { label: 'GitHub', href: `https://github.com/${github}` },
+    { label: 'LinkedIn', href: `https://linkedin.com/in/${linkedin}` },
+    { label: 'CV PDF', href: resumeUrl },
+  ];
+  return (
+    <section id="tile-contact" className={`t w8 t-contact ${tone('education')}`} style={delay(i)} aria-label="Contact">
+      <h2 className="t-lab">Write to me</h2>
+      <p className="t-contact-mail">
+        <EmailCopy email={email} />
+      </p>
+      <ul className="t-contact-links">
+        {links.map(l => (
+          <li key={l.label}>
+            <a href={l.href} target="_blank" rel="noreferrer" className="link-line hit-44">
+              {l.label}
+              <span className="sr-only"> (opens in a new tab)</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
@@ -307,6 +336,7 @@ export function Tiles() {
         <StackTile tick={tick} still={still} i={i++} />
         <ActivityTile i={i++} />
         <PlayTile i={i++} />
+        <ContactTile i={i++} />
       </nav>
     </>
   );

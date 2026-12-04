@@ -15,7 +15,7 @@ export function StackView() {
     <>
       <SEO title="Stack" description={`The tools I work with, in ${STACK_GROUPS.length} groups: ${STACK_GROUPS.map(g => g.category).join(', ')}.`} path="/stack" />
 
-      <Band tone="stack" app="stack" tile="stack">
+      <Band tone="stack" app="stack" tile="stack" compact>
         <p className="band-summary">
           {SKILL_COUNT} tools in {STACK_GROUPS.length} groups.
         </p>

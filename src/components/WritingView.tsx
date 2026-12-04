@@ -39,7 +39,7 @@ export function WritingView() {
         description={groups.length ? `${count} by ${PERSONAL_INFO.name} on ${topics}. Latest: ${BLOG_POSTS.slice(0, 2).map(post => postTitle(post)).join('; ')}.` : `Writing by ${PERSONAL_INFO.name}.`}
         schema={blogSchema()} path="/writing" />
 
-      <Band tone="writing" app="writing" tile="writing">
+      <Band tone="writing" app="writing" tile="writing" compact>
         <p className="band-summary">{groups.length ? `${count} on ${topics}.` : 'No posts are published right now.'}</p>
         {groups.length > 0 && (
         <nav aria-label="Categories" className="band-pills">

@@ -53,7 +53,7 @@ export function ActivityView() {
         path="/activity"
       />
 
-      <Band tone="activity" app="activity" tile="activity">
+      <Band tone="activity" app="activity" tile="activity" compact>
         <p className="band-summary">One square for each day of the past year.</p>
       </Band>
 

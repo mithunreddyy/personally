@@ -3,7 +3,8 @@ import { useEffect, useRef, useState } from 'react';
 
 /** Mail link with a small copy button beside it, kept on one line */
 export function EmailCopy({ email }: { email: string }) {
-  const [copied, setCopied] = useState(false);
+  // The receipt names the moment of the copy, so it says more than a tick: it was this address, just now
+  const [copied, setCopied] = useState<string | null>(null);
   const resetTimer = useRef<number | undefined>(undefined);
 
   useEffect(() => () => window.clearTimeout(resetTimer.current), []);
@@ -15,9 +16,9 @@ export function EmailCopy({ email }: { email: string }) {
       // Clipboard blocked: leave the icon unchanged rather than claim a copy
       return;
     }
-    setCopied(true);
+    setCopied(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', timeZoneName: 'short' }));
     window.clearTimeout(resetTimer.current);
-    resetTimer.current = window.setTimeout(() => setCopied(false), 2000);
+    resetTimer.current = window.setTimeout(() => setCopied(null), 4000);
   };
 
   return (
@@ -34,8 +35,8 @@ export function EmailCopy({ email }: { email: string }) {
       >
         {copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
       </button>
-      <span role="status" className="sr-only">
-        {copied ? 'Email copied to clipboard' : ''}
+      <span role="status" className="block font-sans text-[13px] font-normal leading-5 tracking-normal min-h-5 pt-1 print:hidden">
+        {copied ? `Copied ${email}, ${copied}` : ''}
       </span>
     </span>
   );

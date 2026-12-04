@@ -2,7 +2,7 @@ import { CSSProperties, ReactNode, useRef } from 'react';
 
 import { useTicker } from '../lib/useTicker';
 
-import { CvSection, Experience, Project, TileTone } from '../types';
+import { CvSection, Experience, Project } from '../types';
 import { STACK_GROUPS } from '../lib/stack';
 import { CvPanel } from './CvPanel';
 import { ExperienceTile } from './ExperienceTile';
@@ -157,21 +157,23 @@ export function ProjectsSection({ projects }: { projects: Project[] }) {
   );
 }
 
-/** One colour per part of content/cv.md, in turn, so two parts side by side never share one */
-const ENTRY_TONES: TileTone[] = ['education', 'activity'];
-
-/** Education, and any other section content/cv.md gains (certifications, awards) */
+/** Education, and any other section content/cv.md gains (certifications, awards). Each is a line or two, so they
+    share one panel instead of a band apiece; a cell's small label names its section */
 export function EntrySections({ sections }: { sections: (CvSection & { id: string })[] }): ReactNode {
-  return sections.map((section, i) => (
-    <CvPanel key={section.id} id={section.id} title={section.title} tone={ENTRY_TONES[i % ENTRY_TONES.length]}>
+  if (!sections.length) return null;
+  return (
+    <CvPanel id={sections[0].id} title={sections.map(s => s.title).join(' and ')} tone="education">
       <ul className="cv-grid">
-        {section.entries.map(entry => (
-          <li key={entry.name} className="cv-cell">
-            <h3 className="cv-h">{entry.name}</h3>
-            <p className="cv-meta">{[entry.sub, entry.detail, entry.place].filter(Boolean).join(', ')}</p>
-          </li>
-        ))}
+        {sections.flatMap(section =>
+          section.entries.map(entry => (
+            <li key={`${section.id}-${entry.name}`} className="cv-cell">
+              <p className="cv-meta cv-kind">{section.title}</p>
+              <h3 className="cv-h">{entry.name}</h3>
+              <p className="cv-meta">{[entry.sub, entry.detail, entry.place].filter(Boolean).join(', ')}</p>
+            </li>
+          )),
+        )}
       </ul>
     </CvPanel>
-  ));
+  );
 }

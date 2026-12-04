@@ -21,7 +21,11 @@ export function formatPostDate(raw: string, style: 'short' | 'day' | 'long' = 's
  */
 export function scrollToSection(id: string) {
   const el = document.getElementById(id);
-  if (!el) return;
+  if (!el) {
+    // A section that opens on request (Play) hears this, mounts, and scrolls itself
+    window.dispatchEvent(new CustomEvent('show-section', { detail: id }));
+    return;
+  }
   const top = el.getBoundingClientRect().top + window.scrollY - 20;
   window.scrollTo({ top, behavior: 'smooth' });
 }

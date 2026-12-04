@@ -19,6 +19,7 @@ export function Band({
   back = { to: '/', label: 'Start' },
   mark,
   quiet,
+  compact,
   children,
 }: {
   tone: TileTone;
@@ -30,10 +31,12 @@ export function Band({
   mark?: ReactNode;
   /** Leaves the app's name off, so the heading alone leads (a post) */
   quiet?: boolean;
+  /** A shorter band for pages that are a list of things, so the list starts on the first screen */
+  compact?: boolean;
   children?: ReactNode;
 }) {
   return (
-    <header className={`band tone-${tone}`} data-tile={tile}>
+    <header className={`band tone-${tone}${compact ? ' band-compact' : ''}`} data-tile={tile}>
       {/* The way back and the appearance share the band's top row: the band is the page's only chrome */}
       <div className="band-top">
         <TransitionLink to={back.to} className="band-start">

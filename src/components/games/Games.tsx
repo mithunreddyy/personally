@@ -1,5 +1,6 @@
 import { Component, ComponentType, ReactNode, Suspense, lazy, useEffect, useRef, useState, useTransition } from 'react';
 
+import { scrollToSection } from '../../lib/utils';
 
 // Each game loads on demand, so the page carries only the one in play
 const GAMES: { id: string; name: string; hint: string; load: () => Promise<{ default: ComponentType }> }[] = [
@@ -81,7 +82,7 @@ class GameBoundary extends Component<{ id: string; name: string; onRetry: () => 
 
 /** Four one-button games in the walker's lines, one on the stage at a time, inside the paper tile the Play
     tile opens onto. The stage draws in the tile's ink (draw.ts reads the colours where the canvas sits) */
-export function Games() {
+function GamesPanel({ onClose }: { onClose: () => void }) {
   // Free kick first on every render the server makes; a visitor's last pick comes back after mount
   const [pick, setPick] = useState(GAMES[0].id);
   // The picker follows a click at once; the stage keeps the current game until the next one has loaded
@@ -147,7 +148,12 @@ export function Games() {
         <h2 id="games-title" className="panel-title">
           Play
         </h2>
-        <p className="panel-k">Four games, one button each</p>
+        <p className="panel-k">
+          Four games, one button each.{' '}
+          <button type="button" className="link-line hit-44" onClick={onClose}>
+            Close
+          </button>
+        </p>
       </header>
 
       <div className="games-body">
@@ -180,4 +186,31 @@ export function Games() {
       </div>
     </section>
   );
+}
+
+/** Closed until asked for: the Play tile, the command menu and a #games address all open it (scrollToSection
+    announces a section that isn't on the page yet), so the footer sits right under the tiles until then */
+export function Games() {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const show = (event: Event) => {
+      if ((event as CustomEvent<string>).detail === 'games') setOpen(true);
+    };
+    if (window.location.hash === '#games') setOpen(true);
+    window.addEventListener('show-section', show);
+    return () => window.removeEventListener('show-section', show);
+  }, []);
+  // Once it has mounted, bring it into view
+  useEffect(() => {
+    if (open) requestAnimationFrame(() => scrollToSection('games'));
+  }, [open]);
+  const close = () => {
+    setOpen(false);
+    // The address no longer names an open section, and focus goes back to the tile that opened it
+    history.replaceState(history.state, '', window.location.pathname + window.location.search);
+    const tile = document.getElementById('tile-play');
+    tile?.focus();
+    tile?.scrollIntoView({ block: 'center' });
+  };
+  return open ? <GamesPanel onClose={close} /> : null;
 }

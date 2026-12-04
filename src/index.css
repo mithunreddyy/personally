@@ -364,7 +364,7 @@
   border-radius: 5px;
   background: color-mix(in srgb, var(--color-ink) 5%, transparent);
   color: var(--color-ink);
-  font: 500 12px/1 var(--font-sans);
+  font: 500 13px/1 var(--font-sans);
   vertical-align: 0.1em;
   transition: transform 0.08s ease-out, border-bottom-width 0.08s ease-out, background-color 0.08s ease-out;
 }
@@ -1076,8 +1076,8 @@ button[aria-label*="mode"],
 }
 
 .sub-k {
-  font-size: 12px;
-  line-height: 16px;
+  font-size: 13px;
+  line-height: 18px;
   font-weight: 500;
   color: var(--tile-muted);
 }
@@ -1815,6 +1815,51 @@ a.cell.post {
 }
 
 .w4 { grid-column: span 4; grid-row: span 2; }
+
+/* Contact: one row across the grid, the email first and the other places beside it */
+.t.t-contact {
+  grid-template-areas: 'lab links' 'mail links';
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto 1fr;
+  align-items: end;
+  gap: 4px 24px;
+  min-height: 0;
+}
+
+.t-contact .t-lab {
+  margin: 0;
+  align-self: start;
+}
+
+.t-contact-mail {
+  grid-area: mail;
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(24px, 4.4cqi, 56px);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+.t-contact-links {
+  grid-area: links;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px 20px;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+@media (max-width: 520px) {
+  .t.t-contact {
+    grid-template-areas: 'lab' 'mail' 'links';
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .t-contact-links {
+    justify-content: flex-start;
+  }
+}
 .w8 { grid-column: 1 / -1; grid-row: span 1; }
 .w8 .t-about-line { font-size: clamp(22px, 3.6vw, 44px); line-height: 1.15; }
 .w8 .t-roll-about { font-size: clamp(16px, 1.6vw, 20px); }
@@ -2305,15 +2350,41 @@ h1.band-app {
 }
 
 /* Links inside a band draw their line in the band's own text colour */
-.band .link-line {
+.band .link-line,
+.t-contact .link-line {
   color: inherit;
   background-image:
     linear-gradient(currentColor, currentColor),
     linear-gradient(color-mix(in srgb, currentColor 50%, transparent), color-mix(in srgb, currentColor 50%, transparent));
 }
 
-.band :focus-visible {
+.band :focus-visible,
+.t-contact :focus-visible {
   outline-color: currentColor;
+}
+
+/* A band over a list: the name sits at about half its height, so the first items show on a laptop screen */
+.band-compact {
+  margin-bottom: 28px;
+  padding-bottom: 24px;
+}
+
+.band-compact .band-app {
+  margin-top: 8px;
+  font-size: min(11cqi, 124px);
+}
+
+.band-compact .band-title {
+  margin-top: 8px;
+  font-size: clamp(26px, 3.4cqi, 40px);
+}
+
+.band-compact .band-meta {
+  margin-top: 12px;
+}
+
+.band-compact .band-pills {
+  margin-top: 12px;
 }
 
 @media (max-width: 520px) {
@@ -2577,11 +2648,18 @@ h1.band-app {
   text-decoration: none;
 }
 
+.foot-id {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 16px;
+}
+
 .foot-contacts {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 20px;
-  margin: 0;
+  gap: 0;
+  margin: 0 0 0 auto;
   padding: 0;
   list-style: none;
 }
@@ -2589,8 +2667,14 @@ h1.band-app {
 .foot-contact {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   min-width: 44px;
   min-height: 44px;
+  padding-inline: 10px;
+  background: none;
+  border: 0;
+  font-family: inherit;
+  cursor: pointer;
   color: var(--color-body);
   font-size: 14px;
   text-decoration: none;
@@ -2609,8 +2693,22 @@ h1.band-app {
   }
 }
 
+.foot-keys {
+  margin-left: 6px;
+  padding: 1px 6px;
+  border: 1px solid var(--color-line);
+  border-radius: 4px;
+  font-size: 13px;
+  line-height: 18px;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .foot-palette {
+    display: none;
+  }
+}
+
 .foot-legal {
-  margin-left: auto;
   color: var(--color-muted);
   font-size: 13px;
   line-height: 20px;
@@ -2621,9 +2719,13 @@ h1.band-app {
     margin-top: 40px;
   }
 
-  .foot-legal {
-    width: 100%;
-    margin: 0;
+  .foot-contacts {
+    margin-left: -10px;
+  }
+
+  /* No keyboard on a phone: the ⌘K button is for desks */
+  .foot-palette {
+    display: none;
   }
 }
 
@@ -3206,15 +3308,6 @@ a.cell:active {
   flex-direction: column;
 }
 
-.pf-path {
-  flex: 1;
-}
-
-.pf-path > li {
-  flex: 1;
-  align-items: center;
-}
-
 .pf-path > li,
 .pf-areas > li {
   padding-block: 9px;
@@ -3749,4 +3842,9 @@ a.cell:active {
 
 .reading .row {
   scroll-margin-top: 24px;
+}
+
+/* A cell's section name when several short sections share one panel */
+.cv-kind {
+  font-weight: 500;
 }

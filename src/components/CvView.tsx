@@ -12,7 +12,7 @@ const PARTS = [
   { id: 'experience', title: 'Experience' },
   { id: 'stack', title: 'Stack' },
   ...(PROJECTS.length ? [{ id: 'projects', title: 'Projects' }] : []),
-  ...EXTRA,
+  ...(EXTRA.length ? [{ id: EXTRA[0].id, title: EXTRA.map(section => section.title).join(' and ') }] : []),
 ];
 
 /** "Mithun Reddy Sudireddy's CV: Data Engineer at HSBC, before that Pentagram InfoTech and Zensar Technologies. …" */
@@ -45,7 +45,7 @@ export function CvView() {
         }}
       />
 
-      <Band tone="cv" app="cv" heading={PERSONAL_INFO.name}>
+      <Band tone="cv" app="cv" heading={PERSONAL_INFO.name} compact>
         {CV_UPDATED && (
           <p className="band-line">
             Updated <time dateTime={CV_UPDATED}>{formatPostDate(CV_UPDATED, 'long')}</time>
