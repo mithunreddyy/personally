@@ -78,6 +78,8 @@ export const PERSONAL_INFO: PersonalInfo = {
   since: str(profile.data.since),
   headline: str(profile.data.headline),
   intro: str(profile.data.intro),
+  tagline: str(profile.data.tagline),
+  afterHours: str(profile.data.afterHours),
   focus: list(profile.data.focus),
 };
 

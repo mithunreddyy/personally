@@ -37,8 +37,8 @@ function Portfolio() {
 
   return (
     <>
-      {/* The full name and role: what someone looking him up types, and what the result should say */}
-      <SEO title={`${personalInfo.name}, data engineer who builds AI tools`} />
+      {/* Name first, then the role, so the tab and the search result lead with who it is */}
+      <SEO title="Mithun Reddy · Software Engineer" />
       {/* The start screen: the name, then every place on the site as a tile (Hero.tsx, Tiles.tsx) */}
       <Hero personalInfo={personalInfo} />
       {/* Play opens here as a tile the width of the grid; its small tile above scrolls down to it */}

@@ -75,9 +75,7 @@ export function Hero({ personalInfo }: { personalInfo: PersonalInfo }) {
           <Wordmark text={BRAND} />
           <span className="start-full">{personalInfo.name}</span>
         </h1>
-        <p className="start-role">
-          {personalInfo.summary.replace(/^a /, 'A ')} By day I work on data pipelines at HSBC.
-        </p>
+        
       </header>
       <Tiles />
     </section>

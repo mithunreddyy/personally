@@ -1736,11 +1736,31 @@ a.cell.post {
 }
 
 .start-role {
-  max-width: 34ch;
-  font-size: 19px;
-  line-height: 28px;
-  color: var(--color-body);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 52ch;
+  font-size: 17px;
+  line-height: 26px;
+  color: var(--color-ink);
   justify-self: end;
+}
+
+.start-role p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+.start-tagline {
+  font-family: var(--font-display);
+  font-size: 22px;
+  line-height: 28px;
+  letter-spacing: -0.01em;
+  color: var(--color-body);
+}
+
+.start-after {
+  color: var(--color-body);
 }
 
 .tiles-bar {

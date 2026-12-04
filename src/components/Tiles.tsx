@@ -72,7 +72,7 @@ function AboutTile({ tick, i }: { tick: number; i: number }) {
   return (
     <TransitionLink to="/cv" id="tile-about" className={`t ${BLOG_POSTS.length ? 'w4' : 'w8'} ${tone('cv')}`} style={delay(i)} aria-label="About me, on the CV page">
       <span className="t-about">
-        <span className="t-about-line">I build local tools for AI coding agents, and small apps for the Mac.</span>
+        <span className="t-about-line">I trace regulatory data to its source at HSBC, and build tools for AI coding agents.</span>
         <Roll k={tick % lines.length} className="t-roll-about">{line}</Roll>
       </span>
       <span className="t-lab">About</span>

@@ -106,5 +106,7 @@ export interface PersonalInfo {
   since: string;
   headline: string;
   intro: string;
+  tagline: string;
+  afterHours: string;
   focus: string[];
 }
