@@ -2,7 +2,7 @@ import "@fontsource-variable/hanken-grotesk/wght-italic.css";
 import { postTone } from '../../lib/palette';
 import "@fontsource/geist-mono/latin-400.css";
 import "@fontsource/geist-mono/latin-500.css";
-import { Check, Copy } from "lucide-react";
+import { Check, Copy } from "../../shared/Icons";
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 

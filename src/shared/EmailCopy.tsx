@@ -1,4 +1,4 @@
-import { Check, Copy } from 'lucide-react';
+import { Check, Copy } from './Icons';
 import { useEffect, useRef, useState } from 'react';
 
 /** Mail link with a small copy button beside it, kept on one line */
