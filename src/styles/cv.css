@@ -1,0 +1,402 @@
+/* ── CV: panels of cells ──
+   A panel holds cells; a cell's text takes the cell's own ink. A tile laid on a cell (a tool, a point of work, a
+   figure) wears the panel's ground and ink, a pair the palette checks. Cells alternate between the panel's two
+   cell colours. Nothing here reacts to the pointer except links and buttons ── */
+.cv-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+
+.cv-panel > .panel-head {
+  margin-bottom: 0;
+}
+
+.cv-cell {
+  --color-ink: var(--cell-fg);
+  --color-body: var(--cell-fg);
+  --color-muted: var(--cell-fg);
+  --color-line: color-mix(in srgb, var(--cell-fg) 30%, var(--cell-bg));
+  min-width: 0;
+  padding: 16px 18px 18px;
+  border-radius: var(--cell-r);
+  background: var(--cell-bg);
+  color: var(--cell-fg);
+  font-size: 15px;
+  line-height: 22px;
+}
+
+:is(.pf, .pf-links, .xt-list, .cv-grid, .cv-project-grid) > :nth-child(even) {
+  --cell-bg: var(--tile-cell-2);
+  --cell-fg: var(--tile-cell-2-fg);
+}
+
+.cv-cell > * + * {
+  margin-top: 10px;
+}
+
+.cv-cell :where(ul, ol) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cv-h {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 24px;
+  line-height: 28px;
+  letter-spacing: -0.015em;
+  color: inherit;
+}
+
+.cv-meta {
+  font-size: 14px;
+  line-height: 21px;
+}
+
+.cv-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: var(--gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The career as a run grid */
+.runs.cv-cell {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.cv-cell.runs i[data-on] {
+  background: color-mix(in srgb, var(--cell-fg) 55%, var(--cell-bg));
+}
+
+.cv-cell.runs tr[data-running] i[data-on] {
+  background: var(--cell-fg);
+}
+
+/* Profile: the years, the line, the path and the focus, then the ways to reach me */
+.pf {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--gap);
+}
+
+.pf-years {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pf-years > * + * {
+  margin-top: 0;
+}
+
+.pf-figure {
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(80px, 9vw, 120px);
+  line-height: 0.85;
+  letter-spacing: -0.04em;
+}
+
+.pf-lead {
+  grid-column: span 3;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 20px 22px 22px;
+}
+
+.pf-lead > * + * {
+  margin-top: 0;
+}
+
+.pf-headline {
+  max-width: 24ch;
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(26px, 3vw, 38px);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  color: inherit;
+}
+
+.pf-lead p:last-child {
+  max-width: 62ch;
+}
+
+.pf-career,
+.pf-focus {
+  grid-column: span 2;
+}
+
+.pf-career {
+  display: flex;
+  flex-direction: column;
+}
+
+.pf-path,
+.pf-areas {
+  display: flex;
+  flex-direction: column;
+}
+
+.pf-path > li,
+.pf-areas > li {
+  padding-block: 9px;
+  border-top: 1.5px solid var(--color-line);
+}
+
+.pf-path > li {
+  display: grid;
+  grid-template-columns: 3.4em minmax(0, 1fr);
+  align-items: baseline;
+}
+
+.pf-year {
+  font-family: var(--font-display);
+  font-size: 20px;
+  letter-spacing: -0.01em;
+}
+
+/* Contact tiles: a mark, the name in display type, the handle. The whole tile is the link */
+.pf-links {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pf-links > .cv-contact {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 2px;
+  min-height: 120px;
+}
+
+.cv-contact > * + * {
+  margin-top: 0;
+}
+
+.cv-contact > svg {
+  width: 28px;
+  height: 28px;
+  margin-bottom: auto;
+}
+
+.cv-contact-name {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(24px, 2.4vw, 30px);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.cv-contact .link-line {
+  position: static;
+  min-height: 0;
+  font-size: 14px;
+  line-height: 22px;
+}
+
+/* One click target per tile: the link's box stretches over it, the copy button stays above */
+.cv-contact .link-line::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.cv-contact button:not(.link-line) {
+  position: relative;
+  z-index: 1;
+}
+
+.cv-contact .link-line:focus-visible {
+  outline: none;
+}
+
+.cv-contact:has(.link-line:focus-visible) {
+  outline: 3px solid var(--cell-fg);
+  outline-offset: 2px;
+}
+
+/* Experience: every job is the same tile, the name block left and the work as tiles right */
+.xt-list {
+  display: grid;
+  gap: var(--gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.xt {
+  display: grid;
+  grid-template-columns: minmax(180px, 0.3fr) minmax(0, 1fr);
+  gap: 16px 22px;
+  padding: 18px;
+}
+
+.xt > * + * {
+  margin-top: 0;
+}
+
+.xt-head > * + * {
+  margin-top: 4px;
+}
+
+.xt-head .cv-h {
+  font-size: 28px;
+  line-height: 32px;
+}
+
+.xt-role {
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 500;
+}
+
+.xt-points {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  align-content: start;
+}
+
+.xt-points > li {
+  padding: 12px 14px;
+  border-radius: calc(var(--cell-r) - 4px);
+  background: var(--tile-bg);
+  color: var(--tile-fg);
+}
+
+.xt-points > :last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+/* Projects: a lead tile with its figure beside it, the rest in an even row */
+.cv-project-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr));
+  gap: var(--gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cv-project {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.cv-project > * + * {
+  margin-top: 0;
+}
+
+.cv-project-text > * + * {
+  margin-top: 8px;
+}
+
+.cv-project-lead {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  align-items: end;
+  gap: var(--gap);
+}
+
+.cv-figure-block {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cv-figure {
+  font-family: var(--font-display);
+  font-size: 40px;
+  line-height: 44px;
+}
+
+.cv-project-lead .cv-figure {
+  font-size: clamp(56px, 7vw, 88px);
+  line-height: 1;
+}
+
+@media (max-width: 1099.98px) {
+  .pf-links {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 899.98px) {
+  .pf {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pf-years {
+    grid-column: span 2;
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: flex-start;
+    gap: 18px;
+  }
+  .pf-lead {
+    grid-column: span 2;
+  }
+  .xt {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 720px) {
+  .pf,
+  .xt-points,
+  .cv-project-grid,
+  .cv-project-lead {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pf-years,
+  .pf-lead,
+  .pf-career,
+  .pf-focus {
+    grid-column: auto;
+  }
+  .cv-project-lead {
+    grid-column: auto;
+  }
+}
+
+@media (max-width: 420px) {
+  .pf-links {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pf-links > .cv-contact {
+    min-height: 96px;
+  }
+}
+
+@media print {
+  .cv-panel,
+  .cv-cell,
+  .xt-points > li,
+  .el {
+    background: none;
+    box-shadow: none;
+    color: #222;
+    print-color-adjust: exact;
+  }
+}

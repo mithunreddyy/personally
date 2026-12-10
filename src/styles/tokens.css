@@ -1,0 +1,39 @@
+@import "tailwindcss";
+
+@theme {
+  /* Self-hosted (src/app/main.tsx). Hanken carries text, Bricolage display type, Micro 5 only the name (DESIGN.md › Type) */
+  --font-sans: "Hanken Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", "Hanken Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-pixel: "Micro 5", ui-monospace, monospace;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Dark is the default: the Tiles ground, a neutral charcoal. Ratios are against bg */
+  --color-bg: #17130F;
+  --color-ink: #F3ECDF;
+  --color-body: #CDC4B4;
+  --color-muted: #A89F90;
+  --color-line: rgba(243, 236, 223, 0.12);
+  /* Focus rings and the Skills tile only */
+  --color-accent: #F5B52E;
+
+  /* Play is always bone: not a palette slot, so a refresh leaves it alone */
+  --color-tile-white: #EFE8DD;
+  --color-tile-white-ink: #303841;
+}
+
+:root {
+  color-scheme: dark;
+  /* Light tiles need an edge only where the ground is light too */
+  --tile-edge: transparent;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --color-bg: #F8F3E9;
+  --color-ink: #241A10;
+  --color-body: #4B4034;
+  --color-muted: #675B4D;
+  --color-line: rgba(36, 26, 16, 0.14);
+  --color-accent: #8A4B00;
+  --tile-edge: rgba(36, 26, 16, 0.22);
+}

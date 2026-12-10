@@ -1,0 +1,219 @@
+/* ── Page changes: a turn, like the tiles' own, instead of a slide. The tile that was opened grows into
+   the new page's band (app-band); Start shrinks the band back into its tile ── */
+@keyframes turn-leave {
+  to {
+    opacity: 0;
+    transform: perspective(1400px) rotateY(var(--turn-out, 9deg)) translateX(var(--vt-step));
+  }
+}
+
+@keyframes turn-arrive {
+  from {
+    opacity: 0;
+    transform: perspective(1400px) rotateY(var(--turn-in, -11deg)) translateX(calc(var(--vt-step) * -2));
+  }
+}
+
+:root[data-vt='back'] {
+  --turn-out: -9deg;
+  --turn-in: 11deg;
+}
+
+::view-transition-old(root) {
+  transform-origin: left center;
+  animation: turn-leave 0.22s cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+::view-transition-new(root) {
+  transform-origin: left center;
+  animation: turn-arrive 0.38s var(--ease-out) 0.06s both;
+}
+
+::view-transition-group(app-band) {
+  animation-duration: 0.5s;
+  animation-timing-function: var(--ease-out);
+  border-radius: var(--tile-r);
+  overflow: clip;
+}
+
+::view-transition-old(app-band),
+::view-transition-new(app-band) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: left top;
+}
+
+::view-transition-old(app-band) {
+  animation: vt-fade-out 0.24s ease both;
+}
+
+::view-transition-new(app-band) {
+  animation: vt-fade-in 0.32s ease 0.12s both;
+}
+
+@keyframes vt-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tiles[data-enter] .t,
+  .wordmark[data-build] .wordmark-dot,
+  .wordmark[data-build] .wordmark-l,
+  .roll > span,
+  .band-app,
+  .wire-token,
+  .t-ball {
+    animation: none;
+  }
+
+  .t,
+  .flip {
+    transition: none;
+  }
+
+  .t:hover,
+  .t:focus-visible,
+  .t:active {
+    transform: none;
+  }
+}
+
+@media print {
+  .reading,
+  .row {
+    display: block;
+    width: auto;
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+
+  .row {
+    padding-block: 8px;
+    border: 0 !important;
+  }
+
+  .row-lead .row-body p {
+    font-size: 16px;
+    line-height: 24px;
+  }
+
+  .spec {
+    display: block;
+    border-color: #999;
+  }
+
+  .spec-result .spec-figure {
+    font-size: 28px;
+  }
+
+  .spec-result {
+    margin-bottom: 12px;
+  }
+
+  .band-pills {
+    display: none;
+  }
+
+  .band {
+    width: auto;
+    margin-inline: 0;
+    padding: 0;
+    background: none;
+    color: #000;
+    box-shadow: none;
+  }
+
+  .band-start,
+  .band-app[aria-hidden],
+  .start .tiles,
+  .tiles-bar {
+    display: none;
+  }
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-ink) 7%, var(--color-bg));
+  color: var(--color-ink);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: transform 0.18s var(--ease-out), background-color 0.18s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (hover: hover) {
+  .chip:hover {
+    background: color-mix(in srgb, var(--color-ink) 13%, var(--color-bg));
+    transform: scale(0.97);
+  }
+}
+
+.chip:active {
+  transform: scale(0.94);
+}
+
+/* A cell is a colour of its own, so its text, rules and muted words take the cell's text colour */
+:where(.chip-game, .panel .chip) {
+  --color-ink: var(--cell-fg);
+  --color-body: var(--cell-fg);
+  --color-muted: var(--cell-fg);
+  --color-line: color-mix(in srgb, var(--cell-fg) 30%, var(--cell-bg));
+  color: var(--cell-fg);
+}
+
+/* Inside a tile a chip is one of its cells */
+.panel .chip {
+  background: var(--cell-bg);
+}
+
+/* Cells side by side take the tile's two cell colours in turn */
+:is(.group-posts) > :nth-child(even) {
+  --cell-bg: var(--tile-cell-2);
+  --cell-fg: var(--tile-cell-2-fg);
+}
+
+/* The appearance: a ring for dark, a filled dot for light */
+.theme-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+}
+
+:root[data-theme='light'] .theme-dot {
+  background: currentColor;
+}
+
+/* On a band the chips take the band's own ink */
+.band .chip {
+  background: var(--cell-bg);
+  color: var(--cell-fg);
+}
+
+.band-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.tiles-bar-end {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}

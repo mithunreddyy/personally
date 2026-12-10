@@ -1,0 +1,641 @@
+/* ───────────────────────────────────────────────────────────────────────────────────────────────────────
+ * Tiles (DESIGN.md › Direction). Every place is an app with one colour: a tile on the start screen, a band at
+ * the top of its page. Sizes come from --wide-w, the width the tiles and bands share; reading text stays in
+ * the narrower column under them.
+ * ─────────────────────────────────────────────────────────────────────────────────────────────────────── */
+:root {
+  --wide: 1180px;
+  --wide-w: min(var(--wide), calc(100vw - var(--gutter-left) - var(--gutter-right)));
+  --gap: 10px;
+  --tile-r: 18px;
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@media (max-width: 520px) {
+  :root {
+    --gap: 8px;
+    --tile-r: 14px;
+  }
+}
+
+/* A tone sets a tile's background, its text and its two cell colours. The classes and their values come from
+   src/lib/palette.ts, written into <head>; only white, which never changes, is set here */
+.tone-white { --tile-bg: var(--color-tile-white); --tile-fg: var(--color-tile-white-ink); --tile-muted: color-mix(in srgb, var(--tile-fg) 88%, var(--tile-bg)); --tile-body: var(--tile-fg); --tile-line: var(--tile-edge); --tile-cell: color-mix(in srgb, var(--tile-fg) 7%, var(--tile-bg)); --tile-cell-fg: var(--tile-fg); --tile-cell-2: color-mix(in srgb, var(--tile-fg) 4%, var(--tile-bg)); --tile-cell-2-fg: var(--tile-fg); --cell-bg: var(--tile-cell); --cell-fg: var(--tile-fg); }
+
+/* ── The start screen ── */
+.start {
+  width: var(--wide-w);
+  margin-inline: calc((100% - var(--wide-w)) / 2);
+  padding-bottom: 72px;
+}
+
+.start-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: end;
+  gap: 12px 48px;
+  padding: 8px 2px 36px;
+}
+
+.start-name {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0;
+  font-size: inherit;
+  line-height: inherit;
+  font-weight: 400;
+}
+
+/* The pixel name. --px is one of its pixels; the em is 11 of them, so whole --px values keep it crisp.
+   Six pixels of line height hold the five-pixel letters with nothing to spare */
+.wordmark {
+  --px: 20px;
+  display: block;
+  font-family: var(--font-pixel);
+  font-size: calc(var(--px) * 11);
+  line-height: calc(var(--px) * 6);
+  letter-spacing: 0;
+  color: var(--color-ink);
+  padding-bottom: var(--px);
+  white-space: nowrap;
+}
+
+.wordmark-l {
+  display: inline-block;
+}
+
+/* The one load moment: each letter builds up from its bottom row in pixel steps, then the colours drop in */
+.wordmark[data-build] .wordmark-l {
+  animation: wordmark-build 0.42s steps(6, end) backwards;
+  animation-delay: calc(var(--i) * 70ms);
+}
+
+@keyframes wordmark-build {
+  from {
+    clip-path: inset(100% -50% -50% -50%);
+  }
+  to {
+    clip-path: inset(-50% -50% -50% -50%);
+  }
+}
+
+/* A full stop of one amber pixel, the site's one accent, that lands after the letters have built */
+.wordmark-dot {
+  display: inline-block;
+  width: var(--px);
+  height: var(--px);
+  margin-left: var(--px);
+  background: var(--color-accent);
+}
+
+.wordmark[data-build] .wordmark-dot {
+  animation: wordmark-dot 0.3s steps(1, end) 0.62s backwards;
+}
+
+@keyframes wordmark-dot {
+  from {
+    opacity: 0;
+  }
+}
+
+.start-full {
+  font-family: var(--font-display);
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  color: var(--color-ink);
+}
+
+.start-role {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 52ch;
+  font-size: 17px;
+  line-height: 26px;
+  color: var(--color-ink);
+  justify-self: end;
+}
+
+.start-role p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+.start-tagline {
+  font-family: var(--font-display);
+  font-size: 22px;
+  line-height: 28px;
+  letter-spacing: -0.01em;
+  color: var(--color-body);
+}
+
+.start-after {
+  color: var(--color-body);
+}
+
+.tiles-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px 16px;
+  padding: 0 2px 14px;
+}
+
+.tiles-pause {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid var(--color-line);
+  color: var(--color-ink);
+  font-size: 15px;
+  transition: border-color 0.2s ease;
+}
+
+.tiles-pause:hover,
+.tiles-pause:focus-visible {
+  border-color: var(--color-ink);
+}
+
+@media (max-width: 900px) {
+  .wordmark {
+    --px: 14px;
+  }
+
+  .start-head {
+    grid-template-columns: minmax(0, 1fr);
+    padding-bottom: 28px;
+  }
+
+  .start-role {
+    justify-self: start;
+    font-size: 18px;
+    line-height: 27px;
+  }
+}
+
+@media (max-width: 520px) {
+  .wordmark {
+    --px: 11px;
+  }
+
+  .start-full {
+    font-size: 20px;
+    line-height: 26px;
+  }
+
+  .start-role {
+    font-size: 17px;
+    line-height: 25px;
+  }
+
+  .start {
+    padding-bottom: 48px;
+  }
+}
+
+/* ── The tiles ── */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  /* Square at rest; a tile whose words need more room grows its row instead of clipping them */
+  grid-auto-rows: minmax(calc((var(--wide-w) - 7 * var(--gap)) / 8), auto);
+  grid-auto-flow: dense;
+  gap: var(--gap);
+}
+
+.w4 { grid-column: span 4; grid-row: span 2; }
+
+/* Contact: one row across the grid, the email first and the other places beside it */
+.t.t-contact {
+  grid-template-areas: 'lab links' 'mail links';
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto 1fr;
+  align-items: end;
+  gap: 4px 24px;
+  min-height: 0;
+}
+
+.t-contact .t-lab {
+  margin: 0;
+  align-self: start;
+}
+
+.t-contact-mail {
+  grid-area: mail;
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(24px, 4.4cqi, 56px);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+.t-contact-links {
+  grid-area: links;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px 20px;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+@media (max-width: 520px) {
+  .t.t-contact {
+    grid-template-areas: 'lab' 'mail' 'links';
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .t-contact-links {
+    justify-content: flex-start;
+  }
+}
+.w8 { grid-column: 1 / -1; grid-row: span 1; }
+.w8 .t-about-line { font-size: clamp(22px, 3.6vw, 44px); line-height: 1.15; }
+.w8 .t-roll-about { font-size: clamp(16px, 1.6vw, 20px); }
+.m2 { grid-column: span 2; grid-row: span 2; }
+
+.t {
+  position: relative;
+  display: grid;
+  grid-template-areas: 'ico k' 'body body' 'lab lab';
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  padding: 16px;
+  min-width: 0;
+  border-radius: var(--tile-r);
+  overflow: hidden;
+  background: var(--tile-bg);
+  color: var(--tile-fg);
+  box-shadow: inset 0 0 0 1px var(--tile-line, transparent);
+  container-type: inline-size;
+  text-decoration: none;
+  transform-origin: center;
+  transition: transform 0.18s var(--ease-out), filter 0.18s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Only tiles that do something answer the pointer: a static fact tile stays still */
+:is(a, button).t:focus-visible {
+  transform: scale(0.975);
+  filter: brightness(1.07);
+}
+
+/* Touch screens report a hover after every tap, which would leave a tile shrunk or flipped */
+@media (hover: hover) {
+  :is(a, button).t:hover {
+    transform: scale(0.975);
+    filter: brightness(1.07);
+  }
+
+  .t-flips:hover .flip {
+    transform: rotateX(180deg);
+  }
+}
+
+.t:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+/* A press tilts the tile toward the finger (Tiles.tsx sets --rx and --ry from where it landed) */
+:is(a, button).t:active {
+  transform: perspective(700px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(0.955);
+  transition-duration: 0.08s;
+}
+
+/* The load moment's second half: the tiles turn in like cards, left edge first, after the name has built.
+   backwards, not both, so hover and press transforms work once it is over */
+.tiles[data-enter] .t {
+  animation: tile-turn 0.7s var(--ease-out) backwards;
+  animation-delay: calc(420ms + var(--d, 0ms));
+}
+
+@keyframes tile-turn {
+  from {
+    transform: perspective(900px) rotateY(-75deg);
+    transform-origin: left center;
+    opacity: 0;
+  }
+}
+
+.t-lab {
+  grid-area: lab;
+  margin-top: 10px;
+  font-size: 15px;
+  line-height: 19px;
+  font-weight: 600;
+}
+
+.t-lab-sum {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.t-lab-sum .t-sm {
+  font-weight: 400;
+}
+
+@media (max-width: 520px) {
+  .t-pushed {
+    display: none;
+  }
+}
+
+.t-k {
+  grid-area: k;
+  justify-self: end;
+  margin-bottom: 8px;
+  text-align: right;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+}
+
+.face {
+  grid-area: body;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 6px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.flip {
+  grid-area: body;
+  display: grid;
+  transform-style: preserve-3d;
+  transition: transform 0.7s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+/* The back shows the measured result: on the live beat, or while the tile is pointed at or focused */
+.flip.on,
+.t-flips:focus-visible .flip {
+  transform: rotateX(180deg);
+}
+
+/* Both faces share one cell, so the tile is as tall as the taller of them */
+.flip > .face {
+  grid-area: 1 / 1;
+}
+
+.face-back {
+  transform: rotateX(180deg);
+}
+
+.t-name,
+.t-figure {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 300;
+  line-height: 0.92;
+  letter-spacing: -0.04em;
+}
+
+.t-name {
+  font-size: 17cqi;
+}
+
+.t-figure {
+  font-size: 21cqi;
+  font-weight: 250;
+}
+
+.t-figure-sm {
+  font-size: 19cqi;
+}
+
+.t-sm {
+  display: block;
+  font-size: max(14px, 6.2cqi);
+  line-height: 1.25;
+  font-weight: 500;
+  text-wrap: pretty;
+}
+
+/* A line that slides up from below when it changes */
+.roll {
+  display: block;
+  position: relative;
+  overflow: hidden;
+}
+
+.roll > span {
+  display: block;
+  animation: roll-up 0.55s var(--ease-out) both;
+}
+
+@keyframes roll-up {
+  from {
+    transform: translateY(110%);
+    opacity: 0;
+  }
+}
+
+.t-about {
+  grid-area: body;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.t-about-line {
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: max(22px, 6cqi);
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  max-width: 19ch;
+  text-wrap: balance;
+}
+
+.t-roll-about {
+  font-size: max(16px, 3.2cqi);
+  line-height: 1.3;
+  font-weight: 500;
+  height: 2.6em;
+}
+
+/* The art some tiles draw instead of words */
+.t-art {
+  grid-area: body;
+  position: relative;
+  min-height: 0;
+}
+
+.t-wires svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+.t-wires path,
+.t-wires rect {
+  vector-effect: non-scaling-stroke;
+}
+
+.wire-on,
+.wire-off {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+}
+
+.wire-off {
+  stroke-dasharray: 5 5;
+  opacity: 0.55;
+}
+
+.node-on {
+  fill: currentColor;
+}
+
+.node-off {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  opacity: 0.55;
+}
+
+/* A run's token travelling the taken branch */
+.wire-token {
+  fill: none;
+  stroke: var(--tile-bg);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-dasharray: 10 160;
+  animation: wire-token 2.4s linear infinite;
+}
+
+@keyframes wire-token {
+  from {
+    stroke-dashoffset: 170;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* nook: the newest space splits in half as each window opens */
+.t-panes {
+  display: grid;
+  gap: 5px;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+}
+
+.t-panes i {
+  display: block;
+  background: currentColor;
+  opacity: 0.9;
+  border-radius: 7px;
+}
+
+.t-panes i:nth-child(1) { grid-row: 1 / span 2; }
+.panes-1 i:nth-child(1) { grid-column: 1 / span 2; }
+.panes-1 i:nth-child(n + 2) { display: none; }
+.panes-2 i:nth-child(2) { grid-row: 1 / span 2; }
+.panes-2 i:nth-child(n + 3) { display: none; }
+.panes-3 i:nth-child(4) { display: none; }
+.panes-4 { grid-template-columns: 1fr 1fr 1fr; }
+
+/* A year of GitHub in miniature: the last five weeks */
+.t-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+  width: 58%;
+  margin-bottom: auto;
+}
+
+.t-days i {
+  display: block;
+  aspect-ratio: 1;
+  border-radius: 2px;
+  background: currentColor;
+  opacity: 0.16;
+}
+
+.t-days i[data-l='1'] { opacity: 0.42; }
+.t-days i[data-l='2'] { opacity: 0.7; }
+.t-days i[data-l='3'] { opacity: 1; }
+
+.t-ico {
+  grid-area: ico;
+  margin-bottom: 8px;
+  width: 24px;
+  height: 24px;
+}
+
+
+/* Play: a ball kept up off the floor */
+.t-play i {
+  position: absolute;
+  display: block;
+  background: currentColor;
+}
+
+.t-ball {
+  left: 50%;
+  top: 0;
+  width: 16cqi;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  translate: -50% 0;
+  animation: ball 0.9s cubic-bezier(0.33, 0, 0.67, 1) infinite alternate;
+}
+
+.t-floor {
+  left: 18%;
+  right: 18%;
+  bottom: 0;
+  height: 3px;
+  border-radius: 2px;
+}
+
+@keyframes ball {
+  to {
+    top: calc(100% - 16cqi - 3px);
+  }
+}
+
+/* Paused, off screen or hidden: the loops hold where they are */
+.tiles[data-still] .wire-token,
+.tiles[data-still] .t-ball {
+  animation-play-state: paused;
+}
+
+@media (max-width: 900px) {
+  .tiles {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-rows: minmax(calc((var(--wide-w) - 3 * var(--gap)) / 4), auto);
+  }
+}
+
+@media (max-width: 520px) {
+  .t {
+    padding: 12px;
+  }
+
+    .t-lab {
+    font-size: 14px;
+  }
+
+  .t-ico {
+    width: 22px;
+    height: 22px;
+  }
+
+
+  .t-sm {
+    font-size: 13.5px;
+    line-height: 1.22;
+  }
+}

@@ -1,0 +1,288 @@
+/* ── Stack as a periodic table: element tiles in their group's colour. Home holds a miniature of it, /stack the
+   full table with gaps where a row has fewer than seven tools. Nothing here is pressed; only the band's group
+   buttons and the home tile's link are interactive ── */
+.t.el-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px 14px;
+}
+
+.el-tile-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 40px;
+}
+
+.el-cells {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+  gap: 6px;
+}
+
+.el-cell {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 8px;
+  background: var(--tile-bg);
+  color: var(--tile-fg);
+  transition: opacity 0.45s ease, transform 0.45s var(--ease-out);
+}
+
+.el-cell[data-dim] {
+  opacity: 0.22;
+  transform: scale(0.92);
+}
+
+.el-cell .tool-logo,
+.el-cell .tool-letter {
+  width: 20px;
+  height: 20px;
+}
+
+.el-cell .tool-letter {
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-size: 17px;
+}
+
+.el-caption {
+  display: block;
+  margin-top: auto;
+  font-family: var(--font-display);
+  font-size: 22px;
+  line-height: 28px;
+  letter-spacing: -0.015em;
+}
+
+.el-caption {
+  overflow: hidden;
+}
+
+.el-roll {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  animation: roll-up 0.55s var(--ease-out) both;
+}
+
+.el-count {
+  min-width: 0;
+  text-align: right;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  letter-spacing: 0;
+}
+
+.el-table {
+  display: grid;
+  gap: 18px;
+}
+
+.el-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  transition: opacity 0.4s ease;
+}
+
+.el-row[data-dim] {
+  opacity: 0.25;
+}
+
+.el-label h3 {
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(24px, 2.4vw, 32px);
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  color: var(--color-ink);
+}
+
+.el-label p {
+  margin-top: 4px;
+  font-size: 14px;
+  color: var(--color-ink);
+}
+
+.el-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.el {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+  min-height: 108px;
+  padding: 10px 12px 12px;
+  border-radius: calc(var(--tile-r) - 6px);
+  background: var(--tile-bg);
+  color: var(--tile-fg);
+  animation: el-in 0.5s var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 16ms);
+}
+
+.el-n {
+  align-self: stretch;
+  font-size: 13px;
+  line-height: 16px;
+}
+
+.el .tool-logo,
+.el .tool-letter {
+  width: 30px;
+  height: 30px;
+  flex: none;
+}
+
+.el .tool-letter {
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-size: 26px;
+  line-height: 1;
+}
+
+.el-name {
+  font-size: 15px;
+  line-height: 18px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+@keyframes el-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+}
+
+@media (min-width: 1000px) {
+  .el-row {
+    grid-template-columns: 200px minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+  }
+  .el-tiles {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .el {
+    animation: none;
+  }
+  .el-cell,
+  .el-row {
+    transition: none;
+  }
+}
+
+@media print {
+  .el-tile,
+  .el-panel {
+    display: none;
+  }
+}
+
+/* CV Stack: the home tile's spotlight in the panel, cells larger, caption listing the lit group's tools */
+.el-live {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.el-live .el-cells {
+  grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
+  gap: 8px;
+}
+
+.el-live .el-cell {
+  border-radius: 10px;
+}
+
+.el-live .el-cell .tool-logo,
+.el-live .el-cell .tool-letter {
+  width: 24px;
+  height: 24px;
+}
+
+.el-live .el-caption {
+  min-height: 36px;
+  font-size: clamp(22px, 2.6vw, 30px);
+  line-height: 1.15;
+}
+
+.el-live .el-roll {
+  flex-wrap: wrap;
+}
+
+.el-pause {
+  align-self: flex-start;
+  min-height: 44px;
+}
+
+.el-list {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media print {
+  .el-live .el-cells,
+  .el-live .el-caption {
+    display: none;
+  }
+  .el-list {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    clip-path: none;
+    white-space: normal;
+    color: #222;
+  }
+  .el-list dt {
+    font-weight: 600;
+  }
+}
+
+/* Post chapters: numbered links in the band; the one being read is ringed like a pressed chip. A chapter's heading
+   stops clear of the top when a link brings it into view */
+.chapters .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.chapter-n {
+  font-size: 13px;
+  opacity: 0.75;
+}
+
+.reading .row {
+  scroll-margin-top: 24px;
+}
+
+/* A cell's section name when several short sections share one panel */
+.cv-kind {
+  font-weight: 500;
+}

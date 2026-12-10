@@ -1,0 +1,104 @@
+/* ── The footer: one quiet line under a hairline ── */
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 24px;
+  width: var(--wide-w);
+  margin: 56px calc((100% - var(--wide-w)) / 2) 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-line);
+}
+
+/* The name in Micro 5 at two pixels a square */
+.foot-mark {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-family: var(--font-pixel);
+  font-size: 22px;
+  line-height: 1;
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.foot-id {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 16px;
+}
+
+.foot-contacts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+  margin: 0 0 0 auto;
+  padding: 0;
+  list-style: none;
+}
+
+.foot-contact {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding-inline: 10px;
+  background: none;
+  border: 0;
+  font-family: inherit;
+  cursor: pointer;
+  color: var(--color-body);
+  font-size: 14px;
+  text-decoration: none;
+  text-underline-offset: 5px;
+}
+
+.foot-contact:focus-visible {
+  color: var(--color-ink);
+  text-decoration: underline;
+}
+
+@media (hover: hover) {
+  .foot-contact:hover {
+    color: var(--color-ink);
+    text-decoration: underline;
+  }
+}
+
+.foot-keys {
+  margin-left: 6px;
+  padding: 1px 6px;
+  border: 1px solid var(--color-line);
+  border-radius: 4px;
+  font-size: 13px;
+  line-height: 18px;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .foot-palette {
+    display: none;
+  }
+}
+
+.foot-legal {
+  color: var(--color-muted);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+@media (max-width: 520px) {
+  .foot {
+    margin-top: 40px;
+  }
+
+  .foot-contacts {
+    margin-left: -10px;
+  }
+
+  /* No keyboard on a phone: the ⌘K button is for desks */
+  .foot-palette {
+    display: none;
+  }
+}

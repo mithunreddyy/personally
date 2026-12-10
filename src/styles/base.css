@@ -1,0 +1,459 @@
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-bg text-ink font-sans antialiased selection:bg-accent/20 selection:text-ink;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    position: relative;
+  }
+
+  #root {
+    overflow-x: hidden;
+    min-height: 100dvh;
+    position: relative;
+    z-index: 10;
+  }
+
+  /* Running text and section headings are 14px. In the base layer, so a class that sizes something on
+     purpose (the subtitle under the name, a 13px label, the case title) still wins */
+  p,
+  h2,
+  h3,
+  h4 {
+    font-size: 16px;
+    line-height: 26px;
+  }
+
+  button, a {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+
+  /* Skip link: hidden until a keyboard user tabs to it */
+  .skip-link {
+    position: fixed;
+    top: 8px;
+    left: 8px;
+    z-index: 100;
+    padding: 9px 14px;
+    background: var(--color-bg);
+    color: var(--color-ink);
+    border: 1px solid var(--color-line);
+    transform: translateY(-200%);
+  }
+
+  .skip-link:focus-visible {
+    transform: none;
+  }
+
+  .min-h-screen {
+    min-height: 100dvh;
+  }
+}
+
+/*
+ * Page margins, after qray.dev: 20px at the sides on phones and 32px from 640px wide, and none of them
+ * ever sits under a notch, a rounded corner or the home indicator (index.html sets viewport-fit=cover).
+ * Everything that leaves the column (the games' stage, the film, the hero) works from the same tokens.
+ */
+:root {
+  /* qray.dev's frame: a 672px page (max-w-2xl) with 20px sides on phones and 32px from 640px, so the
+     content is 608px wide, and paragraphs and rows inside it stop at 576px (max-w-xl) */
+  --gutter: 20px;
+  --gutter-left: max(var(--gutter), env(safe-area-inset-left));
+  --gutter-right: max(var(--gutter), env(safe-area-inset-right));
+  /* The header, lists, film, games and run grid use all of it; on a phone it is the window less its sides */
+  --column: 640px;
+  /* Running prose stops here, about 72 characters a line at 16px */
+  --measure: 620px;
+  /* The site header sits this far from the top (after qray.dev's 36px), clear of a notch */
+  --header-top: max(28px, env(safe-area-inset-top));
+  /* Where a page's own content starts: the header row (32px) and the space under it. The pinned contents
+     rail on article pages lines up with this */
+  --page-bottom: calc(clamp(72px, 8vh + 24px, 96px) + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 640px) {
+  :root {
+    --gutter: 32px;
+  }
+}
+
+@media (max-width: 720px) {
+  :root {
+    --header-top: max(20px, env(safe-area-inset-top));
+  }
+}
+
+@layer components {
+  .page-column {
+    width: 100%;
+    max-width: calc(var(--column) + var(--gutter-left) + var(--gutter-right));
+    margin-inline: auto;
+    padding: var(--header-top) var(--gutter-right) var(--page-bottom) var(--gutter-left);
+  }
+
+  /* Running prose only: the intro, a case study's lead and sections, a post's body. Rows, lists of work,
+     the stats and the run grid keep the column's full width */
+  .prose-flow > p,
+  .prose-flow > ul,
+  .prose-flow > ol,
+  .prose-flow > blockquote {
+    max-width: var(--measure);
+  }
+
+  /* The one link style: a resting hairline in muted (over 3:1, so it marks a link even inside ink text)
+     that fills with ink from the left on hover or focus */
+  .link-line {
+    position: relative;
+    display: inline;
+    color: var(--color-ink);
+    background-image:
+      linear-gradient(var(--color-ink), var(--color-ink)),
+      linear-gradient(var(--color-muted), var(--color-muted));
+    background-size: 0% 1px, 100% 1px;
+    background-position: 0 100%, 0 100%;
+    background-repeat: no-repeat;
+    padding-bottom: 1px;
+    transition: background-size 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  :where(a, button):hover .link-line,
+  :where(a, button):focus-visible .link-line,
+  a.link-line:hover,
+  a.link-line:focus-visible,
+  button.link-line:hover,
+  button.link-line:focus-visible {
+    background-size: 100% 1px, 100% 1px;
+  }
+}
+
+/* A 44px tall tap target around one line of text, without moving its underline off the words */
+@utility hit-44 {
+  position: relative;
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -12px 0;
+  }
+}
+
+/*
+ * Article text on phones and tablets: justified so every line runs the full column,
+ * with hyphenation so the narrow column doesn't open wide gaps between words.
+ * Unlayered, so it wins over the text-pretty utility on these paragraphs.
+ */
+@media (max-width: 720px) {
+  .prose-flow p,
+  .prose-flow li,
+  .prose-flow blockquote {
+    text-align: justify;
+    hyphens: auto;
+    -webkit-hyphens: auto;
+    text-wrap: wrap;
+  }
+}
+
+/* Entrance: each block fades up once, staggered by --appear-delay */
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.appear {
+  animation: appear 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--appear-delay, 0ms);
+}
+
+/*
+ * Page changes (lib/viewTransition.ts). Going deeper, the old page leaves to the left and the new one arrives
+ * from the right; going back to the index, the reverse. The clicked title travels into the new
+ * page's heading, so the eye never has to find it again. The theme switch and the notice hold still.
+ * Browsers without View Transitions, and reduced motion, change page instantly as before.
+ */
+:root {
+  --vt-step: -14px;
+}
+
+:root[data-vt='back'] {
+  --vt-step: 14px;
+}
+
+@keyframes vt-leave {
+  to {
+    opacity: 0;
+    transform: translateX(var(--vt-step));
+  }
+}
+
+@keyframes vt-arrive {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--vt-step) * -1));
+  }
+}
+
+::view-transition-old(root) {
+  animation: vt-leave 0.18s cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+::view-transition-new(root) {
+  animation: vt-arrive 0.3s cubic-bezier(0.22, 1, 0.36, 1) 0.05s both;
+}
+
+/* The title is one box on both pages (a single line or a wrapped block), anchored at its left edge */
+.vt-title {
+  display: inline-block;
+}
+
+::view-transition-group(page-title) {
+  animation-duration: 0.38s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+::view-transition-old(page-title),
+::view-transition-new(page-title) {
+  width: auto;
+  height: 100%;
+}
+
+:root[data-vt] .notice-anchor {
+  view-transition-name: notice;
+}
+
+/* Reading progress on blog posts (ReadingProgress.tsx): a thin bar along the top of the screen once the title
+   has scrolled away, filled to how far down the post you are */
+.reading-bar {
+  --at: 0;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  height: 4px;
+  background: var(--color-line);
+  opacity: 0;
+  transition: opacity 0.3s ease-out;
+  pointer-events: none;
+}
+
+.reading-bar[data-on] {
+  opacity: 1;
+}
+
+.reading-bar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--color-ink);
+  transform: scaleX(var(--at));
+  transform-origin: left;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reading-bar {
+    transition: none;
+  }
+}
+
+/* Notice (Notice.tsx): one line of plain text at the top of the screen that confirms what a shortcut or a
+   button did. It fades in, holds, and fades out; no shape, no icon, no spring */
+.notice-anchor {
+  position: fixed;
+  top: max(12px, env(safe-area-inset-top));
+  left: 0;
+  right: 0;
+  z-index: 60;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.notice {
+  max-width: calc(100vw - 32px);
+  padding: 6px 12px;
+  border: 1px solid var(--color-line);
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-size: 14px;
+  line-height: 20px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  animation: notice-in 0.18s ease-out both;
+}
+
+.notice-leaving {
+  animation: notice-out 0.2s ease-in both;
+}
+
+@keyframes notice-in {
+  from { opacity: 0; }
+}
+
+@keyframes notice-out {
+  to { opacity: 0; }
+}
+
+/* The Space key in a game's rules: a raised lower edge like a real key, which flattens while it is held */
+.keycap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.65em;
+  height: 1.5em;
+  margin: 0 0.1em;
+  padding: 0 0.4em;
+  border: 1px solid color-mix(in srgb, var(--color-ink) 20%, transparent);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--color-ink) 5%, transparent);
+  color: var(--color-ink);
+  font: 500 13px/1 var(--font-sans);
+  vertical-align: 0.1em;
+  transition: transform 0.08s ease-out, border-bottom-width 0.08s ease-out, background-color 0.08s ease-out;
+}
+
+.keycap[data-pressed] {
+  transform: translateY(1px);
+  border-bottom-width: 1px;
+  background: color-mix(in srgb, var(--color-ink) 12%, transparent);
+}
+
+/* The command menu: a solid surface with a 1px line, over a dimmed page */
+.palette-glass {
+  border: 1px solid var(--color-line);
+  background: var(--color-bg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .appear {
+    animation: none;
+  }
+
+  .notice,
+  .notice-leaving {
+    animation: none !important;
+  }
+
+  .keycap {
+    transition: none;
+  }
+
+  .link-line {
+    transition: none;
+  }
+}
+
+/* ── Code block visible scrollbars ── */
+/* Firefox only: setting these in Chromium disables the ::-webkit-scrollbar rules below */
+@supports not selector(::-webkit-scrollbar) {
+  pre {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+  }
+
+  :root[data-theme='light'] pre {
+    scrollbar-color: rgba(0, 0, 0, 0.25) transparent;
+  }
+}
+
+pre::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+pre::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+pre::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.02);
+  border-radius: 9999px;
+}
+
+:root[data-theme='light'] pre::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.02);
+}
+
+pre::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.22);
+  border-radius: 9999px;
+}
+
+:root[data-theme='light'] pre::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.22);
+}
+
+pre::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.45);
+}
+
+:root[data-theme='light'] pre::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 0, 0, 0.45);
+}
+
+/* ── Print Stylesheet (/cv & articles) ── */
+@media print {
+  @page {
+    margin: 1.2cm 1.5cm;
+    size: A4 portrait;
+  }
+
+  html,
+  body,
+  #root,
+  .min-h-screen {
+    background: #ffffff !important;
+    color: #111111 !important;
+    min-height: auto !important;
+  }
+
+  :root {
+    --color-bg: #ffffff !important;
+    --color-ink: #111111 !important;
+    --color-muted: #374151 !important;
+    --color-line: rgba(0, 0, 0, 0.12) !important;
+  }
+
+  /* Hide interactive fixed chrome and animations */
+  .skip-link,
+nav,
+button[aria-label*="mode"],
+.print\:hidden {
+    display: none !important;
+  }
+
+  .appear {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .link-line {
+    background-image: none !important;
+    color: #111111 !important;
+  }
+
+  /* Prevent awkward page break cuts inside jobs and sections */
+  section,
+  .print\:break-inside-avoid {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}

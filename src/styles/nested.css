@@ -1,0 +1,303 @@
+/* ── Nested tiles: a parent tile that holds smaller ones. Inner surfaces are either the parent's cell tint
+   (checked with the palette) or a whole tile colour of their own ── */
+.t.nest {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+}
+
+.nest-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 12px;
+  min-height: 44px;
+  padding: 0 8px;
+  border-radius: calc(var(--tile-r) - 8px);
+  color: inherit;
+  text-decoration: none;
+}
+
+.nest-title {
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: 30px;
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+
+.nest-more {
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.nest-posts,
+.nest-groups {
+  flex: 1;
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nest-posts {
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  grid-template-rows: auto auto;
+}
+
+.nest-posts li:first-child {
+  grid-row: span 2;
+}
+
+.nest-groups {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.nest li {
+  display: grid;
+  min-width: 0;
+}
+
+.sub {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 12px;
+  border-radius: calc(var(--tile-r) - 8px);
+  background: var(--tile-bg);
+  box-shadow: inset 0 0 0 1px var(--tile-line, transparent);
+  color: var(--tile-fg);
+  text-decoration: none;
+  transition: transform 0.18s var(--ease-out);
+}
+
+.nest-groups .sub {
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.sub:active {
+  transform: scale(0.965);
+}
+
+@media (hover: hover) {
+  .sub:hover {
+    transform: scale(0.98);
+  }
+}
+
+.sub:focus-visible {
+  transform: scale(0.98);
+}
+
+.sub:focus-visible,
+.nest-head:focus-visible {
+  outline: 3px solid var(--tile-fg);
+  outline-offset: -3px;
+}
+
+.sub-k {
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+  color: var(--tile-muted);
+}
+
+.sub-title {
+  font-family: var(--font-display);
+  font-size: 16px;
+  line-height: 1.18;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.nest-posts li:first-child .sub {
+  justify-content: flex-end;
+}
+
+.nest-posts li:first-child .sub-title {
+  font-weight: 350;
+  font-size: clamp(20px, 4.6cqi, 28px);
+}
+
+.sub-text {
+  display: none;
+  font-size: 13px;
+  line-height: 17px;
+  color: var(--tile-body);
+}
+
+.nest-posts li:first-child .sub-text {
+  display: block;
+}
+
+.sub-logos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.sub-logos .tool-logo,
+.sub-logos .tool-letter {
+  width: 18px;
+  height: 18px;
+}
+
+@media (max-width: 520px) {
+  .nest-posts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .nest-posts li:first-child {
+    grid-row: auto;
+  }
+}
+
+/* Chips under a band's words: jumps on /writing, filters on /stack. They get the band's full width */
+.band-meta:has(.band-pills) {
+  max-width: none;
+}
+
+.band-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.band .chip[aria-pressed='true'],
+.band .chip[aria-current='location'] {
+  box-shadow: inset 0 0 0 2.5px currentColor;
+  font-weight: 600;
+}
+
+/* ── /writing: a parent tile per category, its name down the side and a tile per post ── */
+.panel.group {
+  display: grid;
+  grid-template-columns: minmax(0, 190px) minmax(0, 1fr);
+  gap: 14px 20px;
+  padding: 12px;
+}
+
+.group-head {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 8px 6px;
+}
+
+.group-title {
+  font-family: var(--font-display);
+  font-weight: 250;
+  font-size: 44px;
+  line-height: 0.98;
+  letter-spacing: -0.04em;
+  overflow-wrap: anywhere;
+}
+
+.group-posts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: var(--gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A post wears its own shade, the one its page's band takes, inside its category's quieter panel */
+.panel .cell.post {
+  --color-ink: var(--tile-fg);
+  --color-body: var(--tile-body);
+  --color-muted: var(--tile-muted);
+  --color-line: color-mix(in srgb, var(--tile-fg) 30%, var(--tile-bg));
+  --cell-bg: var(--tile-bg);
+  --cell-fg: var(--tile-fg);
+  color: var(--tile-fg);
+  box-shadow: inset 0 0 0 1px var(--tile-line, transparent);
+}
+
+a.cell.post {
+  min-height: 0;
+  gap: 10px;
+  padding: 14px 16px 16px;
+}
+
+.post-date {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.post-day {
+  font-family: var(--font-display);
+  font-weight: 250;
+  font-size: 48px;
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+}
+
+.post-month {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-muted);
+}
+
+.post .cell-title {
+  font-size: 21px;
+  line-height: 25px;
+}
+
+.post .cell-sub {
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.post .cell-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 10px;
+}
+
+@media (max-width: 720px) {
+  .panel.group {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .group-head {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: baseline;
+    padding: 6px 4px 0;
+  }
+
+  .group-title {
+    font-size: 36px;
+  }
+}
+
+.tool-logo,
+.tool-letter {
+  flex: none;
+  width: 22px;
+  height: 22px;
+}
+
+.tool-logo {
+  fill: currentColor;
+}
+
+.tool-letter {
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+}

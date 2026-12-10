@@ -1,0 +1,70 @@
+/* Games (src/features/play): the whole stage is the control. Every game shares one 7 by 4 stage, so
+   switching games never moves the page. It fills the Play tile's stage box, and on short screens it shrinks,
+   keeping its shape, so the stage, score and rules fit in view together. Sized in CSS, so the prerendered page
+   reserves the space before the canvas draws. Touch is fully captured on the stage, so a held finger that
+   wobbles stays a hold instead of a scroll */
+.game {
+  container-type: inline-size;
+}
+
+.game-stage {
+  --stage-width: min(100cqi, max(280px, calc((100svh - 240px) * 7 / 4)));
+  display: block;
+  width: var(--stage-width);
+  max-width: none;
+  aspect-ratio: 7 / 4;
+  margin-inline: calc((100% - var(--stage-width)) / 2);
+  border-radius: calc(var(--tile-r) - 6px);
+  background: var(--cell-bg);
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* The Space hint after a game's rules is for keyboards; touch screens never see it */
+@media (hover: none), (pointer: coarse) {
+  .key-hint {
+    display: none;
+  }
+}
+
+.game-stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* The Space keycap in a game's rules is a real button. Its 22px cap keeps its look; an invisible
+   margin around it makes a 44px target for a thumb */
+.keycap-hold {
+  position: relative;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.keycap-hold::after {
+  content: '';
+  position: absolute;
+  inset: -11px -6px;
+}
+
+/* A project's screenshot or recording: the column's full width, outlined by the same 1px line that
+   outlines code blocks, so a dark screenshot on the dark page still has an edge. Square corners, as
+   everything in the reading column */
+.project-media {
+  margin: 0;
+}
+
+.project-media img,
+.project-media video {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--color-line);
+  background: color-mix(in srgb, var(--color-ink) 4%, transparent);
+}

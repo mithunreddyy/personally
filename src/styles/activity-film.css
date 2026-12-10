@@ -1,0 +1,349 @@
+/* ── /activity: the monitor ── */
+.panel.run-monitor {
+  padding: 16px 18px 18px;
+}
+
+.run-monitor .panel-head {
+  margin-bottom: 12px;
+}
+
+.run-monitor .panel-title {
+  font-size: clamp(30px, 4cqi, 44px);
+}
+
+/* Measured results, one line each: the number first in ink at a fixed width, so the figures line up as a
+   column and read before what was measured */
+.case-figures {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+
+.case-figures > div {
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr);
+  column-gap: 16px;
+  align-items: baseline;
+  padding: 10px 0;
+}
+
+.case-figures > div + div {
+  border-top: 1px solid var(--color-line);
+}
+
+.case-figures dd {
+  margin: 0;
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: 28px;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.case-figures dt {
+  color: var(--color-muted);
+}
+
+@media (max-width: 520px) {
+  .case-figures > div {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 2px;
+  }
+}
+
+.case-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.88em;
+  color: var(--color-ink);
+}
+
+/* A project's film (ProjectFilm.tsx): the reading column's width, the same edges as the text around it. Its
+   seek bar is a rounded track with a square tile for the playhead */
+.film {
+  width: 100%;
+  margin: 0;
+}
+
+.film-screen {
+  position: relative;
+}
+
+/* /activity (ActivityView.tsx): the run monitor, a cream panel the width of the grid. The year is cut into
+   bands of weeks so each day is a large square, in four steps of ink with empty days outlined. The range input
+   lies behind the bands, so arrow keys and screen readers pick the day, and its focus shows on the monitor */
+.run-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+}
+
+.run-readout {
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.run-count {
+  margin-right: 4px;
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: 34px;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.run-bands {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.run-bands:has(.run-range:focus-visible) {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 8px;
+  border-radius: 8px;
+}
+
+/* Day names to the left of their rows, month names over their weeks */
+.run-band {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  grid-template-areas: '. months' 'days grid';
+  column-gap: 8px;
+}
+
+.run-days {
+  grid-area: days;
+  display: grid;
+  grid-template-rows: repeat(7, 1fr);
+  font-size: 11px;
+  line-height: 1;
+  font-weight: 500;
+  color: var(--color-muted);
+}
+
+.run-days span {
+  display: flex;
+  align-items: center;
+}
+
+.run-svg {
+  grid-area: grid;
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  touch-action: pan-y;
+  cursor: crosshair;
+}
+
+.run-empty {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-opacity: 0.2;
+  stroke-width: 0.6;
+}
+
+.run-l1 { fill: var(--color-ink); fill-opacity: 0.52; }
+.run-l2 { fill: var(--color-ink); fill-opacity: 0.68; }
+.run-l3 { fill: var(--color-ink); fill-opacity: 0.84; }
+.run-l4 { fill: var(--color-ink); }
+
+.run-pick {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 1.4;
+  pointer-events: none;
+}
+
+.run-range {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  /* Pointer input goes to the squares; the input keeps keyboard and assistive input */
+  pointer-events: none;
+}
+
+.run-months {
+  grid-area: months;
+  position: relative;
+  height: 20px;
+  color: var(--color-muted);
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 500;
+}
+
+.run-months span {
+  position: absolute;
+  top: 0;
+}
+
+.run-legend {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-muted);
+}
+
+.run-legend svg {
+  display: block;
+}
+
+.run-check {
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--color-muted);
+  text-underline-offset: 3px;
+}
+
+.run-check:hover:not(:disabled) {
+  text-decoration-color: var(--color-ink);
+}
+
+.run-check:disabled {
+  color: var(--color-muted);
+  cursor: progress;
+}
+
+/* Rounded like a screen: 14px (10px on phones) */
+.film-screen {
+  border-radius: var(--screen-radius);
+}
+
+:root {
+  --screen-radius: 14px;
+}
+
+@media (max-width: 720px) {
+  :root {
+    --screen-radius: 10px;
+  }
+}
+
+.film-screen {
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.film-screen video {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--color-ink) 4%, transparent);
+  cursor: pointer;
+}
+
+/* The hairline sits inside the corner, over the picture, so light and dark films both get an edge */
+.film-screen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--color-line);
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.film-error {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  background: color-mix(in srgb, var(--color-bg) 90%, transparent);
+  color: var(--color-body);
+}
+
+.film-path {
+  position: relative;
+  height: 48px;
+  cursor: pointer;
+  /* A sideways drag scrubs; an upward swipe still scrolls the page */
+  touch-action: pan-y;
+}
+
+.film-path {
+  --at: 0;
+}
+
+/* The track: a rounded bar filled up to the playhead, which is a small square tile */
+.film-path-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 12px;
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(var(--color-ink), var(--color-ink)) 0 0 / calc(7px + (100% - 14px) * var(--at)) 100% no-repeat,
+    var(--color-line);
+}
+
+.film-path-head {
+  position: absolute;
+  left: calc((100% - 14px) * var(--at));
+  bottom: 7px;
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  background: var(--color-ink);
+  pointer-events: none;
+}
+
+.film-path:focus-visible {
+  outline: none;
+}
+
+.film-path:focus-visible .film-path-head {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+.film-controls {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  margin-top: 8px;
+}
+
+/* Text buttons with a 44px target pulled back by a negative margin, as in the games' picker */
+.film-word {
+  padding: 11px 8px;
+  margin: -11px -8px;
+  color: var(--color-ink);
+  cursor: pointer;
+}
+
+/* The sound toggle sits at the far end of the bar */
+.film-word-end {
+  margin-left: auto;
+}
+
+/* The film bar wraps on narrow phones rather than squeezing its words together */
+.film-controls {
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+
+.film-word:disabled {
+  color: var(--color-muted);
+  cursor: default;
+}
+
+.film-offline {
+  gap: 10px;
+  padding: 16px;
+  text-align: center;
+}

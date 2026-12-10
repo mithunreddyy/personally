@@ -1,0 +1,400 @@
+/* ── Reading pages (Article.tsx): rows on the plain ground under the band, each section's name in the margin
+   beside its text, a hairline between them. The left edge lines up with the band's words ── */
+.reading {
+  width: var(--wide-w);
+  margin-inline: calc((100% - var(--wide-w)) / 2);
+  min-width: 0;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 640px);
+  column-gap: 40px;
+  padding: 36px 28px;
+  min-width: 0;
+  scroll-margin-top: 16px;
+}
+
+.row + .row {
+  border-top: 1px solid var(--color-line);
+}
+
+.row:first-child {
+  padding-top: 0;
+}
+
+.row-head {
+  grid-column: 1;
+  position: sticky;
+  top: var(--header-top);
+  align-self: start;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 19px;
+  line-height: 26px;
+  letter-spacing: -0.01em;
+  color: var(--color-ink);
+}
+
+.row-body {
+  grid-column: 2;
+  min-width: 0;
+  font-size: 16px;
+  line-height: 27px;
+}
+
+/* The film runs the full width of the page */
+.row-wide {
+  display: block;
+}
+
+/* The first thing read: larger, in the display face */
+.row-lead .row-body p {
+  font-family: var(--font-display);
+  font-weight: 350;
+  font-size: 26px;
+  line-height: 36px;
+  letter-spacing: -0.015em;
+  color: var(--color-ink);
+  text-align: left;
+  hyphens: manual;
+  text-wrap: pretty;
+}
+
+.post-quote {
+  font-family: var(--font-display);
+  font-weight: 350;
+  font-size: 22px;
+  line-height: 31px;
+  color: var(--color-ink);
+}
+
+.row.next {
+  align-items: baseline;
+  color: var(--color-ink);
+  text-decoration: none;
+  border-top: 1px solid var(--color-line);
+}
+
+.next .row-head {
+  position: static;
+  color: var(--color-muted);
+}
+
+.next-title {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: 40px;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+  text-underline-offset: 6px;
+  text-decoration-thickness: 1px;
+}
+
+.next-line {
+  display: block;
+  margin-top: 6px;
+  font-size: 15px;
+  line-height: 23px;
+  color: var(--color-muted);
+}
+
+.next:focus-visible .next-title {
+  text-decoration-line: underline;
+}
+
+@media (hover: hover) {
+  .next:hover .next-title {
+    text-decoration-line: underline;
+  }
+}
+
+@media (max-width: 900px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 12px;
+    padding: 28px 4px;
+  }
+
+  .row-head,
+  .row-body {
+    grid-column: 1;
+  }
+
+  .row-head {
+    position: static;
+  }
+
+  .row-lead .row-body p {
+    font-size: 21px;
+    line-height: 30px;
+  }
+
+  .next-title {
+    font-size: 30px;
+  }
+}
+
+/* ── A case study's facts, inside its band (ProjectView.tsx): the measured result set large, then ruled lines.
+   Everything is the band's own ink, so the page wears one colour ── */
+.band-meta:has(.spec) {
+  max-width: none;
+  align-self: stretch;
+  align-items: stretch;
+}
+
+.spec {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px 48px;
+  margin-top: 26px;
+  padding-top: 22px;
+  border-top: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+}
+
+.spec[data-result] {
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+}
+
+.spec-result .spec-figure {
+  font-family: var(--font-display);
+  font-weight: 200;
+  font-size: clamp(64px, 9cqi, 120px);
+  line-height: 0.95;
+  letter-spacing: -0.05em;
+}
+
+.spec-result .spec-outcome {
+  max-width: 34ch;
+  margin-top: 10px;
+  font-size: 16px;
+  line-height: 23px;
+  text-wrap: pretty;
+}
+
+.spec-lines {
+  margin: 0;
+}
+
+.spec-lines > div {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  gap: 16px;
+  padding: 11px 0;
+}
+
+.spec-lines > div + div {
+  border-top: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+}
+
+.spec-lines > div:first-child {
+  padding-top: 0;
+}
+
+.spec-lines dt {
+  font-size: 13px;
+  line-height: 22px;
+  font-weight: 700;
+}
+
+.spec-lines dd {
+  margin: 0;
+  min-width: 0;
+  font-size: 15px;
+  line-height: 22px;
+  overflow-wrap: break-word;
+}
+
+@media (max-width: 760px) {
+  .spec[data-result] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .spec-lines > div {
+    grid-template-columns: 82px minmax(0, 1fr);
+    gap: 12px;
+  }
+}
+
+/* The write-up's lists as run-in paragraphs: the lead-in is the head, in ink, and there are no markers */
+.case-runin {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.case-runin-head {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 18px;
+  line-height: 25px;
+}
+
+/* A source reference: a small raised number, linking to the list under Sources */
+.case-ref {
+  font-size: 0.68em;
+  line-height: 0;
+  margin-left: 0.12em;
+}
+
+.case-ref a {
+  position: relative;
+  color: var(--color-muted);
+  transition: color 0.2s ease;
+}
+
+.case-ref a:hover,
+.case-ref a:focus-visible {
+  color: var(--color-ink);
+}
+
+/* A thumb-sized target around the small number */
+.case-ref a::after {
+  content: '';
+  position: absolute;
+  inset: -14px -12px;
+}
+
+.case-sources {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.case-sources li {
+  text-align: left;
+  hyphens: manual;
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  scroll-margin-top: 96px;
+}
+
+.case-sources-n {
+  color: var(--color-muted);
+}
+
+/* Arriving from a reference: its number turns ink */
+.case-sources li:target .case-sources-n {
+  color: var(--color-ink);
+}
+
+/* A project's logo and its own silhouette cast behind it (ProjectMark.tsx). The logo is the file as a mask in
+   the tile's ink; the three shadows are the same shape in a darker mix of the tile's own colour, so they read as
+   cast shadows on rich and pale tiles alike, never as a glow. --k is each one's depth */
+.mark {
+  --size: 96px;
+  position: relative;
+  display: block;
+  width: var(--size);
+  height: var(--size);
+  isolation: isolate;
+}
+
+.mark i,
+.mark b {
+  position: absolute;
+  inset: 0;
+  mask: var(--shape) center / contain no-repeat;
+  -webkit-mask: var(--shape) center / contain no-repeat;
+}
+
+.mark b {
+  background: var(--tile-fg);
+}
+
+.mark i {
+  background: color-mix(in oklab, var(--tile-bg), black 42%);
+  opacity: calc(1 - var(--k) * 0.26);
+  translate: calc(var(--k) * 5%) calc(var(--k) * 6%);
+  animation: mark-swing 2.4s ease-in-out 2;
+}
+
+/* sieve's shadows drop straight down, as through its mesh; dropster's turn a little, as its ring does */
+.mark-sieve i {
+  translate: calc(var(--k) * 2%) calc(var(--k) * 7%);
+  animation-name: mark-sift;
+}
+
+.mark-dropster i {
+  rotate: calc(var(--k) * 6deg);
+}
+
+@keyframes mark-swing {
+  0%, 100% { translate: calc(var(--k) * 5%) calc(var(--k) * 6%); }
+  35% { translate: calc(var(--k) * -5%) calc(var(--k) * 6%); rotate: calc(var(--k) * -5deg); }
+  70% { translate: calc(var(--k) * 7%) calc(var(--k) * 1%); }
+}
+
+@keyframes mark-sift {
+  0%, 100% { translate: calc(var(--k) * 2%) calc(var(--k) * 7%); }
+  35% { translate: calc(var(--k) * -3%) calc(var(--k) * 3%); }
+  70% { translate: calc(var(--k) * 4%) calc(var(--k) * 10%); }
+}
+
+/* In a tile the shadow moves while the live tiles play, and the Pause button stops it with them */
+.t-mark {
+  --size: clamp(56px, 32cqi, 92px);
+  grid-area: ico;
+  align-self: start;
+  margin: 2px 0 22px;
+}
+
+.tiles .mark i {
+  animation-iteration-count: infinite;
+  animation-duration: 6s;
+}
+
+.tiles[data-still] .mark i {
+  animation-play-state: paused;
+}
+
+/* In a band it plays twice, under five seconds, then rests; pointing at the logo plays it again */
+.band-mark {
+  --size: clamp(96px, 13cqi, 168px);
+  position: absolute;
+  right: 11cqi;
+  top: 108px;
+}
+
+@media (hover: hover) {
+  .band-mark:hover i {
+    animation: mark-replay 2.4s ease-in-out infinite;
+  }
+}
+
+@keyframes mark-replay {
+  0%, 100% { translate: calc(var(--k) * 5%) calc(var(--k) * 6%); }
+  50% { translate: calc(var(--k) * -5%) calc(var(--k) * 6%); }
+}
+
+@media (max-width: 780px) {
+  .band-mark {
+    position: relative;
+    right: auto;
+    top: auto;
+    margin: 22px 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mark i {
+    animation: none !important;
+  }
+}
+
+@media print {
+  .mark {
+    display: none;
+  }
+}

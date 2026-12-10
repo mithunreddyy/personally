@@ -16,7 +16,7 @@ No forms or environment variables. The worker serves `/api/github` (when each pu
 - `src/app/` (App, Shell, footer, command palette), `src/features/` (home, projects, writing, cv, stack, activity, play: each owns its views and helpers), `src/shared/` (SEO, List, theme, hooks used by more than one feature)
 - `content/`: all site content as Markdown with frontmatter (`profile.md`, `skills.md`, `experience/`, `projects/`, `blog/`). Edit these to change details.
 - `src/lib/content.ts`: parses `content/` at build time; `src/constants.ts` re-exports it
-- `src/index.css`: Tailwind theme tokens and the editorial blog styles
+- `src/index.css` imports `src/styles/*.css` in cascade order: `tokens.css` holds the Tailwind `@theme` tokens, the rest are one file per area
 
 ## Design
 
