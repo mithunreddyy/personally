@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 @theme {
-  /* Self-hosted (src/main.tsx). Hanken carries text, Bricolage display type, Micro 5 only the name (DESIGN.md › Type) */
+  /* Self-hosted (src/app/main.tsx). Hanken carries text, Bricolage display type, Micro 5 only the name (DESIGN.md › Type) */
   --font-sans: "Hanken Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Bricolage Grotesque Variable", "Hanken Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
   --font-pixel: "Micro 5", ui-monospace, monospace;
@@ -498,7 +498,7 @@ button[aria-label*="mode"],
   }
 }
 
-/* Games (src/components/games): the whole stage is the control. Every game shares one 7 by 4 stage, so
+/* Games (src/features/play): the whole stage is the control. Every game shares one 7 by 4 stage, so
    switching games never moves the page. It fills the Play tile's stage box, and on short screens it shrinks,
    keeping its shape, so the stage, score and rules fit in view together. Sized in CSS, so the prerendered page
    reserves the space before the canvas draws. Touch is fully captured on the stage, so a held finger that

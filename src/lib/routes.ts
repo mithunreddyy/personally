@@ -1,11 +1,11 @@
 // The reading pages' chunks. App.tsx lazy-loads them from here, and links warm them up on hover or focus,
 // so a page change rarely has to wait on the network
-export const loadBlogPost = () => import('../components/BlogPostView');
-export const loadProject = () => import('../components/ProjectView');
-export const loadCv = () => import('../components/CvView');
-export const loadActivity = () => import('../components/ActivityView');
-export const loadWriting = () => import('../components/WritingView');
-export const loadStack = () => import('../components/StackView');
+export const loadBlogPost = () => import('../features/writing/BlogPostView');
+export const loadProject = () => import('../features/projects/ProjectView');
+export const loadCv = () => import('../features/cv/CvView');
+export const loadActivity = () => import('../features/activity/ActivityView');
+export const loadWriting = () => import('../features/writing/WritingView');
+export const loadStack = () => import('../features/stack/StackView');
 
 const PAGES: Record<string, () => Promise<unknown>> = { '/cv': loadCv, '/activity': loadActivity, '/writing': loadWriting, '/stack': loadStack };
 
