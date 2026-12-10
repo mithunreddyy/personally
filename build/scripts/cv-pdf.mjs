@@ -1,5 +1,5 @@
 // The downloadable CV, drawn at build time from the same data as the CV page (src/lib/cvSheet.ts), so the PDF and
-// the page cannot disagree. Called by scripts/prerender.mjs and, under `npm run dev`, by vite-plugin-cvpdf.ts.
+// the page cannot disagree. Called by build/scripts/prerender.mjs and, under `npm run dev`, by build/plugins/cvpdf.ts.
 //
 // The sheet is a two-column template on one grid. Every distance is a multiple of the 4pt unit: 36 margin (9u),
 // 16 gutter (4u), and a spacing scale of 4, 8, 12, 16 and 20 used for all gaps, so nothing sits at an arbitrary

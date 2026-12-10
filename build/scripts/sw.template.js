@@ -1,4 +1,4 @@
-// Service worker for mithun.fyi. scripts/prerender.mjs fills in the version, base path and precache list
+// Service worker for mithun.fyi. build/scripts/prerender.mjs fills in the version, base path and precache list
 // on every build, so this file only describes how requests are answered.
 const VERSION = '__VERSION__';
 const BASE = '__BASE__';

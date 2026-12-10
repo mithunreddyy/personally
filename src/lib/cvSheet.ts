@@ -1,6 +1,6 @@
 import { CV_SECTIONS, CV_UPDATED, EXPERIENCES, PERSONAL_INFO, PROJECTS, SKILL_GROUPS } from '../constants';
 
-/** What the CV PDF is drawn from (scripts/cv-pdf.mjs): the same data the CV page shows, so the two cannot differ */
+/** What the CV PDF is drawn from (build/scripts/cv-pdf.mjs): the same data the CV page shows, so the two cannot differ */
 export function cvSheet() {
   return {
     name: PERSONAL_INFO.name,

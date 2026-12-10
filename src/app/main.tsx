@@ -17,7 +17,7 @@ const app = (
   </StrictMode>
 );
 
-// Built pages arrive already rendered (scripts/prerender.mjs), so React picks up that markup instead of
+// Built pages arrive already rendered (build/scripts/prerender.mjs), so React picks up that markup instead of
 // redrawing it; the dev server sends an empty root and renders from scratch
 if (root.hasChildNodes()) hydrateRoot(root, app);
 else createRoot(root).render(app);

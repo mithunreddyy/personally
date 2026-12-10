@@ -2,11 +2,11 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
 import {defineConfig, loadEnv} from 'vite';
-import {feed} from './vite-plugin-feed';
-import {sitemap} from './vite-plugin-sitemap';
-import {palette} from './vite-plugin-palette';
-import {cvPdf} from './vite-plugin-cvpdf';
-import {activityDev} from './vite-plugin-activity';
+import {feed} from './build/plugins/feed';
+import {sitemap} from './build/plugins/sitemap';
+import {palette} from './build/plugins/palette';
+import {cvPdf} from './build/plugins/cvpdf';
+import {activityDev} from './build/plugins/activity';
 
 export default defineConfig(({mode, isSsrBuild}) => {
   const env = loadEnv(mode, '.', '');
@@ -20,7 +20,7 @@ export default defineConfig(({mode, isSsrBuild}) => {
       __BUILD_YEAR__: JSON.stringify(new Date().getFullYear()),
     },
     build: {
- // The server build (scripts/prerender.mjs) only needs the render code, not a second copy of public/
+ // The server build (build/scripts/prerender.mjs) only needs the render code, not a second copy of public/
  copyPublicDir: !isSsrBuild,
  },
  resolve: {

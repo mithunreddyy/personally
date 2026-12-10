@@ -2,12 +2,12 @@
 // The mark is the letter "m" from Micro 5, the face the name is set in (DESIGN.md › Type), taken from the font's
 // own outline: 5 by 4 squares on a 150-unit grid. Sizes are chosen so a square lands on whole pixels at 16, 32
 // and 48px. Colours are the CV tile's marigold and the palette's brown ink (src/lib/palette.ts).
-// Run: node scripts/icons.mjs
+// Run: node build/scripts/icons.mjs
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 
-const out = file => fileURLToPath(new URL(`../public/${file}`, import.meta.url));
+const out = file => fileURLToPath(new URL(`../../public/${file}`, import.meta.url));
 const M = 'M300 450H150V0H0V600H300ZM450 600H600V450H450ZM300 450H450V0H300ZM600 450H750V0H600Z';
 const TILE = '#F5B52E';
 const INK = '#533416';

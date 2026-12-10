@@ -1,6 +1,6 @@
 // Link-preview cards (1200 by 630 PNG), one per page, drawn at build time: the title in Bricolage Grotesque over
 // a row of the start screen's tiles, the first naming what the page is (Writing, Work, or the name on home). Text is set as the fonts' own outlines, so none has to be installed.
-// Called by scripts/prerender.mjs with the list from entry-server's cards()
+// Called by build/scripts/prerender.mjs with the list from entry-server's cards()
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
@@ -8,7 +8,7 @@ import { dirname, join } from 'node:path';
 import { Resvg } from '@resvg/resvg-js';
 import opentype from 'opentype.js';
 
-import { builtIn } from '../src/lib/palette.ts';
+import { builtIn } from '../../src/lib/palette.ts';
 
 const require = createRequire(import.meta.url);
 // opentype.js reads WOFF, not WOFF2, so the cards use the static @fontsource builds of the site's faces

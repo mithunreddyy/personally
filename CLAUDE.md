@@ -5,7 +5,7 @@ Personal portfolio for Mithun Reddy: case studies, an editorial blog, and a live
 ## Commands
 
 - `npm run dev`: dev server on port 3000
-- `npm run build`: production build, then `scripts/prerender.mjs` renders every route to its own HTML file (with its head tags), a real `404.html`, `llms.txt`, and the service worker `sw.js` from `scripts/sw.template.js`
+- `npm run build`: production build, then `build/scripts/prerender.mjs` renders every route to its own HTML file (with its head tags), a real `404.html`, `llms.txt`, and the service worker `sw.js` from `build/scripts/sw.template.js`
 - `npm run lint`: type check (`tsc --noEmit`)
 - Deploy: `npm run deploy` builds and publishes to https://mithun.fyi as a Cloudflare Worker with static assets (`wrangler.jsonc`, `worker/index.ts` sends www to the bare domain). Run `npx wrangler login` once first. GitHub Pages backup publishes to https://mithunreddyy.github.io/Portfolio/. Production builds use `import.meta.env.BASE_URL` to reference public assets.
 
@@ -22,7 +22,7 @@ No forms or environment variables. The worker serves `/api/github` (when each pu
 
 - Direction lives in `DESIGN.md`. Read it before any UI, copy, or layout work.
 - Colors, fonts, and radii come from the `@theme` tokens in `src/index.css`. Do not hardcode new colors.
-- Dark (warm brown-black `#17130F`, the Tiles ground) is the default. Colours are retro print sets from `src/lib/palette.ts`: every page picks new ones on every load (a designed look is the fallback), both, inlined into `<head>` by `vite-plugin-palette.ts`. Light is a working toggle via `data-theme="light"`. Test both.
+- Dark (warm brown-black `#17130F`, the Tiles ground) is the default. Colours are retro print sets from `src/lib/palette.ts`: every page picks new ones on every load (a designed look is the fallback), both, inlined into `<head>` by `build/plugins/palette.ts`. Light is a working toggle via `data-theme="light"`. Test both.
 
 <!-- antislop:start -->
 ## antislop

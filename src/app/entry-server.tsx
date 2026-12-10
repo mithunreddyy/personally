@@ -35,7 +35,7 @@ export function routes(): string[] {
   ];
 }
 
-/** The link-preview card for each page (scripts/og-cards.mjs draws them). Paths match ogImage() in SEO.tsx */
+/** The link-preview card for each page (build/scripts/og-cards.mjs draws them). Paths match ogImage() in SEO.tsx */
 export function cards(): { file: string; title: string; line: string; kind: 'home' | 'cv' | 'post' | 'project' | 'stack' | 'activity' }[] {
   return [
     { file: 'og-image.png', title: PERSONAL_INFO.name, line: `${PERSONAL_INFO.role}. Case studies, writing and small games.`, kind: 'home' },
@@ -79,7 +79,7 @@ function header(title: string, path: string, lines: (string | false | undefined)
 
 /**
  * A plain Markdown copy of every indexable page, from the same content files and data the HTML is built
- * from. scripts/prerender.mjs writes each to its path, and /sitemap.md lists them all
+ * from. build/scripts/prerender.mjs writes each to its path, and /sitemap.md lists them all
  */
 export function markdownPages(): { path: string; page: string; title: string; markdown: string }[] {
   const [current, ...earlier] = EXPERIENCES;

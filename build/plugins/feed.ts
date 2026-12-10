@@ -3,7 +3,7 @@ import path from 'path';
 import type { Plugin } from 'vite';
 
 const SITE = 'https://mithun.fyi';
-const BLOG_DIR = path.resolve(__dirname, 'content/blog');
+const BLOG_DIR = path.resolve(__dirname, '../../content/blog');
 
 const escape = (text: string) =>
   text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');

@@ -8,7 +8,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { writeCv } from './cv-pdf.mjs';
 import { writeCards } from './og-cards.mjs';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const dist = join(root, 'dist');
 const ssrDir = join(root, '.ssr');
 // Same switch as vite.config.ts: the GitHub Pages backup lives under /Portfolio/
@@ -81,10 +81,10 @@ for (const copy of copies) {
 }
 writeFileSync(join(dist, 'sitemap.md'), sitemapMd());
 
-// Link-preview cards, one per page, over a row of tiles (scripts/og-cards.mjs)
+// Link-preview cards, one per page, over a row of tiles (build/scripts/og-cards.mjs)
 const cardCount = writeCards(cards(), dist);
 
-// The CV as a PDF, from the same data as the CV page (scripts/cv-pdf.mjs)
+// The CV as a PDF, from the same data as the CV page (build/scripts/cv-pdf.mjs)
 writeCv(cvSheet(), join(dist, 'mithun-reddy-cv.pdf'));
 
 // Service worker: the pages, the app code and styles, the first-paint font and the icons are cached up
@@ -102,7 +102,7 @@ const hash = createHash('sha256');
 for (const file of files.filter(file => file !== 'sw.js').sort()) hash.update(file).update(readFileSync(join(dist, file)));
 const version = hash.digest('hex').slice(0, 12);
 
-const sw = readFileSync(join(root, 'scripts', 'sw.template.js'), 'utf8')
+const sw = readFileSync(join(root, 'build', 'scripts', 'sw.template.js'), 'utf8')
   .replace('__VERSION__', version)
   .replace('__BASE__', base)
   .replace('[/* __PRECACHE__ */]', JSON.stringify(precache, null, 2));

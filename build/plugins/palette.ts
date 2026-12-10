@@ -2,9 +2,9 @@ import fs from 'fs';
 import path from 'path';
 import { Plugin, transformWithEsbuild } from 'vite';
 
-import { stylesheet } from './src/lib/palette';
+import { stylesheet } from '../../src/lib/palette';
 
-const SOURCE = path.resolve(__dirname, 'src/lib/palette.ts');
+const SOURCE = path.resolve(__dirname, '../../src/lib/palette.ts');
 
 /** Writes the tile colours into <head> at <!-- palette -->: the built-in values and tone classes as CSS, and the
     generator as a plain script that runs before the first paint, so a new palette never flashes in */

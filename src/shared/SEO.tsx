@@ -40,7 +40,7 @@ export function metaDescription(text: string): string {
   return kept.join(' ');
 }
 
-/** Each indexable page's plain Markdown copy (scripts/prerender.mjs writes them): /cv.md, /work/sieve.md */
+/** Each indexable page's plain Markdown copy (build/scripts/prerender.mjs writes them): /cv.md, /work/sieve.md */
 export const markdownPath = (path: string) => (path === '/' ? '/index.md' : `${path}.md`);
 
 /** Who the site is about, and the site itself: structured data for the home page, which is his profile */
@@ -88,7 +88,7 @@ export function SEO({
   noindex = false,
 }: SEOProps) {
   const siteTitle = title.includes(SITE_NAME) ? title : `${title} | ${SITE_NAME}`;
-  // Every post and project has its own card, drawn at build time (scripts/og-cards.mjs); the rest share the home card
+  // Every post and project has its own card, drawn at build time (build/scripts/og-cards.mjs); the rest share the home card
   const ownCard = /^\/(cv|writing|stack|activity|(blog|work)\/[\w-]+)$/.test(path) && !noindex;
   image ??= ownCard ? `${SITE_URL}/og${path}.png` : `${SITE_URL}/og-image.png`;
   const canonical = `${SITE_URL}${path}`;

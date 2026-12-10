@@ -1,6 +1,6 @@
 import type { Plugin } from 'vite';
 
-import { calendarUrl, looksComplete, parseCalendar } from './src/lib/activity';
+import { calendarUrl, looksComplete, parseCalendar } from '../../src/lib/activity';
 
 /** Dev only: answers /api/activity the way the worker does (worker/index.ts), straight from GitHub, so the
     Activity page and tile work under `npm run dev`. Cached in memory for five minutes. Production uses the worker */

@@ -3,8 +3,8 @@ import path from 'path';
 import type { Plugin } from 'vite';
 
 const SITE = 'https://mithun.fyi';
-const BLOG_DIR = path.resolve(__dirname, 'content/blog');
-const PROJECTS_DIR = path.resolve(__dirname, 'content/projects');
+const BLOG_DIR = path.resolve(__dirname, '../../content/blog');
+const PROJECTS_DIR = path.resolve(__dirname, '../../content/projects');
 
 function slugOf(file: string) {
   return file.replace(/\.md$/, '').replace(/^\d+-/, '');
@@ -44,9 +44,9 @@ function buildSitemap(): string {
   const projects = pagesFrom(PROJECTS_DIR, '/work/');
   const posts = pagesFrom(BLOG_DIR, '/blog/');
   const newest = [...projects, ...posts].map(p => p.lastmod).filter(Boolean).sort().at(-1);
-  const cvUpdated = readSafe(() => dateIn(path.resolve(__dirname, 'content/cv.md'), 'updated'));
+  const cvUpdated = readSafe(() => dateIn(path.resolve(__dirname, '../../content/cv.md'), 'updated'));
   const activityChecked = readSafe(
-    () => (JSON.parse(fs.readFileSync(path.resolve(__dirname, 'content/activity.json'), 'utf8')).checkedAt as string).slice(0, 10),
+    () => (JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../content/activity.json'), 'utf8')).checkedAt as string).slice(0, 10),
   );
   const pages = [
     { route: '/', lastmod: newest },

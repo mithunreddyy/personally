@@ -1,5 +1,5 @@
 // The tile colours (DESIGN.md › Colour), as data: a library of retro print colours, and for each section of the
-// site a few "looks" built from it. vite-plugin-palette.ts inlines this file into every page's <head>, where each
+// site a few "looks" built from it. build/plugins/palette.ts inlines this file into every page's <head>, where each
 // load picks a look per section before the first paint; the fixed pick gives the built-in colours and the share
 // cards. Plain TypeScript with no imports, so Node, Vite and the browser all run it
 

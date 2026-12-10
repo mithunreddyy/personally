@@ -1,5 +1,5 @@
 // A year of public GitHub contributions, read from GitHub's own contribution calendar. Shared by the worker
-// (/api/activity) and the dev server (vite-plugin-activity.ts), so both parse the same way.
+// (/api/activity) and the dev server (build/plugins/activity.ts), so both parse the same way.
 // Plain TypeScript with no imports, so Node can run it directly
 
 export interface ActivityDay {

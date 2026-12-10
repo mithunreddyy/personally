@@ -3,7 +3,7 @@ import os from 'os';
 import path from 'path';
 import type { Plugin } from 'vite';
 
-/** Dev only: serves the CV PDF the build writes (scripts/cv-pdf.mjs), drawn on request from the current content,
+/** Dev only: serves the CV PDF the build writes (build/scripts/cv-pdf.mjs), drawn on request from the current content,
     so the CV's Download PDF link works under `npm run dev` too. A production build writes the file itself */
 export function cvPdf(): Plugin {
   return {
@@ -14,7 +14,7 @@ export function cvPdf(): Plugin {
         if (req.url?.split('?')[0] !== '/mithun-reddy-cv.pdf') return next();
         try {
           const { cvSheet } = await server.ssrLoadModule('/src/lib/cvSheet.ts');
-          const { writeCv } = await import('./scripts/cv-pdf.mjs');
+          const { writeCv } = await import('../scripts/cv-pdf.mjs');
           const file = path.join(os.tmpdir(), `mithun-cv-${process.pid}.pdf`);
           const done = new Promise<void>(resolve => writeCv(cvSheet(), file, resolve));
           await done;
