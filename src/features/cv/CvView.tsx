@@ -1,19 +1,23 @@
-import { CV_SECTIONS, CV_UPDATED, EXPERIENCES, PERSONAL_INFO, PROJECTS } from '../../constants';
+import { useEffect } from 'react';
+
+import { CV_SECTIONS, CV_UPDATED, EXPERIENCES, PERSONAL_INFO } from '../../constants';
 import { formatPostDate } from '../../lib/utils';
 import { Band } from '../home/Band';
+import { downloadResume } from '../home/Hero';
+import { EmailCopy } from '../../shared/EmailCopy';
 import { CvProfile } from './CvProfile';
-import { EntrySections, ExperienceSection, ProjectsSection, StackSection } from './CvSections';
+import { EntrySections, ExperienceSection, StackSection } from './CvSections';
 import { SEO, SITE_URL } from '../../shared/SEO';
 
 const EXTRA = CV_SECTIONS.map(section => ({ ...section, id: section.title.toLowerCase().replace(/[^a-z0-9]+/g, '-') }));
 
-const PARTS = [
-  { id: 'profile', title: 'Profile' },
-  { id: 'experience', title: 'Experience' },
-  { id: 'stack', title: 'Stack' },
-  ...(PROJECTS.length ? [{ id: 'projects', title: 'Projects' }] : []),
-  ...(EXTRA.length ? [{ id: EXTRA[0].id, title: EXTRA.map(section => section.title).join(' and ') }] : []),
-];
+/** Whole years from the first month of work (`since`, YYYY-MM) to the CV's updated date, rounded */
+function yearsSince(since: string, on: string) {
+  const [year, month] = since.split('-').map(Number);
+  const date = new Date(on);
+  if (!year || !month || Number.isNaN(date.getTime())) return 0;
+  return Math.round(((date.getFullYear() - year) * 12 + date.getMonth() + 1 - month) / 12);
+}
 
 /** "Mithun Reddy Sudireddy's CV: Data Engineer at HSBC, before that Pentagram InfoTech and Zensar Technologies. …" */
 function cvDescription() {
@@ -26,6 +30,16 @@ function cvDescription() {
 }
 
 export function CvView() {
+  const current = EXPERIENCES[0];
+  const years = yearsSince(PERSONAL_INFO.since, CV_UPDATED);
+
+  // A folded job would print without its bullets, so printing opens them all
+  useEffect(() => {
+    const openAll = () => document.querySelectorAll<HTMLDetailsElement>('.job details').forEach(d => (d.open = true));
+    window.addEventListener('beforeprint', openAll);
+    return () => window.removeEventListener('beforeprint', openAll);
+  }, []);
+
   return (
     <>
       <SEO
@@ -46,24 +60,35 @@ export function CvView() {
       />
 
       <Band tone="cv" app="cv" heading={PERSONAL_INFO.name} compact>
+        <p className="band-line cv-role">
+          {current && `${current.role} at ${current.company}`}
+          {current && years > 0 && ' · '}
+          {years > 0 && `${years} years`}
+        </p>
+        <div className="cv-actions print:hidden">
+          <button type="button" className="cv-action" onClick={() => downloadResume(PERSONAL_INFO.resumeUrl)}>
+            Download CV PDF
+          </button>
+          <span className="cv-action cv-action-mail">
+            <EmailCopy email={PERSONAL_INFO.email} />
+          </span>
+          <a href={`https://github.com/${PERSONAL_INFO.github}`} target="_blank" rel="noreferrer" className="link-line hit-44">
+            GitHub
+          </a>
+          <a href={`https://www.linkedin.com/in/${PERSONAL_INFO.linkedin}`} target="_blank" rel="noreferrer" className="link-line hit-44">
+            LinkedIn
+          </a>
+        </div>
         {CV_UPDATED && (
-          <p className="band-line">
+          <p className="cv-updated">
             Updated <time dateTime={CV_UPDATED}>{formatPostDate(CV_UPDATED, 'long')}</time>
           </p>
         )}
-        <nav aria-label="On this page" className="band-pills">
-          {PARTS.map(part => (
-            <a key={part.id} href={`#${part.id}`} className="chip">
-              {part.title}
-            </a>
-          ))}
-        </nav>
       </Band>
 
       <CvProfile />
-      <ExperienceSection experiences={EXPERIENCES} updated={CV_UPDATED} />
+      <ExperienceSection experiences={EXPERIENCES} />
       <StackSection />
-      <ProjectsSection projects={PROJECTS} />
       <EntrySections sections={EXTRA} />
 
       <footer className="hidden print:block pt-6 border-t border-black/15 text-[12px] text-black/60">
