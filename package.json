@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "clean": "rm -rf dist",
     "lint": "tsc --noEmit",
+    "test": "node --test build/scripts/smoke.test.mjs",
     "deploy": "npm run build && wrangler deploy"
   },
   "dependencies": {
