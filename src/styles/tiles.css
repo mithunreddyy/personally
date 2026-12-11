@@ -612,10 +612,12 @@
   animation-play-state: paused;
 }
 
-@media (max-width: 900px) {
+/* Tablets keep the eight-column grid; only a phone-width column drops to four. Rows stop at 140px there, so a
+   wider phone or small tablet gets landscape tiles instead of squares a screen tall */
+@media (max-width: 720px) {
   .tiles {
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    grid-auto-rows: minmax(calc((var(--wide-w) - 3 * var(--gap)) / 4), auto);
+    grid-auto-rows: minmax(min(calc((var(--wide-w) - 3 * var(--gap)) / 4), 140px), auto);
   }
 }
 
