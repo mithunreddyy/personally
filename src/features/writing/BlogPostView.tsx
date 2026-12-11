@@ -12,7 +12,7 @@ import { formatPostDate } from "../../lib/utils";
 import { Article, ArticleSection, NextRow } from "../projects/Article";
 import { postTile, postTitle } from "./Blog";
 import { NotFound } from "../../app/NotFound";
-import { PostChapters } from "./PostChapters";
+import { Chapters } from "../../shared/Chapters";
 import { ReadingProgress } from "./ReadingProgress";
 import { SEO } from "../../shared/SEO";
 
@@ -428,7 +428,7 @@ export function BlogPostView() {
                 {linkCopied ? "Link copied to clipboard" : ""}
               </span>
             </div>
-            <PostChapters chapters={groups.filter(g => g.id && g.title).map(g => ({ id: g.id!, title: g.title! }))} />
+            <Chapters chapters={groups.filter(g => g.id && g.title).map(g => ({ id: g.id!, title: g.title! }))} />
           </>
         }
       >

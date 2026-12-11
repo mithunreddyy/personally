@@ -1,5 +1,6 @@
 // The stack logos, imported by name so they ship inside the app and the prerendered HTML. Drawn from files at
 // run time (as CSS masks), WebKit asked for them again on repaint under the service worker and left them blank
+import apacheairflow from '../../assets/stack/apacheairflow.svg?raw';
 import apachecassandra from '../../assets/stack/apachecassandra.svg?raw';
 import apachespark from '../../assets/stack/apachespark.svg?raw';
 import aws from '../../assets/stack/aws.svg?raw';
@@ -7,6 +8,7 @@ import azure from '../../assets/stack/azure.svg?raw';
 import databricks from '../../assets/stack/databricks.svg?raw';
 import docker from '../../assets/stack/docker.svg?raw';
 import githubactions from '../../assets/stack/githubactions.svg?raw';
+import jest from '../../assets/stack/jest.svg?raw';
 import googlecloud from '../../assets/stack/googlecloud.svg?raw';
 import huggingface from '../../assets/stack/huggingface.svg?raw';
 import langchain from '../../assets/stack/langchain.svg?raw';
@@ -60,6 +62,7 @@ const ICONS: Record<string, StackIconShape | undefined> = {
   TensorFlow: shape(tensorflow),
   PySpark: shape(apachespark),
   Databricks: shape(databricks),
+  Airflow: shape(apacheairflow),
   PostgreSQL: shape(postgresql),
   MongoDB: shape(mongodb),
   Redis: shape(redis),
@@ -70,6 +73,7 @@ const ICONS: Record<string, StackIconShape | undefined> = {
   Docker: shape(docker),
   Terraform: shape(terraform),
   'GitHub Actions': shape(githubactions),
+  Jest: shape(jest),
   React: shape(react),
   'Tailwind CSS': shape(tailwindcss),
   BigQuery: shape(googlebigquery),

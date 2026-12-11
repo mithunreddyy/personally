@@ -5,6 +5,7 @@ import { PERSONAL_INFO, PROJECTS } from '../../constants';
 import { sinceWords, useLastPush } from '../../shared/github';
 import { displayUrl } from '../../lib/utils';
 import { Project } from '../../types';
+import { Chapters } from '../../shared/Chapters';
 import { Article, ArticleSection, NextRow } from './Article';
 import { Block } from './CaseProse';
 import { TextLink } from '../../shared/List';
@@ -66,6 +67,7 @@ export function ProjectView() {
               <ProjectSpan project={project} />
             </p>
             <Spec project={project} />
+            <Chapters chapters={project.sections.filter(s => s.id && s.title).map(s => ({ id: s.id, title: s.title }))} />
           </>
         }
       >
