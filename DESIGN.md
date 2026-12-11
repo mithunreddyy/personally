@@ -124,10 +124,9 @@ and more in the same style). The ground, text and accent are fixed and warm:
     show one group at a time.
   - Activity: one monitor panel (the year in one band on wide screens, two or three on narrow ones) with the
     three figures as small tiles inside it, and one line on the source under it.
-  - CV: the band, then ruled rows on plain ground (profile, experience, stack, projects, every section of
-    `content/cv.md`). No tiles or cells. Experience opens with the signature: the career as a run grid, a row per
-    job and a square per year. Colour there means state only: the accent is the run still going, grey a
-    finished one, and a State column says it in words.
+  - CV: a summary a recruiter reads in one pass. The band holds the role and years, the PDF and the email address.
+    Then panels in the CV's tones: the profile, a row per job that opens to its bullets (the current job open), the
+    stack as words in its groups, and education as a line each. Projects and the icon grid live on home and /stack.
     A tool carries no "used in" note and never a level.
   - Reading pages (case studies and posts) wear one colour: the band's. It holds everything a reader looks up:
     for a project the result set large and the facts, stack and links as ruled lines; for a post the title,

@@ -199,72 +199,6 @@
   }
 }
 
-/* CV Stack: the home tile's spotlight in the panel, cells larger, caption listing the lit group's tools */
-.el-live {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.el-live .el-cells {
-  grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
-  gap: 8px;
-}
-
-.el-live .el-cell {
-  border-radius: 10px;
-}
-
-.el-live .el-cell .tool-logo,
-.el-live .el-cell .tool-letter {
-  width: 24px;
-  height: 24px;
-}
-
-.el-live .el-caption {
-  min-height: 36px;
-  font-size: clamp(22px, 2.6vw, 30px);
-  line-height: 1.15;
-}
-
-.el-live .el-roll {
-  flex-wrap: wrap;
-}
-
-.el-pause {
-  align-self: flex-start;
-  min-height: 44px;
-}
-
-.el-list {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-@media print {
-  .el-live .el-cells,
-  .el-live .el-caption {
-    display: none;
-  }
-  .el-list {
-    position: static;
-    width: auto;
-    height: auto;
-    margin: 0;
-    clip-path: none;
-    white-space: normal;
-    color: #222;
-  }
-  .el-list dt {
-    font-weight: 600;
-  }
-}
-
 /* Post chapters: numbered links in the band; the one being read is ringed like a pressed chip. A chapter's heading
    stops clear of the top when a link brings it into view */
 .chapters .chip {
@@ -280,9 +214,4 @@
 
 .reading .row {
   scroll-margin-top: 24px;
-}
-
-/* A cell's section name when several short sections share one panel */
-.cv-kind {
-  font-weight: 500;
 }

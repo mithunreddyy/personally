@@ -12,52 +12,6 @@
   margin-bottom: 0;
 }
 
-.cv-cell {
-  --color-ink: var(--cell-fg);
-  --color-body: var(--cell-fg);
-  --color-muted: var(--cell-fg);
-  --color-line: color-mix(in srgb, var(--cell-fg) 30%, var(--cell-bg));
-  min-width: 0;
-  padding: 16px 18px 18px;
-  border-radius: var(--cell-r);
-  background: var(--cell-bg);
-  color: var(--cell-fg);
-  font-size: 15px;
-  line-height: 22px;
-}
-
-.cv-grid > :nth-child(even) {
-  --cell-bg: var(--tile-cell-2);
-  --cell-fg: var(--tile-cell-2-fg);
-}
-
-.cv-cell > * + * {
-  margin-top: 10px;
-}
-
-.cv-h {
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: 22px;
-  line-height: 26px;
-  letter-spacing: -0.015em;
-  color: inherit;
-}
-
-.cv-meta {
-  font-size: 14px;
-  line-height: 21px;
-}
-
-.cv-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: var(--gap);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
 /* Band: the role line, then the PDF and the address as the two things a recruiter came for */
 .cv-role {
   font-size: clamp(17px, 2vw, 20px);
@@ -83,9 +37,10 @@
   font-weight: 600;
 }
 
+/* The band's own ink and ground, swapped: a pair palette.ts checks on every load */
 button.cv-action {
-  background: var(--color-ink);
-  color: var(--color-bg);
+  background: var(--tile-fg);
+  color: var(--tile-bg);
 }
 
 .cv-action-mail {
@@ -94,8 +49,7 @@ button.cv-action {
 
 .cv-updated {
   margin-top: 14px;
-  font-size: 13px;
-  opacity: 0.85;
+  font-size: 14px;
 }
 
 /* Profile: the headline, the paragraph, the side projects in a line */
@@ -244,19 +198,51 @@ button.cv-action {
   font-size: 15px;
 }
 
-/* A cell's section name when several short sections share one panel */
-.cv-kind {
-  font-weight: 500;
+/* Education and certifications: a line each in one cell */
+.entries {
+  margin: 0;
+  padding: 16px 18px;
+  list-style: none;
+  border-radius: var(--cell-r);
+  background: var(--cell-bg);
+  color: var(--cell-fg);
+  font-size: 15px;
+  line-height: 22px;
+}
+
+.entries > li + li {
+  margin-top: 10px;
+}
+
+.entries strong {
+  font-weight: 600;
+}
+
+/* Panel titles a step smaller on a phone, so two-word titles hold one line */
+@container (max-width: 520px) {
+  .cv-panel .panel-title {
+    font-size: 34px;
+  }
 }
 
 @media (max-width: 560px) {
   .stack-words {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 2px;
+    display: block;
   }
 
-  .stack-words dd + dt {
-    margin-top: 10px;
+  .stack-words dt,
+  .stack-words dd {
+    display: inline;
+  }
+
+  .stack-words dt::after {
+    content: ': ';
+  }
+
+  .stack-words dd::after {
+    content: '';
+    display: block;
+    margin-bottom: 8px;
   }
 
   .job summary {

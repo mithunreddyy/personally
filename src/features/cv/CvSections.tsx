@@ -85,13 +85,11 @@ export function EntrySections({ sections }: { sections: (CvSection & { id: strin
   if (!sections.length) return null;
   return (
     <CvPanel id={sections[0].id} title={sections.map(s => s.title).join(' and ')} tone="education">
-      <ul className="cv-grid">
+      <ul className="entries">
         {sections.flatMap(section =>
           section.entries.map(entry => (
-            <li key={`${section.id}-${entry.name}`} className="cv-cell">
-              <p className="cv-meta cv-kind">{section.title}</p>
-              <h3 className="cv-h">{entry.name}</h3>
-              <p className="cv-meta">{[entry.sub, entry.detail, entry.place].filter(Boolean).join(', ')}</p>
+            <li key={`${section.id}-${entry.name}`}>
+              <strong>{section.title}:</strong> {[entry.name, entry.sub, entry.detail, entry.place].filter(Boolean).join(', ')}
             </li>
           )),
         )}
