@@ -23,7 +23,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 16px;
+  gap: 8px 24px;
   margin-top: 16px;
 }
 
@@ -43,8 +43,26 @@ button.cv-action {
   color: var(--tile-bg);
 }
 
-.cv-action-mail {
-  padding: 0 4px 0 0;
+/* The address and its copy button sit in the row like the links. The copy receipt takes its own line under
+   the whole row, so on a phone it never lands on GitHub and LinkedIn when they wrap below the address */
+.cv-action-mail,
+.cv-action-mail > span {
+  display: contents;
+}
+
+/* The copy button's 44px hit area is 14px wider than its icon on each side; take that back so the icon sits
+   the same 24px from GitHub as GitHub does from LinkedIn */
+.cv-action-mail > span > :first-child {
+  margin-right: -14px;
+}
+
+/* Empty, the line takes no room (its negative margin cancels the row gap); filled, it sits under the row */
+.cv-action-mail [role='status'] {
+  order: 1;
+  flex-basis: 100%;
+  min-height: 0;
+  margin-top: -8px;
+  padding-top: 0;
 }
 
 .cv-updated {
@@ -83,6 +101,25 @@ button.cv-action {
 
 .pf-side-k {
   font-weight: 600;
+}
+
+/* Wide panels: the headline takes the left column so the paragraph is not a narrow strip beside empty space */
+@container (min-width: 760px) {
+  .pf {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: 12px 40px;
+    align-items: start;
+    padding: 28px 32px 30px;
+  }
+
+  .pf-headline {
+    grid-row: span 2;
+  }
+
+  .pf > p {
+    max-width: none;
+  }
 }
 
 /* Experience: a row per job, the work folded under it. The company and years stay on one line so the

@@ -171,7 +171,7 @@ export function writeCv(sheet, file, onDone) {
   }
 
   // Footer on the last page, inside the margin and on the grid
-  doc.font('text').fontSize(7.5).fillColor(SOFT).text(`Updated ${sheet.updated}. The same content as ${sheet.site}/cv.`, main.x, BOTTOM - 8, { width: main.width, lineBreak: false });
+  doc.font('text').fontSize(7.5).fillColor(SOFT).text(`Updated ${sheet.updated}. Online at ${sheet.site}/cv.`, main.x, BOTTOM - 8, { width: main.width, lineBreak: false });
   doc.end();
   return file;
 }
