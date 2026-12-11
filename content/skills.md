@@ -36,11 +36,14 @@
 - dbt
 - PySpark
 - Databricks
+- Airflow
+- Looker Studio
 
 ## DevOps and Tools
 
 - Docker
 - GitHub Actions
+- Jest
 - Git
 - GitHub
 - Jira

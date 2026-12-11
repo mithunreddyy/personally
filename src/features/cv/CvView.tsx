@@ -19,7 +19,7 @@ function yearsSince(since: string, on: string) {
   return Math.round(((date.getFullYear() - year) * 12 + date.getMonth() + 1 - month) / 12);
 }
 
-/** "Mithun Reddy Sudireddy's CV: Data Engineer at HSBC, before that Pentagram InfoTech and Zensar Technologies. …" */
+/** "Mithun Reddy Sudireddy's CV: GCP AI Engineer at CSI Global (client: HSBC), before that Pentagram InfoTech and Zensar Technologies. …" */
 function cvDescription() {
   const [current, ...earlier] = EXPERIENCES;
   const before = earlier.map(job => job.company);
