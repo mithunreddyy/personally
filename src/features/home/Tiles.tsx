@@ -204,7 +204,8 @@ function WritingTile({ i }: { i: number }) {
 
 /** The last five weeks of GitHub contributions, a square a day, read live from the worker */
 function ActivityTile({ i }: { i: number }) {
-  const days = useActivity().data?.days ?? null;
+  const { data, state } = useActivity();
+  const days = data?.days ?? null;
   const total = days ? summarize(days).total : null;
   const recent = days ? days.slice(-35) : [];
   return (
@@ -225,7 +226,11 @@ function ActivityTile({ i }: { i: number }) {
           </span>
         )}
         {total !== null && <span className="t-figure t-figure-sm">{total}</span>}
-        <span className="t-sm">{total !== null ? 'contributions on GitHub this year' : 'A year on GitHub'}</span>
+        <span className="t-sm">{total !== null
+            ? 'contributions on GitHub this year'
+            : state === 'unavailable'
+              ? `On GitHub as ${PERSONAL_INFO.github}`
+              : 'A year on GitHub'}</span>
       </span>
       <span className="t-lab" aria-hidden="true">Activity</span>
     </TransitionLink>
