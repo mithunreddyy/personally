@@ -125,7 +125,7 @@ and more in the same style). The ground, text and accent are fixed and warm:
   - Activity: one monitor panel (the year in one band on wide screens, two or three on narrow ones) with the
     three figures as small tiles inside it, and one line on the source under it.
   - CV: a summary a recruiter reads in one pass. The band holds the role and years, the PDF and the email address.
-    Then panels in the CV's tones: the profile, a row per job that opens to its bullets (the current job open), the
+    Then panels in the CV's tones: the profile, a row per job that opens to its bullets , the
     stack as words in its groups, and education as a line each. Projects and the icon grid live on home and /stack.
     A tool carries no "used in" note and never a level.
   - Reading pages (case studies and posts) wear one colour: the band's. It holds everything a reader looks up:

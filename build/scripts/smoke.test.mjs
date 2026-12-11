@@ -29,7 +29,7 @@ test('404 page, llms.txt, CV PDF, service worker', () => {
   assert.match(read('sw.js'), /precache|cache/i);
 });
 
-test('cv summary: job details folded, first job open, every bullet in the HTML', () => {
+test('cv summary: every job folded, every bullet in the HTML', () => {
   const html = read('cv.html');
   const decode = s => s.replace(/&amp;/g, '&').replace(/&#x27;|&#39;/g, "'").replace(/&quot;/g, '"');
   const page = decode(html);
@@ -39,6 +39,6 @@ test('cv summary: job details folded, first job open, every bullet in the HTML',
       assert.ok(page.includes(bullet[1].trim()), `${file}: ${bullet[1].slice(0, 40)}`);
     }
   }
-  assert.match(html, /<details[^>]*\bopen/, 'first job open');
+  assert.ok(!/<details[^>]*\bopen/.test(html), 'every job starts folded');
   assert.ok(!html.includes('class="runs'), 'run grid removed');
 });

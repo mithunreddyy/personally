@@ -25,7 +25,7 @@ function JobHead({ job, folds }: { job: Experience; folds: boolean }) {
 }
 
 /** A row per job. The bullets sit in a <details> so they stay in the HTML (search, find in page, print); the
-    current job starts open */
+    rows start folded so the page reads as a timeline */
 export function ExperienceSection({ experiences }: { experiences: Experience[] }) {
   return (
     <CvPanel id="experience" title="Experience" tone="experience">
@@ -33,7 +33,7 @@ export function ExperienceSection({ experiences }: { experiences: Experience[] }
         {experiences.map((job, i) => (
           <li key={job.id} className="job">
             {job.highlights.length ? (
-              <details open={i === 0}>
+              <details>
                 <summary>
                   <JobHead job={job} folds />
                 </summary>
