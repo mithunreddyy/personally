@@ -1,25 +1,21 @@
 import { useEffect } from 'react';
 
-import { CV_SECTIONS, CV_UPDATED, EXPERIENCES, PERSONAL_INFO } from '../../constants';
+import { CV_HEADLINE, CV_SECTIONS, CV_UPDATED, EXPERIENCES, PERSONAL_INFO } from '../../constants';
 import { formatPostDate } from '../../lib/utils';
 import { Band } from '../home/Band';
-import { downloadResume } from '../home/Hero';
 import { EmailCopy } from '../../shared/EmailCopy';
 import { CvProfile } from './CvProfile';
-import { EntrySections, ExperienceSection, StackSection } from './CvSections';
+import { EntrySections, ExperienceSection, ProjectsSection, StackSection } from './CvSections';
 import { SEO, SITE_URL } from '../../shared/SEO';
 
 const EXTRA = CV_SECTIONS.map(section => ({ ...section, id: section.title.toLowerCase().replace(/[^a-z0-9]+/g, '-') }));
 
-/** Whole years from the first month of work (`since`, YYYY-MM) to the CV's updated date, rounded */
 function yearsSince(since: string, on: string) {
   const [year, month] = since.split('-').map(Number);
-  const date = new Date(on);
-  if (!year || !month || Number.isNaN(date.getTime())) return 0;
-  return Math.round(((date.getFullYear() - year) * 12 + date.getMonth() + 1 - month) / 12);
+  const [endYear, endMonth] = on.split('-').map(Number);
+  return endYear - year - Number(endMonth < month);
 }
 
-/** "Mithun Reddy Sudireddy's CV: GCP AI Engineer at CSI Global (client: HSBC), before that Pentagram InfoTech and Zensar Technologies. …" */
 function cvDescription() {
   const [current, ...earlier] = EXPERIENCES;
   const before = earlier.map(job => job.company);
@@ -35,9 +31,26 @@ export function CvView() {
 
   // A folded job would print without its bullets, so printing opens them all
   useEffect(() => {
-    const openAll = () => document.querySelectorAll<HTMLDetailsElement>('.job details').forEach(d => (d.open = true));
+    const folded = new Set<HTMLDetailsElement>();
+    const jobs = document.querySelectorAll<HTMLDetailsElement>('.job details');
+    const openAll = () => {
+      jobs.forEach(d => d.removeAttribute('name'));
+      jobs.forEach(d => {
+        if (!d.open) folded.add(d);
+        d.open = true;
+      });
+    };
+    const restore = () => {
+      folded.forEach(d => (d.open = false));
+      folded.clear();
+      jobs.forEach(d => d.name = 'experience');
+    };
     window.addEventListener('beforeprint', openAll);
-    return () => window.removeEventListener('beforeprint', openAll);
+    window.addEventListener('afterprint', restore);
+    return () => {
+      window.removeEventListener('beforeprint', openAll);
+      window.removeEventListener('afterprint', restore);
+    };
   }, []);
 
   return (
@@ -52,23 +65,23 @@ export function CvView() {
           '@id': `${SITE_URL}/#person`,
           name: PERSONAL_INFO.name,
           url: SITE_URL,
-          jobTitle: PERSONAL_INFO.role,
+          jobTitle: current?.role ?? PERSONAL_INFO.role,
           worksFor: EXPERIENCES[0] && { '@type': 'Organization', name: EXPERIENCES[0].company },
           alumniOf: CV_SECTIONS.find(s => s.title === 'Education')?.entries.map(e => ({ '@type': 'CollegeOrUniversity', name: e.name })),
           sameAs: [`https://github.com/${PERSONAL_INFO.github}`, `https://www.linkedin.com/in/${PERSONAL_INFO.linkedin}`],
         }}
       />
 
-      <Band tone="cv" app="cv" heading={PERSONAL_INFO.name} compact>
+      <Band tone="cv" app="cv" heading={PERSONAL_INFO.name} compact quiet>
         <p className="band-line cv-role">
           {current && `${current.role} at ${current.company}`}
           {current && years > 0 && ' · '}
-          {years > 0 && `${years} years`}
+          {years > 0 && `${years}+ years in engineering`}
         </p>
         <div className="cv-actions print:hidden">
-          <button type="button" className="cv-action" onClick={() => downloadResume(PERSONAL_INFO.resumeUrl)}>
+          <a className="cv-action" href={PERSONAL_INFO.resumeUrl} download="Mithun_Reddy_Resume.pdf">
             Download CV PDF
-          </button>
+          </a>
           <span className="cv-action cv-action-mail">
             <EmailCopy email={PERSONAL_INFO.email} />
           </span>
@@ -88,14 +101,12 @@ export function CvView() {
 
       <CvProfile />
       <ExperienceSection experiences={EXPERIENCES} />
+      <ProjectsSection />
       <StackSection />
       <EntrySections sections={EXTRA} />
 
-      <footer className="hidden print:block pt-6 border-t border-black/15 text-[12px] text-black/60">
-        <div className="flex justify-between items-baseline">
-          <span>{PERSONAL_INFO.name}, {PERSONAL_INFO.role}</span>
-          <span>https://mithun.fyi/cv</span>
-        </div>
+      <footer className="hidden print:block pt-2 text-[12px]">
+        {CV_HEADLINE} · {PERSONAL_INFO.email} · mithun.fyi/cv
       </footer>
     </>
   );

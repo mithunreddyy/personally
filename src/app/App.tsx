@@ -1,4 +1,3 @@
-import { MotionConfig } from 'motion/react';
 import { ReactNode, Suspense, lazy, useEffect } from 'react';
 import { Route, BrowserRouter as Router, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { ErrorBoundary } from './ErrorBoundary';
@@ -37,8 +36,7 @@ function Portfolio() {
 
   return (
     <>
-      {/* Name first, then the role, so the tab and the search result lead with who it is */}
-      <SEO title="Mithun Reddy · Software Engineer" />
+      <SEO title={`Mithun Reddy · ${personalInfo.role}`} />
       {/* The start screen: the name, then every place on the site as a tile (Hero.tsx, Tiles.tsx) */}
       <Hero personalInfo={personalInfo} />
       {/* Play opens here as a tile the width of the grid; its small tile above scrolls down to it */}
@@ -53,8 +51,6 @@ function Portfolio() {
     prerender (src/entry-server.tsx) wraps the same tree in a StaticRouter, so both render identical markup */
 export function Site({ router }: { router: (children: ReactNode) => ReactNode }) {
   return (
-    // "user" honors the OS reduced-motion setting for every Motion animation
-    <MotionConfig reducedMotion="user">
       <ErrorBoundary>
         {router(
           <div className="min-h-screen bg-bg text-ink relative selection:bg-accent/20 selection:text-ink">
@@ -76,7 +72,6 @@ export function Site({ router }: { router: (children: ReactNode) => ReactNode })
           </div>,
         )}
       </ErrorBoundary>
-    </MotionConfig>
   );
 }
 

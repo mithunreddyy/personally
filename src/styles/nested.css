@@ -301,3 +301,11 @@ a.cell.post {
   place-items: center;
   font-weight: 700;
 }
+.nest-posts:has(> li:only-child) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.nest-posts > li:only-child {
+  grid-column: 1 / -1;
+  grid-row: auto;
+}

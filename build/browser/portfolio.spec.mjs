@@ -1,0 +1,142 @@
+import { expect, test } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+
+test('home links reach prerendered pages and the games', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  for (const [tile, destination] of Object.entries({
+    '#tile-about': '/cv',
+    '#tile-sieve': '/work/sieve',
+    '#tile-stepboard': '/work/stepboard',
+    '#tile-dropster': '/work/dropster',
+    '#tile-nook': '/work/nook',
+    '.nest-head': '/writing',
+    '.nest-posts a': '/blog/chatgpt-has-no-zdr',
+    '#tile-stack': '/stack',
+    '#tile-activity': '/activity',
+    '#tile-play': '/#games',
+  })) {
+    await page.goto('/');
+    await page.locator(tile).first().click();
+    await expect(page).toHaveURL(url => url.pathname + url.hash === destination);
+    if (destination === '/#games') await expect(page.locator('#games')).toBeVisible();
+    else await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  }
+  expect(errors).toEqual([]);
+});
+
+test('pause survives navigation and results stay visible with reduced motion', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Pause the live tiles' }).click();
+  await page.locator('#tile-sieve').click();
+  await expect(page).toHaveURL(/\/work\/sieve$/);
+  await page.locator('.band-start').click();
+  await expect(page.getByRole('button', { name: 'Play the live tiles' })).toBeVisible();
+  await expect(page.locator('.tiles')).toHaveAttribute('data-still', 'true');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.reload();
+  await expect(page.locator('.tiles')).toHaveAttribute('data-still', 'true');
+  await expect(page.locator('#tile-sieve .t-result')).toBeVisible();
+  await expect(page.locator('#tile-dropster .t-result')).toBeVisible();
+});
+
+test('mobile introduction is visible without an entrance animation', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 820 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  const about = page.locator('#tile-about');
+  await expect(about).toHaveCSS('animation-name', 'none');
+  await expect(about).toHaveCSS('opacity', '1');
+});
+
+test('keyboard users can skip navigation, use the CV and dismiss the command menu', async ({ page }) => {
+  await page.goto('/cv');
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('main')).toBeFocused();
+  const theme = page.getByRole('button', { name: /appearance\. Switch to/ });
+  await expect(async () => {
+    if ((await theme.getAttribute('aria-label')).startsWith('dark')) await theme.click();
+    await expect(theme).toHaveAccessibleName(/^light appearance/, { timeout: 500 });
+  }).toPass({ timeout: 7000 });
+  const job = page.locator('summary').nth(1);
+  await job.focus();
+  await page.keyboard.press('Space');
+  await expect(page.locator('.job details[open] summary')).toContainText('Pentagram InfoTech');
+  const download = page.waitForEvent('download');
+  await page.getByRole('link', { name: 'Download CV PDF' }).press('Enter');
+  expect((await download).suggestedFilename()).toMatch(/\.pdf$/);
+  const menu = page.getByRole('button', { name: /menu/i });
+  await menu.click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await expect(menu).toBeFocused();
+});
+
+for (const route of ['/', '/cv', '/work/sieve', '/writing', '/stack', '/activity']) {
+  for (const [theme, width] of [['dark', 320], ['light', 1440]]) {
+    test(`accessibility on ${route} at ${width}px in ${theme}`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 850 });
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.addInitScript(theme => localStorage.setItem('theme', theme), theme);
+      await page.goto(route);
+      const appearance = page.getByRole('button', { name: /appearance\. Switch to/ });
+      await expect(appearance).toHaveAccessibleName(new RegExp(`^${theme} appearance`));
+      await page.evaluate(() => document.fonts.ready);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+      const result = await new AxeBuilder({ page }).withTags([
+        'wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa',
+      ]).analyze();
+      expect(result.violations.map(({ id, impact, nodes }) => ({
+        id, impact, targets: nodes.map(node => node.target),
+      }))).toEqual([]);
+    });
+  }
+}
+
+test('a stamp travels in the email link and reopens for editing', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/?stamp=invalid#contact');
+  await expect(page.locator('#contact a[href^="mailto:"]')).toHaveAttribute('href', /^mailto:[^?]+$/);
+  const opener = page.locator('.stamp-open');
+  await opener.press('Enter');
+  const editor = page.getByRole('dialog');
+  await editor.getByText('Clear').click();
+  const pixel = editor.getByRole('button', { name: 'Row 1, column 1' });
+  await pixel.press('ArrowDown');
+  await expect(editor.getByRole('button', { name: 'Row 2, column 1' })).toBeFocused();
+  await pixel.press('Space');
+  await expect(pixel).toHaveAttribute('aria-pressed', 'true');
+  const draft = await editor.getByRole('link', { name: 'Email me' }).getAttribute('href');
+  const link = new URL(draft).searchParams.get('body');
+  expect(link).toMatch(/\?stamp=1000000#contact$/);
+  await editor.getByText('Copy link').click();
+  await expect(editor.getByRole('status')).toHaveText('Stamp link copied');
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(link);
+  await page.keyboard.press('Escape');
+  await expect(opener).toBeFocused();
+  await page.goto(link);
+  await expect(opener).toContainText('Edit');
+  await opener.click();
+  await expect(pixel).toHaveAttribute('aria-pressed', 'true');
+  await expect(editor.locator('[aria-pressed=true]')).toHaveCount(1);
+  const scan = await new AxeBuilder({ page }).include('.stamp-editor').analyze();
+  expect(scan.violations.map(v => v.id)).toEqual([]);
+});
+
+test('homepage tiles have distinct fills and the project band keeps its colour', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  const fills = await page.locator('.tiles > .t, .nest-posts .sub').evaluateAll(
+    tiles => tiles.map(tile => getComputedStyle(tile).backgroundColor)
+  );
+  expect(new Set(fills).size).toBe(fills.length);
+  const sieve = page.locator('#tile-sieve');
+  const ink = await sieve.evaluate(tile => getComputedStyle(tile).backgroundColor);
+  await sieve.click();
+  await expect(page.locator('.band')).toHaveCSS('background-color', ink);
+  await page.locator('.band-start').click();
+  await expect(sieve).toHaveCSS('background-color', ink);
+});

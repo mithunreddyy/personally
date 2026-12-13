@@ -1,17 +1,23 @@
 ---
-updated: "2026-12-03"
+updated: "2026-12-13"
+headline: "GCP AI/Data Engineer"
+skills:
+  - "Programming languages | Python, TypeScript, JavaScript, SQL"
+  - "AI/ML | RAG, LangChain, LangGraph, Multi-Agent LLM Orchestration, API Integration, Structured Data Extraction, Prompt Engineering, Evaluation Design, Agentic AI"
+  - "Cloud platforms | GCP (Cloud Run, Cloud Scheduler, IAM, VPC), AWS (EC2, Lambda, EKS, SQS, SNS, CloudFront), Azure (Container Apps, App Service, Key Vault)"
+  - "Data engineering | BigQuery, Apache Spark (PySpark), Airflow, dbt, ETL/ELT, Data Pipelines, Data Modeling, Data Warehousing, Data Quality, Data Governance, Looker Studio"
+  - "Infrastructure & DevOps | FastAPI, GitHub Actions (CI/CD), Terraform, Jest"
+  - "Teamwork | Git, GitHub, Jira, Confluence, Agile/Scrum"
 ---
-
-<!--
-Each entry is one line: name | right-hand detail | line underneath | place (right of the line underneath).
-Jobs come from content/experience/ and projects from content/projects/, so they are not repeated here.
-A new section (## Certifications, say) gets its own tile on the CV.
--->
 
 ## Education
 
-- ICFAI University | 2021 | Bachelor of Technology | Hyderabad, India
+- ICFAI University | Jul 2021 | B.Tech in Computer Science Engineering | Hyderabad, India (ICFAI Foundation for Higher Education)
 
-## Certifications
+## Relevant coursework
 
-- Associate Cloud Engineer |  | Google Cloud | 
+- Data Structures and Algorithms, Software Engineering, Computer Networking, Databases, Distributed Systems, Cloud Computing, Operating Systems
+
+## Certification
+
+- Cloud Engineer | | Google Cloud Platform

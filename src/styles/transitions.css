@@ -68,15 +68,13 @@
   .tiles[data-enter] .t,
   .wordmark[data-build] .wordmark-dot,
   .wordmark[data-build] .wordmark-l,
-  .roll > span,
   .band-app,
   .wire-token,
   .t-ball {
     animation: none;
   }
 
-  .t,
-  .flip {
+  .t {
     transition: none;
   }
 

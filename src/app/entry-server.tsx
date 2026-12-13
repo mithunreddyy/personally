@@ -6,7 +6,7 @@ import { StaticRouter } from 'react-router';
 
 import { Site } from './App';
 import { markdownPath, SITE_DESCRIPTION, SITE_URL } from '../shared/SEO';
-import { BLOG_POSTS, CV_SECTIONS, CV_UPDATED, EXPERIENCES, PERSONAL_INFO, PROJECTS, SKILL_GROUPS } from '../constants';
+import { BLOG_POSTS, CV_HEADLINE, CV_PROJECTS, CV_SECTIONS, CV_SKILLS, CV_UPDATED, EXPERIENCES, PERSONAL_INFO, PROJECTS, SKILL_GROUPS } from '../constants';
 export { cvSheet } from '../lib/cvSheet';
 
 // The projects' write-ups as written, for their Markdown copies. Read here, in the build-only server
@@ -39,7 +39,7 @@ export function routes(): string[] {
 export function cards(): { file: string; title: string; line: string; kind: 'home' | 'cv' | 'post' | 'project' | 'stack' | 'activity' }[] {
   return [
     { file: 'og-image.png', title: PERSONAL_INFO.name, line: `${PERSONAL_INFO.role}. Case studies, writing and small games.`, kind: 'home' },
-    { file: 'og/cv.png', title: `CV: ${PERSONAL_INFO.name}`, line: 'Experience, stack, projects and education.', kind: 'cv' },
+    { file: 'og/cv.png', title: `CV: ${PERSONAL_INFO.name}`, line: CV_HEADLINE, kind: 'cv' },
     { file: 'og/writing.png', title: 'Writing', line: `Posts by ${PERSONAL_INFO.name}.`, kind: 'post' },
     { file: 'og/stack.png', title: 'Stack', line: `${SKILL_GROUPS.reduce((n, g) => n + g.skills.length, 0)} tools in ${SKILL_GROUPS.length} groups.`, kind: 'stack' },
     { file: 'og/activity.png', title: 'Activity', line: 'A year of public GitHub contributions, a square a day.', kind: 'activity' },
@@ -113,13 +113,13 @@ export function markdownPages(): { path: string; page: string; title: string; ma
       title: `CV: ${PERSONAL_INFO.name}`,
       markdown: [
         ...header(`CV: ${PERSONAL_INFO.name}`, '/cv', [
-          `- Role: ${PERSONAL_INFO.role}`,
+          `- Role: ${CV_HEADLINE}`,
           CV_UPDATED && `- Updated: ${CV_UPDATED}`,
           PERSONAL_INFO.resumeUrl && `- PDF: ${new URL(PERSONAL_INFO.resumeUrl, `${SITE_URL}/`).href}`,
         ]),
         '## Profile',
         '',
-        PERSONAL_INFO.summary,
+        PERSONAL_INFO.intro,
         '',
         `- Email: ${PERSONAL_INFO.email}`,
         `- GitHub: https://github.com/${PERSONAL_INFO.github}`,
@@ -135,16 +135,24 @@ export function markdownPages(): { path: string; page: string; title: string; ma
           ...job.highlights.map(item => `- ${item}`),
           ...(job.highlights.length ? [''] : []),
         ]),
+        '## Selected projects',
+        '',
+        ...CV_PROJECTS.flatMap(project => [
+          project.id ? `### [${project.title}](${md(`/work/${project.id}`)})` : `### ${project.title}`,
+          '', project.summary, '',
+          ...project.highlights.map(point => `- ${point}`), '',
+        ]),
+        '',
+        '## Technical skills',
+        '',
+        ...CV_SKILLS.map(group => `- ${group.label}: ${group.value}`),
+        '',
         ...CV_SECTIONS.flatMap(section => [
           `## ${section.title}`,
           '',
           ...section.entries.map(entry => `- ${[entry.name, entry.sub, entry.detail, entry.place].filter(Boolean).join(', ')}`),
           '',
         ]),
-        ...(SKILL_GROUPS.length ? ['## Stack', '', ...SKILL_GROUPS.map(group => `- ${group.category}: ${group.skills.join(', ')}`), ''] : []),
-        '## Projects',
-        '',
-        ...PROJECTS.map(project => `- [${project.title}](${md(`/work/${project.id}`)}): ${project.summary}${project.outcome ? ` ${project.outcome}` : ''}`),
       ],
     },
     {

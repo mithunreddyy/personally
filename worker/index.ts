@@ -110,8 +110,9 @@ const ACTIVITY_TTL = 6 * 60 * 60;
 /** A year of the owner's public contributions from GitHub's calendar, shared through the edge cache for six
     hours, with the last good copy kept for a week when GitHub refuses */
 async function activity(): Promise<Response> {
-  const fresh = new Request('https://mithun.fyi/api/activity/v1');
-  const stale = new Request('https://mithun.fyi/api/activity/v1-stale');
+  // Earlier entries may contain zeros inferred from unrecognised tooltips.
+  const fresh = new Request('https://mithun.fyi/api/activity/v2');
+  const stale = new Request('https://mithun.fyi/api/activity/v2-stale');
   const hit = await caches.default.match(fresh);
   if (hit) return hit;
   try {
@@ -129,7 +130,6 @@ async function activity(): Promise<Response> {
   } catch {
     const old = await caches.default.match(stale);
     if (old) return json(await old.json(), 200, 'public, max-age=300');
-    // The page keeps its build-time snapshot
     return json({ error: 'activity unavailable' }, 503);
   }
 }

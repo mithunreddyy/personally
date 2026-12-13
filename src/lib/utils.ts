@@ -27,7 +27,7 @@ export function scrollToSection(id: string) {
     return;
   }
   const top = el.getBoundingClientRect().top + window.scrollY - 20;
-  window.scrollTo({ top, behavior: 'smooth' });
+  window.scrollTo({ top, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
 }
 
 /**

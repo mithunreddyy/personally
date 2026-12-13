@@ -45,8 +45,8 @@ its own colour family: every page repaints on every load, with one pick that hol
 into a band of the same colour. There is no header and no nav bar. The tiles are the navigation: on home,
 the grid; on every other page, the band's back button at the top. The footer repeats no places.
 
-The home grid is three rows at eight columns: About and Writing; the four projects; Stack, Activity and Play.
-The games open under it.
+The home grid starts with the About tile, followed by the four projects. Writing, Stack, Activity, Play
+and Contact follow in reading order. The games open below the grid.
 
 Design read: a portfolio for hiring managers and engineers, in a live-tile language, dial
 ENERGY 3 / RHYTHM 3 / MOTION 2.
@@ -75,14 +75,9 @@ and more in the same style). The ground, text and accent are fixed and warm:
 | muted | #A89F90 | #675B4D | Dates, labels |
 | accent | #F5B52E | #8A4B00 | Focus rings and the dot after the name |
 
-**The library** is data in `src/lib/palette.ts`, about thirty colours in sets:
-
-| Set | Colours |
-|---|---|
-| Garage (owner) | bone #EFE8DD, dusty teal #76ABAE, flame #FF5722, charcoal #303841 |
-| Fruit crate (owner) | leaf #4F7D32, butter #FFD16A, marigold #F5B52E, tomato #D9361E |
-| Roadside (owner) | ochre #CE7F20, parchment #EEDFC7, moss #607938, brown #533416 |
-| Added | Harbour (faded navy, mustard, sand, coral), Adobe (terracotta, sage, apricot), Diner (petrol, salmon, mint), Kitchen 1972 (avocado, harvest gold, rust, pear), Jukebox (plum, wine, rose, duck egg, lemon) |
+**The print sets take their colours from vintage packaging and travel posters. Marigold, flame and
+leaf sit alongside washed teal. Another set pairs indigo and vermilion with butter and duck egg.
+The source for all swatches and combinations is `src/lib/palette.ts`.
 
 - **Charcoal and brown are text colours**, never tile fills: as tiles they would sink into the dark ground.
 - **Designed bands:** CV marigold, writing plum, stack avocado, activity navy, sieve flame, stepboard teal, dropster
@@ -91,16 +86,12 @@ and more in the same style). The ground, text and accent are fixed and warm:
   it until the next reload. `DESIGNED` in `src/lib/palette.ts` is the fallback for share cards and visits without scripts.
 - **Three levels, three colours.** A band or panel wears a colour field, never a near-white. A tile inside it
   wears a different colour. A cell on that tile wears one of the tile's two companion colours, never its own.
-- **Each section has three looks**, six colours each. On home, each page load picks one per section before the first
-  paint, and shades 1, 2 and 4 change places. Play is always bone.
-- A cell also differs from the panel two levels up, borrowing another light colour when its own would repeat
-  it. Anything sitting straight on the page (a band, a panel, a home tile, a project or post tile) is never a
-  near-white. No two sections lead with the same colour.
-- Two more added colours serve experience: washed denim and bluebell.
-- A pick is checked before use: all text 4.5:1 or more (WCAG's floor; muted text falls back to the full text
-  colour where a softer one would miss it), no repeated or near-identical colour inside a section, different
-  colours where two sections touch, and every band and panel clear of the page ground. If no pick passes, the
-  built-in one stays.
+- Each reload picks one of seven coordinated print sets before first paint. Shades 1, 2 and 4
+  shuffle within each section. Play stays bone. All home tiles, including the three possible
+  writing links, keep distinct fills at least 0.07 apart in OKLab. Stack icons share their group ink.
+- A cell also differs from the panel two levels up, borrowing another light colour when needed.
+- Smoke tests check all six shade orders for every set, including 4.5:1 text contrast, spacing
+  between colours and separation from both page grounds.
 - Pointing at a tile or chip moves it; its colour holds, so its text keeps its contrast.
 - Many colours is the point here: each section is told apart by them.
 - Which tile wears which shade is decided in one place, the functions at the foot of `src/lib/palette.ts`.
@@ -124,10 +115,11 @@ and more in the same style). The ground, text and accent are fixed and warm:
     show one group at a time.
   - Activity: one monitor panel (the year in one band on wide screens, two or three on narrow ones) with the
     three figures as small tiles inside it, and one line on the source under it.
-  - CV: a summary a recruiter reads in one pass. The band holds the role and years, the PDF and the email address.
-    Then panels in the CV's tones: the profile, a row per job that opens to its bullets , the
-    stack as words in its groups, and education as a line each. Projects and the icon grid live on home and /stack.
-    A tool carries no "used in" note and never a level.
+  - CV: the name leads the band, followed by the role, years, PDF and email. The profile introduces a
+    timeline with the current role open. Selecting a job brings its date tile forward while the previous
+    tile settles back. Three.js computes the poses for the HTML dates. Reduced motion skips the transition.
+    Selected projects, grouped skills, education and certification follow. The PDF uses one column
+    to keep each employer with its achievements when the text is extracted.
   - Reading pages (case studies and posts) wear one colour: the band's. It holds everything a reader looks up:
     for a project the result set large and the facts, stack and links as ruled lines; for a post the title,
     category, date, reading time and the share link. Under it the page is plain ground: rows split by hairlines,
@@ -141,10 +133,11 @@ and more in the same style). The ground, text and accent are fixed and warm:
   © with the build year.
 - The games draw in the same language: a figure of capsule limbs and a rounded-square head, a solid ball,
   flat ground, and clouds as stacked rounded bars.
-- One load moment on the home page: the name builds up row by row, then the tiles turn in.
-- Live tiles flip and roll through real facts: results from frontmatter, post titles, the Hyderabad
-  clock, the last push to each repo, a year of GitHub activity. They pause off screen, when the tab is
-  hidden, when the visitor presses Pause, and they never move under reduced motion.
+- The name builds up row by row on home. On wide screens the tiles turn in afterward. On phones,
+  the tiles are visible from first paint so the introduction can be read immediately.
+- Project results and the About introduction are always visible. Stack and project illustrations update
+  on the live beat. They pause off screen, in hidden tabs, and when the visitor presses Pause. Reduced
+  motion starts them paused. A manual pause survives navigation within the site.
 - A tile press tilts the tile. Opening a tile grows it into the next page's band (View Transitions).
   The band's back button grows it back.
 - Hover and keyboard focus always look the same.

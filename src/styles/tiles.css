@@ -31,10 +31,8 @@
 
 .start-head {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: end;
-  gap: 12px 48px;
-  padding: 8px 2px 36px;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 8px 2px 14px;
 }
 
 .start-name {
@@ -108,34 +106,6 @@
   color: var(--color-ink);
 }
 
-.start-role {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  max-width: 52ch;
-  font-size: 17px;
-  line-height: 26px;
-  color: var(--color-ink);
-  justify-self: end;
-}
-
-.start-role p {
-  margin: 0;
-  text-wrap: pretty;
-}
-
-.start-tagline {
-  font-family: var(--font-display);
-  font-size: 22px;
-  line-height: 28px;
-  letter-spacing: -0.01em;
-  color: var(--color-body);
-}
-
-.start-after {
-  color: var(--color-body);
-}
-
 .tiles-bar {
   display: flex;
   flex-wrap: wrap;
@@ -165,16 +135,7 @@
     --px: 14px;
   }
 
-  .start-head {
-    grid-template-columns: minmax(0, 1fr);
-    padding-bottom: 28px;
-  }
 
-  .start-role {
-    justify-self: start;
-    font-size: 18px;
-    line-height: 27px;
-  }
 }
 
 @media (max-width: 520px) {
@@ -187,10 +148,6 @@
     line-height: 26px;
   }
 
-  .start-role {
-    font-size: 17px;
-    line-height: 25px;
-  }
 
   .start {
     padding-bottom: 48px;
@@ -211,11 +168,11 @@
 
 /* Contact: one row across the grid, the email first and the other places beside it */
 .t.t-contact {
-  grid-template-areas: 'lab links' 'mail links';
+  grid-template-areas: 'lab stamp' 'mail stamp' 'links links';
   grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-rows: auto 1fr;
+  grid-template-rows: auto 1fr auto;
   align-items: end;
-  gap: 4px 24px;
+  gap: 4px 8px;
   min-height: 0;
 }
 
@@ -228,7 +185,7 @@
   grid-area: mail;
   font-family: var(--font-display);
   font-weight: 300;
-  font-size: clamp(24px, 4.4cqi, 56px);
+  font-size: clamp(24px, 7cqi, 44px);
   line-height: 1.05;
   letter-spacing: -0.03em;
 }
@@ -237,25 +194,95 @@
   grid-area: links;
   display: flex;
   flex-wrap: wrap;
-  justify-content: flex-end;
   gap: 4px 20px;
   font-size: 16px;
   font-weight: 500;
 }
 
-@media (max-width: 520px) {
+@media (min-width: 721px) {
   .t.t-contact {
-    grid-template-areas: 'lab' 'mail' 'links';
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .t-contact-links {
-    justify-content: flex-start;
+    grid-column: span 4;
+    grid-row: span 2;
   }
 }
+
+@media (max-width: 360px) {
+  .t.t-contact {
+    grid-template-areas: 'lab stamp' 'mail mail' 'links links';
+  }
+}
+
+.stamp-open {
+  grid-area: stamp;
+  align-self: center;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.stamp-open svg {
+  width: clamp(84px, 27cqi, 150px);
+  margin: auto;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stamp-open svg { transition: transform 180ms var(--ease-out); }
+  .stamp-open:is(:hover, :focus-visible) svg { transform: rotate(-8deg); }
+}
+
+.stamp-editor {
+  margin: auto;
+  width: min(360px, 96vw);
+  padding: 16px;
+  background: var(--tile-bg);
+  color: var(--tile-fg);
+  border-radius: var(--tile-r);
+  font-size: 16px;
+  line-height: 1.35;
+}
+
+.stamp-editor::backdrop { background: color-mix(in srgb, var(--color-bg) 80%, transparent); }
+.stamp-editor h2 { font: 600 24px/1.1 var(--font-display); }
+.stamp-editor [role="status"] { min-height: 1.35em; overflow-wrap: anywhere; user-select: all; }
+
+.stamp-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.stamp-actions :is(button, a) {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  font-weight: 600;
+}
+
+.stamp-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  margin-block: 16px 4px;
+  background: var(--tile-cell);
+}
+
+.stamp-grid button {
+  aspect-ratio: 1;
+  color: var(--tile-cell-fg);
+  border: 1px solid color-mix(in srgb, currentColor 55%, transparent);
+}
+
+.stamp-grid [aria-pressed="true"] { background: currentColor; }
+.stamp-grid button:is(:hover, :focus-visible) {
+  outline: 3px solid var(--tile-cell-fg);
+  outline-offset: -6px;
+}
+.stamp-grid [aria-pressed="true"]:is(:hover, :focus-visible) { outline-color: var(--tile-cell); }
+
 .w8 { grid-column: 1 / -1; grid-row: span 1; }
-.w8 .t-about-line { font-size: clamp(22px, 3.6vw, 44px); line-height: 1.15; }
-.w8 .t-roll-about { font-size: clamp(16px, 1.6vw, 20px); }
+.w8 .t-about-line { font-size: clamp(20px, 2.6vw, 34px); line-height: 1.22; max-width: 48ch; }
+#tile-about .t-lab { margin-top: 10px; text-decoration: underline; text-underline-offset: 4px; }
 .m2 { grid-column: span 2; grid-row: span 2; }
 
 .t {
@@ -284,16 +311,12 @@
   filter: brightness(1.07);
 }
 
-/* Touch screens report a hover after every tap, which would leave a tile shrunk or flipped */
 @media (hover: hover) {
   :is(a, button).t:hover {
     transform: scale(0.975);
     filter: brightness(1.07);
   }
 
-  .t-flips:hover .flip {
-    transform: rotateX(180deg);
-  }
 }
 
 .t:focus-visible {
@@ -307,11 +330,12 @@
   transition-duration: 0.08s;
 }
 
-/* The load moment's second half: the tiles turn in like cards, left edge first, after the name has built.
-   backwards, not both, so hover and press transforms work once it is over */
-.tiles[data-enter] .t {
-  animation: tile-turn 0.7s var(--ease-out) backwards;
-  animation-delay: calc(420ms + var(--d, 0ms));
+/* Keep the About text visible on the first mobile paint. */
+@media (width > 720px) {
+  .tiles[data-enter] .t {
+    animation: tile-turn 0.7s var(--ease-out) backwards;
+    animation-delay: calc(420ms + var(--d, 0ms));
+  }
 }
 
 @keyframes tile-turn {
@@ -362,30 +386,14 @@
   flex-direction: column;
   justify-content: flex-end;
   gap: 6px;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
 }
 
-.flip {
-  grid-area: body;
-  display: grid;
-  transform-style: preserve-3d;
-  transition: transform 0.7s cubic-bezier(0.3, 0.7, 0.2, 1);
-}
-
-/* The back shows the measured result: on the live beat, or while the tile is pointed at or focused */
-.flip.on,
-.t-flips:focus-visible .flip {
-  transform: rotateX(180deg);
-}
-
-/* Both faces share one cell, so the tile is as tall as the taller of them */
-.flip > .face {
-  grid-area: 1 / 1;
-}
-
-.face-back {
-  transform: rotateX(180deg);
+.t-result {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+  margin-top: 4px;
 }
 
 .t-name,
@@ -418,18 +426,6 @@
   text-wrap: pretty;
 }
 
-/* A line that slides up from below when it changes */
-.roll {
-  display: block;
-  position: relative;
-  overflow: hidden;
-}
-
-.roll > span {
-  display: block;
-  animation: roll-up 0.55s var(--ease-out) both;
-}
-
 @keyframes roll-up {
   from {
     transform: translateY(110%);
@@ -453,13 +449,6 @@
   letter-spacing: -0.025em;
   max-width: 19ch;
   text-wrap: balance;
-}
-
-.t-roll-about {
-  font-size: max(16px, 3.2cqi);
-  line-height: 1.3;
-  font-weight: 500;
-  height: 2.6em;
 }
 
 /* The art some tiles draw instead of words */

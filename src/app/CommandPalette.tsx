@@ -1,4 +1,4 @@
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, motion, MotionConfig } from 'motion/react';
 import { KeyboardEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTheme, toggleTheme } from '../shared/useTheme';
@@ -145,7 +145,7 @@ export function CommandPalette({ defaultOpen = false, returnFocus = null }: { de
     }
   };
 
-  return (
+  const menu = (
     <AnimatePresence>
       {isOpen && (
         <div className="fixed inset-0 z-[99999] flex items-start justify-center pt-[18vh] px-5">
@@ -220,4 +220,5 @@ export function CommandPalette({ defaultOpen = false, returnFocus = null }: { de
       )}
     </AnimatePresence>
   );
+  return <MotionConfig reducedMotion="user">{menu}</MotionConfig>;
 }

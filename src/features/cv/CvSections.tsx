@@ -1,78 +1,55 @@
 import { Fragment, ReactNode } from 'react';
 
+import { CV_PROJECTS, CV_SKILLS } from '../../constants';
 import { CvSection, Experience } from '../../types';
 import { TransitionLink } from '../../shared/List';
-import { SKILL_COUNT, STACK_GROUPS } from '../stack/stack';
 import { CvPanel } from './CvPanel';
+import { TimelineJob } from './TimelineJob';
 
-/* The CV as a summary a recruiter reads in one pass: every fact is on screen, and only a job's bullets fold away */
-
-const until = (period: string) => period.replace(/ to present$/, ' to now');
-
-function JobHead({ job, folds }: { job: Experience; folds: boolean }) {
-  return (
-    <>
-      <span className="job-co">{job.company}</span>
-      <span className="job-when">{until(job.period)}</span>
-      {folds && (
-        <svg className="job-mark" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M9 5l7 7-7 7" />
-        </svg>
-      )}
-      <span className="job-role">{[job.role, job.location].filter(Boolean).join(', ')}</span>
-    </>
-  );
-}
-
-/** A row per job. The bullets sit in a <details> so they stay in the HTML (search, find in page, print); the
-    rows start folded so the page reads as a timeline */
 export function ExperienceSection({ experiences }: { experiences: Experience[] }) {
   return (
     <CvPanel id="experience" title="Experience" tone="experience">
-      <ul className="jobs">
-        {experiences.map((job, i) => (
-          <li key={job.id} className="job">
-            {job.highlights.length ? (
-              <details>
-                <summary>
-                  <JobHead job={job} folds />
-                </summary>
-                <ul className="job-points">
-                  {job.highlights.map(line => (
-                    <li key={line}>{line}</li>
-                  ))}
-                </ul>
-              </details>
-            ) : (
-              <div className="job-static">
-                <JobHead job={job} folds={false} />
-              </div>
-            )}
-          </li>
-        ))}
-      </ul>
+      <ol className="jobs">
+        {experiences.map((job, i) => <TimelineJob key={job.id} job={job} current={i === 0} />)}
+      </ol>
     </CvPanel>
   );
 }
 
-/** Every tool as a word, in its group, so a search for "dbt" finds it. The icons live on /stack */
+export function ProjectsSection() {
+  if (!CV_PROJECTS.length) return null;
+  return (
+    <CvPanel id="projects" title="Selected projects" tone="projects">
+      <div className="cv-projects">
+        {CV_PROJECTS.map(project => (
+          <article key={project.title}>
+            <h3>{project.id
+              ? <TransitionLink className="link-line hit-44" to={`/work/${project.id}`}>{project.title}</TransitionLink>
+              : project.title}</h3>
+            <div>
+              <p>{project.summary}</p>
+              <ul>{project.highlights.map(point => <li key={point}>{point}</li>)}</ul>
+            </div>
+          </article>
+        ))}
+      </div>
+    </CvPanel>
+  );
+}
+
 export function StackSection() {
   return (
     <CvPanel
       id="stack"
-      title="Stack"
+      title="Technical skills"
       tone="stack"
-      note={
-        <TransitionLink to="/stack" className="link-line hit-44">
-          {SKILL_COUNT} tools as icons
-        </TransitionLink>
-      }
+      note={<TransitionLink to="/stack" className="link-line hit-44">Tool icons</TransitionLink>}
     >
       <dl className="stack-words">
-        {STACK_GROUPS.map(group => (
-          <Fragment key={group.slug}>
-            <dt>{group.category}</dt>
-            <dd>{group.skills.join(', ')}</dd>
+        {CV_SKILLS.map(group => (
+          <Fragment key={group.label}>
+            <dt>{group.label}</dt>
+            <dd>{group.value}</dd>
           </Fragment>
         ))}
       </dl>
@@ -80,16 +57,15 @@ export function StackSection() {
   );
 }
 
-/** Education, and any other section content/cv.md gains (certifications, awards): a line each, in one panel */
 export function EntrySections({ sections }: { sections: (CvSection & { id: string })[] }): ReactNode {
   if (!sections.length) return null;
   return (
-    <CvPanel id={sections[0].id} title={sections.map(s => s.title).join(' and ')} tone="education">
+    <CvPanel id={sections[0].id} title="Education and certification" tone="education">
       <ul className="entries">
         {sections.flatMap(section =>
           section.entries.map(entry => (
             <li key={`${section.id}-${entry.name}`}>
-              <strong>{section.title}:</strong> {[entry.name, entry.sub, entry.detail, entry.place].filter(Boolean).join(', ')}
+              <strong>{section.title}</strong> · {[entry.name, entry.sub, entry.detail, entry.place].filter(Boolean).join(', ')}
             </li>
           )),
         )}

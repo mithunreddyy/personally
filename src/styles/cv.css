@@ -1,7 +1,3 @@
-/* ── CV: a recruiter's summary ──
-   The band says role, years and the two actions. Below it, panels in their tone: the profile, the jobs as
-   rows that open, the stack as words, the education. Cells take the panel's cell colours, which the
-   palette checks against their ink ── */
 .cv-panel {
   display: flex;
   flex-direction: column;
@@ -38,7 +34,7 @@
 }
 
 /* The band's own ink and ground, swapped: a pair palette.ts checks on every load */
-button.cv-action {
+a.cv-action {
   background: var(--tile-fg);
   color: var(--tile-bg);
 }
@@ -65,12 +61,17 @@ button.cv-action {
   padding-top: 0;
 }
 
-.cv-updated {
-  margin-top: 14px;
+.band-meta .cv-updated {
+  margin-top: 4px;
   font-size: 14px;
 }
 
-/* Profile: the headline, the paragraph, the side projects in a line */
+.band[data-tile="cv"] .band-title {
+  font-size: clamp(28px, 6cqi, 68px);
+  max-width: none;
+  margin-top: 18px;
+}
+
 .pf {
   --color-ink: var(--cell-fg);
   --color-body: var(--cell-fg);
@@ -99,22 +100,14 @@ button.cv-action {
   text-wrap: balance;
 }
 
-.pf-side-k {
-  font-weight: 600;
-}
-
 /* Wide panels: the headline takes the left column so the paragraph is not a narrow strip beside empty space */
 @container (min-width: 760px) {
   .pf {
     display: grid;
-    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
     gap: 12px 40px;
     align-items: start;
     padding: 28px 32px 30px;
-  }
-
-  .pf-headline {
-    grid-row: span 2;
   }
 
   .pf > p {
@@ -122,9 +115,10 @@ button.cv-action {
   }
 }
 
-/* Experience: a row per job, the work folded under it. The company and years stay on one line so the
-   rows read as a timeline down the page */
 .jobs {
+  --date-width: 76px;
+  --job-pad: 18px;
+  --job-gap: 20px;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -134,6 +128,7 @@ button.cv-action {
 }
 
 .job {
+  position: relative;
   --color-ink: var(--cell-fg);
   --color-body: var(--cell-fg);
   border-radius: var(--cell-r);
@@ -146,17 +141,33 @@ button.cv-action {
   --cell-fg: var(--tile-cell-2-fg);
 }
 
-.job summary {
+.job:not(:last-child)::before, .job:not(:first-child)::after {
+  content: '';
+  position: absolute;
+  left: calc(var(--job-pad) + var(--date-width) / 2 - 1px);
+  top: 48px;
+  bottom: -8px;
+  width: 2px;
+  background: currentColor;
+  pointer-events: none;
+}
+
+.job:not(:first-child)::after { top: 0; bottom: auto; height: 44px; }
+.job details { scroll-margin-top: 16px; }
+
+.job summary, .job-static {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto 20px;
-  align-items: baseline;
-  gap: 2px 14px;
-  min-height: 44px;
-  padding: 14px 18px;
-  cursor: pointer;
+  grid-template-columns: var(--date-width) minmax(0, 1fr) 18px;
+  align-items: center;
+  gap: var(--job-gap);
+  padding: 16px var(--job-pad);
   list-style: none;
   border-radius: var(--cell-r);
 }
+
+.job summary { cursor: pointer; }
+.job summary:is(:hover, :focus-visible) .job-co { text-decoration: underline; text-underline-offset: 4px; }
+.job-info { display: grid; gap: 2px; }
 
 .job summary::-webkit-details-marker {
   display: none;
@@ -174,17 +185,46 @@ button.cv-action {
   letter-spacing: -0.015em;
 }
 
-.job-when {
-  font-size: 14px;
+.job-date {
+  position: relative;
+  z-index: 1;
+  perspective: 380px;
+}
+
+.job-plate {
+  display: grid;
+  justify-items: center;
+  padding: 7px 0;
+  background: var(--cell-fg);
+  color: var(--cell-bg);
+  border-radius: calc(var(--cell-r) / 2);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+  transform-style: preserve-3d;
+}
+
+.job-plate > :first-child {
+  font: 500 22px/24px var(--font-display);
+}
+
+.job-plate::before, .job-plate::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--cell-fg) 65%, var(--cell-bg));
+  transform: translateZ(-4px);
+}
+
+.job-plate::after {
+  background: var(--cell-fg);
+  transform: translateZ(-8px);
 }
 
 /* The fold mark turns when the job is open */
 .job-mark {
-  grid-row: 1;
-  grid-column: 3;
-  align-self: center;
   transition: transform 0.2s ease;
 }
 
@@ -193,14 +233,14 @@ button.cv-action {
 }
 
 .job-role {
-  grid-column: 1 / 3;
   font-size: 14px;
   line-height: 20px;
 }
 
 .job-points {
   margin: 0;
-  padding: 0 18px 18px 36px;
+  list-style: disc;
+  padding: 0 var(--job-pad) 18px calc(var(--job-pad) + var(--date-width) + var(--job-gap) + 16px);
   font-size: 15px;
   line-height: 23px;
 }
@@ -231,9 +271,30 @@ button.cv-action {
   margin: 0;
 }
 
-.stack-more {
-  font-size: 15px;
+.cv-projects {
+  padding: 4px 20px;
+  background: var(--cell-bg);
+  color: var(--cell-fg);
+  border-radius: var(--cell-r);
 }
+
+.cv-projects article {
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  align-items: baseline;
+  justify-items: start;
+  gap: 4px 16px;
+  padding: 14px 0;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.cv-projects article + article { border-top: 1px solid color-mix(in srgb, currentColor 30%, transparent); }
+.cv-projects h3 { font: 400 24px/1.2 var(--font-display); }
+.cv-projects ul { list-style: disc; padding-left: 18px; font-size: 15px; }
+.cv-projects li { margin-top: 6px; }
+.cv-projects a:is(:hover, :focus-visible) { text-decoration: underline; }
+.cv-projects a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 
 /* Education and certifications: a line each in one cell */
 .entries {
@@ -282,10 +343,16 @@ button.cv-action {
     margin-bottom: 8px;
   }
 
-  .job summary {
-    padding: 12px 14px;
+  .jobs {
+    --date-width: 58px;
+    --job-pad: 12px;
+    --job-gap: 10px;
   }
 
+  .job-co { font-size: 18px; line-height: 22px; }
+  .cv-projects article { grid-template-columns: 1fr; }
+  .job:not(:last-child)::before { top: 65px; }
+  .job:has(details[open])::before { top: auto; height: 18px; }
   .job-points {
     padding: 0 14px 16px 30px;
   }
@@ -301,11 +368,28 @@ button.cv-action {
   }
 }
 
-/* A job with no bullets: the same row, nothing to open */
-.job-static {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: baseline;
-  gap: 2px 14px;
-  padding: 14px 18px;
+@media print {
+  .cv-panel :focus-visible { outline: none !important; }
+  .job summary:is(:hover, :focus-visible) .job-co { text-decoration: none; }
+  .pf > p { max-width: none; }
+  .band[data-tile="cv"] .band-title { margin: 0; font-size: 24px; }
+  .band[data-tile="cv"], .cv-panel { width: 100%; margin: 0 0 8px; padding: 0; box-shadow: none; }
+  .band[data-tile="cv"] .band-meta { margin: 0; gap: 0; font-size: 13px; line-height: 18px; }
+  .cv-panel, .cv-panel * { background: none; color: inherit; }
+  .cv-panel, .jobs { gap: 4px; }
+  .cv-panel .panel-title { font-size: 18px; font-weight: 500; }
+  .cv-panel .panel-k, .job-plate::before, .job-plate::after, .job::before, .job::after, .job-mark { display: none; }
+  .job-plate { transform: none !important; padding: 0; }
+  .job-plate, .job-plate > :first-child, .job-role, .job-points, .pf, .cv-projects article, .cv-projects ul, .stack-words, .entries {
+    font-size: 12px;
+    line-height: 16px;
+  }
+  .job summary, .pf, .cv-projects, .cv-projects article, .stack-words, .entries { padding: 0; gap: 2px 12px; }
+  .job summary { grid-template-columns: 56px 1fr; }
+  .job-co, .cv-projects h3, .pf-headline { font-size: 14px; line-height: 18px; font-weight: 600; }
+  .job-points { padding: 2px 0 4px 18px; }
+  .job-points > li + li, .entries > li + li { margin-top: 0; }
+  .cv-projects article { grid-template-columns: 80px 1fr; padding-block: 3px; }
+  .job, .cv-projects article { break-inside: avoid; }
+  .cv-panel#projects { break-before: page; }
 }

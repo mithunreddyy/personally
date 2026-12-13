@@ -1,6 +1,6 @@
 // The tile colours (DESIGN.md › Colour), as data: a library of retro print colours, and for each section of the
 // site a few "looks" built from it. build/plugins/palette.ts inlines this file into every page's <head>, where each
-// load picks a look per section before the first paint; the fixed pick gives the built-in colours and the share
+// load picks a coordinated set before the first paint; the fixed pick gives the built-in colours and the share
 // cards. Plain TypeScript with no imports, so Node, Vite and the browser all run it
 
 export type Family = 'cv' | 'experience' | 'projects' | 'writing' | 'stack' | 'activity' | 'education';
@@ -17,49 +17,54 @@ type Ink = keyof typeof INK;
 const SWATCHES = {
   // Garage: bone, dusty teal, flame
   bone: ['#EFE8DD', 'charcoal', 'butter', 'mint'],
-  teal: ['#76ABAE', 'charcoal', 'bone', 'butter'],
-  flame: ['#FF5722', 'black', 'bone', 'butter'],
+  teal: ['#64BAAE', 'charcoal', 'bone', 'butter'],
+  flame: ['#F16B35', 'black', 'bone', 'butter'],
   // Fruit crate: leaf, butter, marigold, tomato
-  leaf: ['#4F7D32', 'white', 'parchment', 'butter'],
+  leaf: ['#34704A', 'white', 'parchment', 'butter'],
   butter: ['#FFD16A', 'brown', 'bone', 'mint'],
-  marigold: ['#F5B52E', 'brown', 'bone', 'mint'],
-  tomato: ['#D9361E', 'white', 'parchment', 'butter'],
+  marigold: ['#F3AB26', 'brown', 'bone', 'mint'],
+  tomato: ['#C73821', 'white', 'parchment', 'butter'],
   // Roadside: ochre, parchment, moss
-  ochre: ['#CE7F20', 'black', 'parchment', 'butter'],
+  ochre: ['#DB7933', 'black', 'parchment', 'butter'],
   parchment: ['#EEDFC7', 'brown', 'marigold', 'sage'],
-  moss: ['#607938', 'white', 'parchment', 'marigold'],
+  moss: ['#666E39', 'white', 'parchment', 'marigold'],
   // Workwear: washed denim, bluebell
-  denim: ['#4F6490', 'white', 'sand', 'mustard'],
-  bluebell: ['#93A0C4', 'black', 'paper', 'lemon'],
+  denim: ['#42629D', 'white', 'sand', 'mustard'],
+  bluebell: ['#879DDB', 'black', 'paper', 'lemon'],
   // Harbour: faded navy, mustard, sand, coral
-  navy: ['#35647E', 'cream', 'sand', 'mustard'],
-  mustard: ['#E3A82B', 'black', 'sand', 'duck'],
+  navy: ['#235174', 'cream', 'sand', 'mustard'],
+  mustard: ['#D99935', 'black', 'sand', 'duck'],
   sand: ['#F2E3C2', 'charcoal', 'duck', 'apricot'],
-  coral: ['#E8765A', 'black', 'sand', 'butter'],
+  coral: ['#DB795F', 'black', 'sand', 'butter'],
   // Adobe: terracotta, sage, adobe, apricot
-  terracotta: ['#CC6B47', 'black', 'adobe', 'lemon'],
-  sage: ['#A3B18A', 'black', 'adobe', 'lemon'],
+  terracotta: ['#BB593B', 'black', 'adobe', 'lemon'],
+  sage: ['#9CB678', 'black', 'adobe', 'lemon'],
   adobe: ['#EAD9BC', 'brown', 'sage', 'apricot'],
-  apricot: ['#E9A178', 'black', 'adobe', 'lemon'],
+  apricot: ['#FF9865', 'black', 'adobe', 'lemon'],
   // Diner: petrol, salmon, cream, mint
-  petrol: ['#1F6F78', 'cream', 'cream', 'butter'],
-  salmon: ['#F08A6E', 'black', 'cream', 'lemon'],
+  petrol: ['#086661', 'cream', 'cream', 'butter'],
+  salmon: ['#F98D71', 'black', 'cream', 'lemon'],
   cream: ['#F6EBD5', 'charcoal', 'mint', 'lemon'],
-  mint: ['#A8CFC0', 'charcoal', 'cream', 'lemon'],
+  mint: ['#ACCCB2', 'charcoal', 'cream', 'lemon'],
   // Kitchen, 1972: avocado, harvest gold, rust, oat, pear
-  avocado: ['#8C9440', 'black', 'oat', 'lemon'],
-  harvest: ['#E0A526', 'black', 'oat', 'lemon'],
-  rust: ['#A9461D', 'cream', 'oat', 'harvest'],
+  avocado: ['#9CA336', 'black', 'oat', 'lemon'],
+  harvest: ['#CB9933', 'black', 'oat', 'lemon'],
+  rust: ['#AA3919', 'cream', 'oat', 'harvest'],
   oat: ['#EDE0C4', 'brown', 'pear', 'apricot'],
-  pear: ['#CFC47A', 'brown', 'oat', 'apricot'],
+  pear: ['#D2C55C', 'brown', 'oat', 'apricot'],
+  indigo: ['#393F88', 'cream', 'paper', 'apricot'],
+  lagoon: ['#077D88', 'cream', 'sand', 'butter'],
+  vermilion: ['#D23C21', 'cream', 'oat', 'butter'],
+  lilac: ['#CCA7E1', 'black', 'paper', 'lemon'],
+  copper: ['#975739', 'black', 'bone', 'duck'],
   // Jukebox and powder room: plum, wine, rose, orchid, blush, duck egg, lemon chiffon, paper
-  plum: ['#7D4A67', 'cream', 'paper', 'blush'],
-  wine: ['#8E3B46', 'cream', 'paper', 'blush'],
-  rose: ['#D98C8C', 'black', 'paper', 'lemon'],
-  orchid: ['#BC829B', 'black', 'paper', 'lemon'],
-  blush: ['#E7B7A8', 'brown', 'paper', 'lemon'],
-  duck: ['#9FC5C2', 'charcoal', 'paper', 'lemon'],
-  lemon: ['#F7E3A1', 'brown', 'paper', 'duck'],
+  plum: ['#773963', 'cream', 'paper', 'blush'],
+  wine: ['#A62740', 'cream', 'paper', 'blush'],
+  rose: ['#E68583', 'black', 'paper', 'lemon'],
+  orchid: ['#C9799A', 'black', 'paper', 'lemon'],
+  blush: ['#FFB496', 'brown', 'paper', 'lemon'],
+  duck: ['#A2D6E2', 'charcoal', 'paper', 'lemon'],
+  lemon: ['#F9DF89', 'brown', 'paper', 'duck'],
   paper: ['#F3E6DA', 'charcoal', 'blush', 'duck'],
 } satisfies Record<string, [string, Ink, string, string]>;
 
@@ -75,26 +80,24 @@ export const LOOKS: Record<Family, Look[]> = {
   cv: [
     ['marigold', 'tomato', 'butter', 'parchment', 'moss', 'ochre'],
     ['ochre', 'moss', 'marigold', 'parchment', 'teal', 'butter'],
-    ['harvest', 'rust', 'pear', 'oat', 'petrol', 'apricot'],
   ],
   projects: [
-    ['tomato', 'flame', 'teal', 'leaf', 'butter', 'ochre'],
-    ['flame', 'rust', 'sage', 'butter', 'apricot', 'terracotta'],
-    ['terracotta', 'tomato', 'butter', 'leaf', 'teal', 'flame'],
+    ['tomato', 'flame', 'teal', 'leaf', 'butter', 'rust'],
+    ['flame', 'rust', 'sage', 'bluebell', 'apricot', 'terracotta'],
+    ['copper', 'indigo', 'butter', 'vermilion', 'duck', 'flame'],
   ],
   writing: [
-    ['plum', 'mustard', 'blush', 'duck', 'wine', 'orchid'],
-    ['rose', 'wine', 'lemon', 'duck', 'plum', 'blush'],
-    ['orchid', 'plum', 'lemon', 'mustard', 'blush', 'duck'],
-    ['petrol', 'salmon', 'avocado', 'plum', 'lemon', 'mustard'],
-    ['avocado', 'lemon', 'plum', 'mint', 'orchid', 'blush'],
+    ['plum', 'denim', 'blush', 'duck', 'wine', 'orchid'],
+    ['orchid', 'plum', 'lemon', 'mustard', 'lagoon', 'duck'],
+    ['petrol', 'salmon', 'avocado', 'plum', 'lilac', 'mustard'],
+    ['avocado', 'copper', 'plum', 'mint', 'lilac', 'blush'],
   ],
   stack: [
-    ['moss', 'marigold', 'bone', 'ochre', 'mint', 'sage'],
+    ['wine', 'marigold', 'bone', 'ochre', 'mint', 'sage'],
     ['leaf', 'butter', 'mint', 'coral', 'parchment', 'avocado'],
     ['avocado', 'harvest', 'oat', 'petrol', 'rust', 'sage'],
     ['orchid', 'rose', 'tomato', 'leaf', 'terracotta', 'mint'],
-    ['duck', 'marigold', 'butter', 'leaf', 'harvest', 'lemon'],
+    ['duck', 'marigold', 'butter', 'leaf', 'indigo', 'rose'],
   ],
   activity: [
     ['teal', 'navy', 'sand', 'marigold', 'flame', 'mint'],
@@ -107,8 +110,8 @@ export const LOOKS: Record<Family, Look[]> = {
     ['wine', 'navy', 'mustard', 'paper', 'plum', 'blush'],
   ],
   education: [
-    ['sage', 'leaf', 'apricot', 'adobe', 'terracotta', 'petrol'],
-    ['apricot', 'moss', 'lemon', 'adobe', 'sage', 'terracotta'],
+    ['lilac', 'leaf', 'apricot', 'adobe', 'terracotta', 'petrol'],
+    ['rose', 'moss', 'lemon', 'adobe', 'sage', 'terracotta'],
     ['pear', 'rust', 'harvest', 'oat', 'leaf', 'avocado'],
   ],
 };
@@ -289,37 +292,29 @@ export function faults(shades: Shade[]): string[] {
   return out;
 }
 
-export const ATTEMPTS = 60;
+// Each print set chooses a look per section. The first also supplies the share cards and no-script colours.
+export const PRINT_SETS: Record<Family, number>[] = [
+  { cv: 0, projects: 0, writing: 0, stack: 2, activity: 1, experience: 0, education: 0 },
+  { cv: 1, projects: 1, writing: 1, stack: 1, activity: 1, experience: 1, education: 2 },
+  { cv: 0, projects: 2, writing: 2, stack: 0, activity: 0, experience: 0, education: 2 },
+  { cv: 1, projects: 2, writing: 3, stack: 0, activity: 2, experience: 1, education: 1 },
+  { cv: 0, projects: 0, writing: 3, stack: 4, activity: 1, experience: 0, education: 1 },
+  { cv: 1, projects: 1, writing: 1, stack: 4, activity: 2, experience: 2, education: 0 },
+  { cv: 0, projects: 2, writing: 0, stack: 3, activity: 0, experience: 1, education: 0 },
+];
 
-/** A pick of looks that passes every rule, or null if none was found: the designed colours then stay. Shades 1,
-    2 and 4 also change places, so a look does not always fall on the same tiles */
-export function palette(rand: () => number): Shade[] | null {
-  const pick = <T,>(list: T[]) => list.splice(Math.floor(rand() * list.length), 1)[0];
-  attempt: for (let n = 0; n < ATTEMPTS; n++) {
-    const shades: Shade[] = [];
-    for (const family of NAMES) {
-      const looks = [...LOOKS[family]];
-      let found: Shade[] | null = null;
-      while (looks.length && !found) {
-        const look = [...pick(looks)] as Look;
-        const seats = [look[1], look[2], look[4]];
-        for (const i of [1, 2, 4]) look[i] = pick(seats);
-        const next = worn(family, look);
-        if (!faults([...shades, ...next]).length) found = next;
-      }
-      if (!found) continue attempt;
-      shades.push(...found);
+export function palette(set: Record<Family, number>, rand?: () => number) {
+  return NAMES.flatMap(family => {
+    const look = [...LOOKS[family][set[family]]] as Look;
+    if (rand) {
+      const seats = [look[1], look[2], look[4]];
+      for (const i of [1, 2, 4]) look[i] = seats.splice(Math.floor(rand() * seats.length), 1)[0];
     }
-    return shades;
-  }
-  return null;
+    return worn(family, look);
+  });
 }
 
-/** The designed colours: one chosen look per section, the same on every visit. Pages other than home wear these */
-// Bands: CV marigold, writing plum, stack avocado, activity navy; sieve flame, stepboard teal, dropster leaf, nook butter
-const DESIGNED: Record<Family, number> = { cv: 0, experience: 0, projects: 0, writing: 0, stack: 2, activity: 1, education: 0 };
-
-export const builtIn = () => NAMES.flatMap(family => worn(family, LOOKS[family][DESIGNED[family]]));
+export const builtIn = () => palette(PRINT_SETS[0]);
 
 export const variables = (shades: Shade[]) =>
   shades.flatMap(({ name, hex: c }) =>
@@ -349,8 +344,7 @@ export function paint() {
       return Math.random();
     }
   };
-  const shades = palette(rand);
-  if (!shades) return;
+  const shades = palette(PRINT_SETS[Math.floor(rand() * PRINT_SETS.length)], rand);
   const style = document.createElement('style');
   style.textContent = `:root{${variables(shades).map(([k, v]) => `${k}:${v}`).join(';')}}`;
   document.head.appendChild(style);

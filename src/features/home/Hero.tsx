@@ -75,7 +75,6 @@ export function Hero({ personalInfo }: { personalInfo: PersonalInfo }) {
           <Wordmark text={BRAND} />
           <span className="start-full">{personalInfo.name}</span>
         </h1>
-        
       </header>
       <Tiles />
     </section>

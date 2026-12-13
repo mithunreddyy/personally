@@ -32,8 +32,10 @@ export function parseCalendar(html: string): ActivityDay[] {
   for (const tip of html.matchAll(/<tool-tip\b[^>]*\bfor="([^"]+)"[^>]*>([^<]*)<\/tool-tip>/g)) {
     const date = dates.get(tip[1]);
     if (!date) continue;
-    const count = tip[2].match(/^\s*([\d,]+)\s+contributions?\b/)?.[1];
-    days.push({ date, count: count ? Number(count.replace(/,/g, '')) : 0 });
+    const label = tip[2].trim();
+    const count = label.match(/^(\d+(?:,\d{3})*)\s+contributions?\b/)?.[1];
+    if (count === undefined && !/^no contributions?\b/i.test(label)) return [];
+    days.push({ date, count: count === undefined ? 0 : Number(count.replace(/,/g, '')) });
   }
   return days.sort((a, b) => a.date.localeCompare(b.date));
 }
@@ -65,5 +67,15 @@ export function summarize(days: ActivityDay[]): ActivitySummary {
   return { total, activeDays, busiest, longestStreak };
 }
 
-/** A calendar that parsed to almost nothing means GitHub changed its page, not that the year was empty */
-export const looksComplete = (days: ActivityDay[]) => days.length >= 300;
+export function looksComplete(days: ActivityDay[]) {
+  if (days.length < 364 || days.length > 371) return false;
+  let previous: number | undefined;
+  for (const day of days) {
+    if (!day || typeof day.date !== 'string' || !Number.isSafeInteger(day.count) || day.count < 0) return false;
+    const time = Date.parse(day.date + 'T00:00:00Z');
+    if (!Number.isFinite(time) || new Date(time).toISOString().slice(0, 10) !== day.date) return false;
+    if (previous !== undefined && time - previous !== 86_400_000) return false;
+    previous = time;
+  }
+  return true;
+}

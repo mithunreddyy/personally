@@ -1,21 +1,26 @@
 import { RefObject, useEffect, useState } from 'react';
 
-// A live tile changes every this many ms, each on its own beat of the shared tick
-export const BEAT = 3200;
+const BEAT = 3200;
+let manualPause = false;
 
-/**
- * The shared clock of the live tiles. It never runs under reduced motion (the visitor can still press Play),
- * stops while the grid is off screen or the tab is hidden, and always has a Pause button (WCAG 2.2.2).
- * Tick 0 on the server and on the first client render, so the prerendered page matches
- */
 export function useTicker(grid: RefObject<HTMLElement | null>) {
   const [tick, setTick] = useState(0);
-  // null until mounted: the prerender knows nothing of the visitor's motion setting
-  const [paused, setPaused] = useState<boolean | null>(null);
+  const [paused, setPaused] = useState(true);
   const [inView, setInView] = useState(true);
+  const [visible, setVisible] = useState(true);
 
   useEffect(() => {
-    setPaused(window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const syncMotion = () => setPaused(manualPause || preference.matches);
+    const syncVisibility = () => setVisible(!document.hidden);
+    syncMotion();
+    syncVisibility();
+    preference.addEventListener('change', syncMotion);
+    document.addEventListener('visibilitychange', syncVisibility);
+    return () => {
+      preference.removeEventListener('change', syncMotion);
+      document.removeEventListener('visibilitychange', syncVisibility);
+    };
   }, []);
 
   useEffect(() => {
@@ -26,14 +31,16 @@ export function useTicker(grid: RefObject<HTMLElement | null>) {
     return () => observer.disconnect();
   }, [grid]);
 
+  const still = paused || !inView || !visible;
   useEffect(() => {
-    if (paused !== false || !inView) return;
-    const timer = window.setInterval(() => {
-      if (!document.hidden) setTick(t => t + 1);
-    }, BEAT);
+    if (still) return;
+    const timer = window.setInterval(() => setTick(t => t + 1), BEAT);
     return () => window.clearInterval(timer);
-  }, [paused, inView]);
+  }, [still]);
 
-  return { tick, still: paused !== false || !inView, paused: paused !== false, toggle: () => setPaused(p => !p) };
+  const toggle = () => {
+    manualPause = !paused;
+    setPaused(manualPause);
+  };
+  return { tick, still, paused, toggle };
 }
-
