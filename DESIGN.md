@@ -49,7 +49,7 @@ The home grid starts with the About tile, followed by the four projects. Writing
 and Contact follow in reading order. The games open below the grid.
 
 Design read: a portfolio for hiring managers and engineers, in a live-tile language, dial
-ENERGY 3 / RHYTHM 3 / MOTION 2.
+ENERGY 3 / RHYTHM 3 / MOTION 3 (raised from 2 by the owner on 16 December 2026, for the press-room moves below).
 
 ### Type
 
@@ -104,6 +104,44 @@ The source for all swatches and combinations is `src/lib/palette.ts`.
 - Tiles, panels and app bands have an 18px radius, 14px on phones; the cells inside a panel 6px less.
   Chips and buttons are pills. Flat fills only: no gradients, drop shadows or glows. The one shadow on the
   site is a project mark's flat silhouette.
+- Motion is GSAP. Printing: whatever
+  opens prints its lines in one at a time, top to bottom in short steps, a band's lines when its page
+  opens and a CV job's points when it expands (`src/shared/print.ts`). Numbering machine: a measured figure
+  spins each digit on a wheel and stops on it, left to right, the first time it is on screen
+  (`src/shared/Numbering.tsx`). The roller: switching theme, or Pull another print (a button in the home
+  bar, the P key, ⌘K), rolls the new sheet across the page from left to right; Pull another print draws the
+  next print set from `src/lib/palette.ts`.
+- The press room (chosen from `docs/mocks/2026-12-16-press-room.html`). Pull the sheet: press Pull another
+  print and pull down, and the next print uncovers the page as far as you pull; past 40%, or a flick, it
+  runs on, short of that it slides back (`pullSheet` in `print.ts`). The press: a tile opens, and Start goes
+  back to it, through halftone dots in its colour that swell out from it, cover the screen, then shrink away
+  from the new page's band (`halftone` in `print.ts`, used by `lib/viewTransition.ts`). Sheet counter: on a
+  case study, continuous-feed paper runs down the right edge with the scroll, and a numbering wheel counts the
+  chapter being read, rolling between numbers; chapter names print in at the reading line (`SheetCounter.tsx`,
+  wider than 760px; phones keep only the printing names). Inking the year: on Activity, a roller crosses the
+  year once as its weeks stamp down; picking a day rolls the press back to it, the rest of the year waits
+  uninked, and the three figures recount up to that day on their wheels (`ActivityView.tsx`). Misprint: the
+  404 arrives with its ink plate off the pale one; drag it, or nudge it with the arrow keys, and within 7px it
+  pulls itself into line and the band takes a light press (`app/NotFound.tsx`).
+  Composing stick: a case study or post opened from another page sets its title as type, letters dropping in
+  crooked and dry, each line locking up, then the platen inks them and the dek prints in (`setType` in
+  `print.ts`, via Band's `compose`; a page loaded directly opens plainly). Type case: on Stack, a group chip
+  lifts that group's sorts out of their compartment into a stick above the case, leaving dashed empty places;
+  another group swaps them, All puts everything back (`StackView.tsx` with GSAP Flip; the sorts really move
+  in the page, so reading order matches the screen).
+- Live tiles turn over, and on the home grid that is the only motion (owner's call, 16 December 2026): no
+  entrance, and the tiles' art (stepboard's wires, nook's panes, the Stack spotlight, the logos) holds still;
+  Play's ball is the one exception and keeps bouncing. The turn is a Windows Phone live tile's: one card
+  rotating half a turn in a single eased move (1.05s, power2.inOut), the back taking over exactly when the
+  tile is edge on, then resting turned over; home carries on the same way round. Every tile, Contact
+  included, keeps its own clock: a random wait (2 to 10s at first, then 7 to 16s), 4 to 6.5s on its back.
+  Squares turn top over bottom or side to side at random; wide tiles only top over bottom. At most two are
+  over at once. A back is one more fact printed in reverse (the tile's ink as the ground, its colour as the
+  type) and covers the front without hiding it from the keyboard. Pointing at or focusing a turned tile
+  sends it home; the pause button, scrolling away and reduced motion keep every tile on its front (`Back`
+  and the turns in `Tiles.tsx`).
+- Reduced motion makes every one of these an instant change: a pull is a click, a tile opens plainly, the
+  year is already inked, and the misprint snaps without the press.
 - A section that holds content is a panel: one tile the width of the grid, in one tone. Inside a panel the
   page's colour tokens become the tile's, so text, links, focus rings and the game canvas use its ink.
 - Nested tiles: Writing and Stack are parent tiles holding smaller ones. The parent is not a link; the inner

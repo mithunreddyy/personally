@@ -1,10 +1,13 @@
 import { KeyboardEvent, PointerEvent, useEffect, useMemo, useRef, useState } from 'react';
+import { gsap } from 'gsap';
+import { useGSAP } from '@gsap/react';
 
 import { PERSONAL_INFO } from '../../constants';
 import { ActivityDay, summarize } from '../../lib/activity';
 import { useActivity } from './useActivity';
 import { Band } from '../home/Band';
 import { appear, TextLink } from '../../shared/List';
+import { Numbering } from '../../shared/Numbering';
 import { announce } from '../../shared/Notice';
 import { SEO } from '../../shared/SEO';
 
@@ -44,6 +47,10 @@ export function ActivityView() {
   const days = data?.days ?? [];
   const user = data?.user ?? PERSONAL_INFO.github;
   const summary = summarize(days);
+  // Picking a day rolls the press back to it: the figures recount the year up to and including that day
+  const upTo = selected ? days.findIndex(d => d.date === selected) : -1;
+  const shown = upTo >= 0 ? summarize(days.slice(0, upTo + 1)) : summary;
+  const until = upTo >= 0 ? `, up to ${shortDay(days[upTo].date)}` : '';
 
   return (
     <>
@@ -79,19 +86,26 @@ export function ActivityView() {
             <RunGrid days={days} busiest={summary.busiest} selected={selected} onSelect={setSelected} />
             {/* The year in three figures, each a small tile inside the monitor */}
             <dl className="stat-tiles">
-              {summary.busiest && (
-                <div className="tone-activity-3">
-                  <dt>on the busiest day, {shortDay(summary.busiest.date)}</dt>
-                  <dd>{summary.busiest.count}</dd>
-                </div>
-              )}
+              <div className="tone-activity-3">
+                <dt>{shown.busiest ? `on the busiest day, ${shortDay(shown.busiest.date)}` : `on the busiest day${until}`}</dt>
+                <dd>
+                  <Numbering value={shown.busiest?.count ?? 0} />
+                </dd>
+              </div>
               <div className="tone-activity-4">
-                <dt>{summary.longestStreak === 1 ? 'day, the longest run' : 'days in a row, the longest run'}</dt>
-                <dd>{summary.longestStreak}</dd>
+                <dt>
+                  {shown.longestStreak === 1 ? 'day, the longest run' : 'days in a row, the longest run'}
+                  {until}
+                </dt>
+                <dd>
+                  <Numbering value={shown.longestStreak} />
+                </dd>
               </div>
               <div className="tone-activity-1">
-                <dt>days with a public contribution</dt>
-                <dd>{summary.activeDays}</dd>
+                <dt>days with a public contribution{until}</dt>
+                <dd>
+                  <Numbering value={shown.activeDays} />
+                </dd>
               </div>
             </dl>
           </section>
@@ -133,6 +147,45 @@ function RunGrid({ days, busiest, selected, onSelect }: GridProps) {
   const [bands, setBands] = useState(1);
   // A mouse picks as it moves; a finger picks on a tap, so a swipe still scrolls the page
   const press = useRef<{ x: number; y: number } | null>(null);
+
+  /* The first time the year is on screen a roller crosses it and each week stamps down behind it, band after
+     band. It waits for the band count, since the browser re-cuts the year once it knows the width */
+  const inked = useRef(false);
+  useGSAP(
+    () => {
+      if (inked.current) return;
+      gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+        const cells = gsap.utils.toArray<SVGRectElement>('rect[data-col]', frame.current);
+        const watch = new IntersectionObserver(([entry]) => {
+          if (!entry.isIntersecting) return;
+          watch.disconnect();
+          inked.current = true;
+          const beat = 1.5 / weeks;
+          gsap.fromTo(
+            cells,
+            { autoAlpha: 0, scale: 1.7, transformOrigin: '50% 50%' },
+            { autoAlpha: 1, scale: 1, duration: 0.28, ease: 'back.out(2.2)', delay: (_, el: SVGRectElement) => Number(el.dataset.col) * beat, clearProps: 'opacity,visibility,transform' },
+          );
+          gsap.utils.toArray<SVGRectElement>('.run-roller', frame.current).forEach(roller => {
+            const first = Number(roller.dataset.first);
+            gsap.fromTo(
+              roller,
+              { x: 0, autoAlpha: 1 },
+              { x: Number(roller.dataset.span), duration: Number(roller.dataset.cols) * beat, delay: first * beat, ease: 'none', onComplete: () => void gsap.set(roller, { autoAlpha: 0 }) },
+            );
+          });
+        });
+        // Unstamped until the roller reaches them, so the first frame on screen isn't the finished year
+        gsap.set(cells, { autoAlpha: 0 });
+        watch.observe(frame.current!);
+        return () => {
+          watch.disconnect();
+          if (!inked.current) gsap.set(cells, { clearProps: 'opacity,visibility' });
+        };
+      });
+    },
+    { scope: frame, dependencies: [bands], revertOnUpdate: true },
+  );
 
   useEffect(() => {
     const el = frame.current;
@@ -257,12 +310,15 @@ function RunGrid({ days, busiest, selected, onSelect }: GridProps) {
                   if (!inBand(col)) return null;
                   const l = level(d.count);
                   const x = (col - first) * PITCH;
+                  // Days after the picked one are the part of the year the roller hasn't reached
+                  const later = selected !== null && i > index ? ' run-later' : '';
                   return l === 0 ? (
-                    <rect key={d.date} className="run-empty" x={x + 0.5} y={row * PITCH + 0.5} width={CELL - 1} height={CELL - 1} rx={2} />
+                    <rect key={d.date} data-col={col} className={`run-empty${later}`} x={x + 0.5} y={row * PITCH + 0.5} width={CELL - 1} height={CELL - 1} rx={2} />
                   ) : (
-                    <rect key={d.date} className={`run-l${l}`} x={x} y={row * PITCH} width={CELL} height={CELL} rx={2} />
+                    <rect key={d.date} data-col={col} className={`run-l${l}${later}`} x={x} y={row * PITCH} width={CELL} height={CELL} rx={2} />
                   );
                 })}
+                <rect className="run-roller" data-first={first} data-cols={per} data-span={width} x={-3} y={-1} width={4} height={height + 2} rx={2} />
                 {inBand(here.col) && <rect className="run-pick" x={(here.col - first) * PITCH - 1.5} y={here.row * PITCH - 1.5} width={CELL + 3} height={CELL + 3} rx={3} />}
               </svg>
             </div>

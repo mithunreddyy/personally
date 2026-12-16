@@ -215,3 +215,55 @@
 .reading .row {
   scroll-margin-top: 24px;
 }
+
+/* ── The type case (StackView.tsx): the stick a picked group is set in, above the case, and the empty places
+   its sorts leave in their compartment ── */
+.el-stick {
+  padding: 12px;
+  border-radius: calc(var(--tile-r) - 2px);
+  background: color-mix(in srgb, var(--tile-fg) 12%, var(--tile-bg));
+}
+
+.el-stick .el-tiles {
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+}
+
+.el-stick .el {
+  min-height: 132px;
+}
+
+.el.el-gap {
+  background: none;
+  outline: 1.5px dashed color-mix(in srgb, var(--color-ink) 30%, transparent);
+  outline-offset: -1.5px;
+  animation: none;
+}
+
+/* Once a sort has been moved, React re-creates it in its new place: the entrance must not replay over the move */
+.el-panel[data-moved] .el {
+  animation: none;
+}
+
+/* A narrow home tile (phones, tablets) sets the table in four rows, so 36 tools read as one short block instead of
+   a column a screen tall. The column count comes from Tiles.tsx; the head already gives the total */
+@container (max-width: 440px) {
+  .el-tile .el-cells {
+    grid-template-columns: repeat(var(--el-cols, 9), minmax(0, 1fr));
+    gap: 4px;
+  }
+
+  .el-tile .el-cell {
+    border-radius: 6px;
+  }
+
+  .el-tile .el-cell .tool-logo,
+  .el-tile .el-cell .tool-letter {
+    width: 62%;
+    height: 62%;
+    font-size: 12px;
+  }
+
+  .el-tile .el-caption {
+    display: none;
+  }
+}

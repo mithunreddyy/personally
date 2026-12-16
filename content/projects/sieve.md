@@ -1,16 +1,17 @@
 ---
-figure: "7%"
-figureNote: "cheaper Claude Code sessions, with all 20 answers still correct"
+figure: "54%"
+figureNote: "fewer tokens than Claude Code alone, on 35 real tool outputs"
 date: "2026-11-10"
 featured: true
 title: "sieve"
 summary: "Keeps large tool output out of an AI coding agent's context."
-outcome: "On tasks it was not tuned on, Claude Code sessions cost 7% less with it, and all 20 answers stayed correct."
+outcome: "Replayed on 35 real tool outputs, the agent read 54% fewer tokens than with Claude Code alone and lost no fact Claude Code kept. In live sessions the saving in dollars was small: 8.3% on tuned tasks, 2.1% on unseen ones."
 tech:
   - "TypeScript"
   - "Bun"
   - "Go"
   - "SQLite FTS5"
+  - "Tree-sitter"
   - "MCP"
 link: "https://github.com/mithunreddyy/sieve"
 mark: "sieve-hex-white.svg"
@@ -19,48 +20,52 @@ poster: "projects/sieve-poster.webp"
 mediaAlt: "Sieve's one-minute film: a tool output archived and answered with a short receipt, the measured results, secret masking, Guard blocking a risky command, and the local dashboard."
 mediaSize: "1920 x 1080"
 facts:
-  - "Works with | Claude Code, verified live. Other agents in preview"
-  - "Runs on | macOS and Linux, on your machine"
-  - "Status | Pre-1.0, no release published yet"
+  - "Works with | Claude Code, verified live. Six more agents in preview, and any MCP host gets the 11 tools"
+  - "Runs on | macOS and Linux, on your machine. Not Windows"
+  - "Status | Pre-release"
   - "Licence | Apache-2.0"
 notes:
-  - "Results in sieve's README, with every run's raw data in packages/bench/live/results | https://github.com/mithunreddyy/sieve#results"
+  - "Every figure is from sieve's README, measured on 15 December 2026 on an Apple M4 Pro, with the raw runs in packages/bench/results and packages/bench/live/results | https://github.com/mithunreddyy/sieve#results-measured-on-this-machine"
 ---
 
-A daemon on your machine archives large tool output and gives the agent a short receipt instead. The agent can search everything it has seen and expand any receipt back to the exact original bytes. Nothing leaves the machine.
+A coat check for tool output. When an AI coding agent runs a test suite or reads a long log, sieve keeps the whole output on your machine and hands the agent a short receipt: every error word for word, the repeats folded into a count, and a ticket. If the agent needs the rest, it hands the ticket back and gets the exact lines. Nothing leaves the machine.
 
 ## The problem
 
-An AI coding agent runs tools, and everything they print lands in the model's context window. That window is re-read on every later turn, so one 20 KB test log is paid for again and again, long after the one failing line in it has been read.
+An agent like Claude Code reads everything its tools print. One test run of 3,000 lines came to 38,010 tokens, and 2,999 of those lines said PASS. Lines like that push the agent's instructions further back, get paid for again on every later reply, and when the context fills up, `/compact` summarises the conversation and the details go with it.
 
 ## How it works
 
-- Archiving: Claude Code hands each tool result to a small Go hook, which passes it over a Unix socket to the daemon. The daemon masks secrets, compresses the text and stores it under the hash of its bytes before it decides anything.
-- Receipts: outputs under about 4 KB pass through. Larger ones come back as a short, deterministic summary with the archive id, and `sieve_get` expands it whole or by line range.
-- Failures: if the daemon is down, slow or errors, the agent gets the original output unchanged. The hook answers in about 2 ms.
-- Prompt cache: a receipt depends on nothing but the output (no clocks, session ids or counters), so it never disturbs the model's prompt cache. A test checks receipts are byte-identical across sessions.
+- Archive first: Claude Code hands each tool result to a small Go hook, which passes it over a Unix socket to the daemon. The daemon masks secrets as `<secret:kind#1>` and stores the full text in SQLite under the hash of its bytes, before it summarises anything.
+- A receipt back: the agent gets the errors verbatim, the repeats folded, and a ticket such as `s_q6krz4opguxq`. For that 3,000-line test run the receipt is two lines: the 2,999 passes counted, and the failure on line 1,501 in full.
+- The exact bytes on request: `sieve_get` returns the whole output, or a range of lines, as it was printed.
+- Fail open: if the daemon is off, busy or crashes, the original output passes through unchanged. A warm hook call takes 2.55 ms at the median.
+- Cache-safe: a receipt depends on nothing but the output, so it never breaks the model's prompt cache.
 
 ## What I built
 
-- Receipts that know the format: test runners and compilers keep every failure whole and drop the passing lines; git, JSON, HTML, search results and logs each get a summary of their own shape. Errors are never cut.
-- Template folding: output no extractor recognises is grouped by line template, numbers folded. Repeated lines print once with a count, and the rare lines print verbatim, which is usually the one that matters.
-- A note of matching lines: after a receipt, an 800-byte note carries the exact lines that match the rare words of your last request, so the agent rarely needs a second command.
-- Reads that skip repeats: a large file's first read returns its outline, an unchanged re-read says so instead of resending it, and a changed file returns only the changed lines.
-- Guard and a sandbox: a rule engine reads each tool call before it runs and blocks or asks, for example on piping a download into a shell. `sieve_run` is sandboxed with Seatbelt on macOS and bubblewrap on Linux.
-- Search and memory: archived output, files read and the repo's symbols can be searched together, and long-term facts are kept with a trust level each.
+- Extractors that know the format: test runners (vitest, jest, pytest, go test, bun test, cargo, rspec, playwright) and linters (tsc, eslint, biome, ruff, mypy, rustc) keep every failure whole and count the passes. JSON, CSV and logs get their structure, their outliers and their repeated lines folded into templates.
+- Smart reads: the first read of a large source file returns a Tree-sitter outline, a follow-up read returns the symbols asked for, and a re-read returns only what changed. On first reads of 12 real libraries in node_modules this used 89% fewer tokens and found all 12 target symbols.
+- Compaction recovery: before `/compact`, sieve saves the session's goal, open errors, edited files, decisions and todos, and `sieve_resume` brings them back.
+- Search: `sieve_search` mixes keyword, symbol and vector search over every output the agent has seen, every file it read and any docs you index. With an extra megabyte indexed it answers in 2.8 ms at the median, and 72 hostile queries crashed it 0 times.
+- Guard and a sandbox: Guard checks shell commands, paths and URLs before they run and blocks or asks, keeping a hash-chained log of what it decided. `sieve_run` and `sieve_batch` run scripts under Seatbelt on macOS or a helper on Linux, with writes kept to the project and the network off unless you allow it.
+- 11 MCP tools, so agents without hooks, such as Zed, Goose and Kiro, still get search, the sandbox, memory and resume.
 
 ## Results
 
-- Cost on held-out tasks | 7% lower
-- Cost on tuned tasks | 33% lower
-- Answers correct, both arms | 50 of 50
-- Tokens vs Claude Code | 53% fewer
-- Hook round trip at p50 | 2 to 2.5 ms
+- Tokens, 35 real outputs replayed | 54% fewer than Claude Code alone
+- Tokens, outputs over 30 KB | 72% fewer
+- Facts lost that Claude Code kept | 0
+- Cost, 6 tuned tasks, live | 8.3% lower
+- Cost, 10 unseen tasks, live | 2.1% lower, inside the noise
+- Answers correct, both arms | 80 of 80
+- Hook call, warm, median | 2.55 ms
 
-Cost from Claude Haiku, five paired runs per task; tokens from replaying 35 real outputs. The held-out tasks were written before tuning and run once, so 7% is the fair figure [1].
+The live runs were real `claude -p` sessions on Haiku with Claude Code 2.1.335, five paired runs per task, $0.43 in all. That version already trims outputs over about 20 KB itself, so a two-turn task leaves less to save, and an extra lookup turn sometimes cost more than the receipt saved: one refactor task cost 18.9% more. On unseen tasks the 95% interval runs from 4.9% worse to 9.2% better, so the fair claim is a small saving. A noisy build task saved 47.7%. The token figures come from replaying the captured outputs offline [1].
 
 ## What it doesn't do
 
-- Bash output over about 30 KB saves close to nothing in Claude Code, which already shows the model a 2 KB preview. What Sieve adds there is the complete archive and exact expansion.
-- Only Claude Code has been run in a live session. Every other agent adapter is a preview, written from documentation.
-- Windows has no sandbox, and only macOS arm64 has been run with an agent.
+- On short tasks it saves little. Newer Claude Code versions already cut long replies, and on two-turn tasks sieve's saving was small or, when the agent made an extra call, negative.
+- Only Claude Code has been run live. The adapters for Gemini CLI, Qwen Code, OpenCode, Cursor, Codex CLI and Copilot CLI pass fuzz tests but are previews, and most of those agents only allow a hint or a block before a tool runs, not replacing its output after.
+- Windows isn't supported. On Linux, the last CI run on 11 December passed the tests and the sandbox job; the no-network job failed one intermittent benchmark check.
+- The 30-turn result, 73.5% fewer tokens with full recall after compaction, is measured against a simulated Claude Code, not live multi-hour sessions. Treat it as a modelled bound.

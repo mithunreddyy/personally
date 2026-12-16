@@ -1,4 +1,7 @@
 import { useSyncExternalStore } from 'react';
+import { flushSync } from 'react-dom';
+
+import { roll } from './print';
 
 export type Theme = 'light' | 'dark';
 
@@ -34,15 +37,21 @@ function subscribe(listener: () => void) {
   return () => listeners.delete(listener);
 }
 
+/** Rolls the other ground across the page (shared/print.ts) and returns the theme it switched to */
 export function toggleTheme() {
-  currentTheme = currentTheme === 'light' ? 'dark' : 'light';
-  applyTheme(currentTheme);
+  const next: Theme = currentTheme === 'light' ? 'dark' : 'light';
   try {
-    localStorage.setItem(STORAGE_KEY, currentTheme);
+    localStorage.setItem(STORAGE_KEY, next);
   } catch {
     // Storage blocked (private window): the theme still works for this visit.
   }
-  listeners.forEach((listener) => listener());
+  roll(() => {
+    currentTheme = next;
+    applyTheme(next);
+    // The switch's own label changes inside the rolled-in sheet, not after it
+    flushSync(() => listeners.forEach((listener) => listener()));
+  });
+  return next;
 }
 
 export function useTheme() {

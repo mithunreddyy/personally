@@ -350,9 +350,10 @@
   margin: 2px 0 22px;
 }
 
+/* On the home grid the shadows keep swinging, slower, while the live tiles play; Pause stops them where they are */
 .tiles .mark i {
+  animation-duration: 4.8s;
   animation-iteration-count: infinite;
-  animation-duration: 6s;
 }
 
 .tiles[data-still] .mark i {
@@ -395,6 +396,63 @@
 
 @media print {
   .mark {
+    display: none;
+  }
+}
+
+/* ── Sheet counter on case studies (SheetCounter.tsx): continuous-feed paper down the right edge and a
+   numbering wheel counting the chapter being read. Both show only while the body is on screen ── */
+.sheet-run {
+  opacity: 0;
+  transition: opacity 0.25s;
+  pointer-events: none;
+}
+
+.sheet-run[data-on] {
+  opacity: 1;
+}
+
+.sheet-count {
+  position: fixed;
+  right: 40px;
+  bottom: 20px;
+  z-index: 30;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--color-bg);
+  color: var(--color-muted);
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.sheet-wheels {
+  display: inline-flex;
+  font-family: var(--font-display);
+  font-size: 26px;
+  line-height: 1;
+  color: var(--color-ink);
+}
+
+.sheet-feed {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+  width: 18px;
+  border-left: 1px solid var(--color-line);
+  background:
+    radial-gradient(circle at 50% 12px, var(--color-bg) 4px, transparent 4.5px) 0 var(--feed, 0) / 18px 24px,
+    color-mix(in srgb, var(--color-ink) 7%, var(--color-bg));
+}
+
+/* Phones have no margin to spare: the paper and the count would sit on the text, so only the chapter names print in */
+@media (max-width: 760px) {
+  .sheet-run {
     display: none;
   }
 }

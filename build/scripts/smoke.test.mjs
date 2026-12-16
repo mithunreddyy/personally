@@ -56,7 +56,7 @@ test('home leads with work and renders measured project results in the initial H
   const html = read('index.html').replaceAll('<!-- -->', '');
   assert.match(html, /Mithun Reddy · AI and data engineer/);
   assert.match(html, /id="tile-about"[\s\S]*id="tile-sieve"[\s\S]*id="tile-writing"/);
-  assert.match(html, /class="t-result">7% cheaper Claude Code sessions/);
+  assert.match(html, /class="t-result">54% fewer tokens than Claude Code alone/);
   assert.match(html, /class="t-result">13 to 34% smaller JPEGs/);
   assert.equal((html.match(/ id="contact"/g) ?? []).length, 1);
 });

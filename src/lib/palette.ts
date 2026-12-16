@@ -333,9 +333,9 @@ export function stylesheet() {
   return `:root{${root}}${classes}`;
 }
 
-/** Runs in the browser, in <head>. Every page is repainted, so the pick holds as you move around the site and a
-    reload draws anew. Nothing is stored. The designed look stays for the share cards and for no-script visits */
-export function paint() {
+/** A print set drawn at random, with its seating, as `:root` variables. `skip` keeps a fresh pull off the set
+    already showing */
+export function printCss(skip = -1) {
   // The browser's crypto source: Math.random can repeat itself across quick reloads of one tab
   const rand = () => {
     try {
@@ -344,9 +344,20 @@ export function paint() {
       return Math.random();
     }
   };
-  const shades = palette(PRINT_SETS[Math.floor(rand() * PRINT_SETS.length)], rand);
+  let set = Math.floor(rand() * PRINT_SETS.length);
+  if (set === skip) set = (set + 1) % PRINT_SETS.length;
+  return { set, css: `:root{${variables(palette(PRINT_SETS[set], rand)).map(([k, v]) => `${k}:${v}`).join(';')}}` };
+}
+
+/** Runs in the browser, in <head>. Every page is repainted, so the pick holds as you move around the site and a
+    reload draws anew. Nothing is stored. The designed look stays for the share cards and for no-script visits.
+    Pull another print (shared/print.ts) redraws the same style element */
+export function paint() {
+  const { set, css } = printCss();
   const style = document.createElement('style');
-  style.textContent = `:root{${variables(shades).map(([k, v]) => `${k}:${v}`).join(';')}}`;
+  style.id = 'print';
+  style.dataset.set = String(set);
+  style.textContent = css;
   document.head.appendChild(style);
 }
 

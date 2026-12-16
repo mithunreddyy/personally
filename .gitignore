@@ -5,6 +5,7 @@ test-results/
 .DS_Store
 *.log
 .env*
+docs/
 
 # IDE
 .vscode/

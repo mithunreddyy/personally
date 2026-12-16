@@ -65,7 +65,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tiles[data-enter] .t,
   .wordmark[data-build] .wordmark-dot,
   .wordmark[data-build] .wordmark-l,
   .band-app,
@@ -185,16 +184,16 @@
   --cell-fg: var(--tile-cell-2-fg);
 }
 
-/* The appearance: a ring for dark, a filled dot for light */
-.theme-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  border: 1.5px solid currentColor;
-}
-
-:root[data-theme='light'] .theme-dot {
-  background: currentColor;
+/* The appearance (ThemeToggle.tsx): a round icon button, the size of the tile bar's other two */
+.chip.theme-chip {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  border-radius: 999px;
 }
 
 /* On a band the chips take the band's own ink */
@@ -214,4 +213,25 @@
   display: flex;
   align-items: center;
   gap: 8px;
+}
+
+/* ── The roller (shared/print.ts): theme switch and Pull another print. The new sheet is uncovered left to
+   right by script; the old one stays put beneath it, and named parts move with the sheet ── */
+:root[data-vt='roll'] * {
+  view-transition-name: none !important;
+}
+
+:root[data-vt='roll']::view-transition-old(root),
+:root[data-vt='roll']::view-transition-new(root) {
+  animation: none;
+}
+
+/* The halftone screen a tile opens through (shared/print.ts halftone): over everything, never in the way */
+.halftone {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }

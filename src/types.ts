@@ -105,6 +105,8 @@ export interface PersonalInfo {
   /** First month of work, as YYYY-MM */
   since: string;
   headline: string;
+  /** The CV tile's paragraphs; **name** marks a name to set brighter */
+  about: string[];
   intro: string;
   tagline: string;
   afterHours: string;

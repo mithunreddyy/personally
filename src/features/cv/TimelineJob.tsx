@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { Euler, Matrix4, Quaternion, Vector3 } from 'three';
 
 import type { Experience } from '../../types';
+import { printLines } from '../../shared/print';
 
 // Three and CSS matrix3d both use column-major matrices. Keep the dates as selectable HTML.
 const folded = new Quaternion().setFromEuler(new Euler(-0.26, 0.28, 0));
@@ -35,6 +36,7 @@ export function TimelineJob({ job, current }: { job: Experience; current: boolea
       if (motion.matches) return settle();
       animation.updatePlaybackRate(details.open ? 1 : -1);
       animation.play();
+      if (details.open) printLines(details.querySelectorAll('.job-points > li'));
     };
     settle();
     details.addEventListener('toggle', toggle);

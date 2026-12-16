@@ -347,3 +347,16 @@
   padding: 16px;
   text-align: center;
 }
+
+/* The press rolled back to a picked day (ActivityView.tsx): the rest of the year waits, uninked */
+.run-later {
+  opacity: 0.22;
+  transition: opacity 0.2s;
+}
+
+/* The roller that crosses the year once as its weeks stamp down; hidden once it has passed */
+.run-roller {
+  fill: var(--color-ink);
+  visibility: hidden;
+  pointer-events: none;
+}

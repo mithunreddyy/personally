@@ -19,7 +19,9 @@ export function Article({
 }) {
   return (
     <>
-      <Band {...band}>{meta}</Band>
+      <Band {...band} compose>
+        {meta}
+      </Band>
       {/* data-reading marks the body that the blog's ReadingProgress measures progress against */}
       <div data-reading className="appear reading" style={appear(80)}>
         {children}

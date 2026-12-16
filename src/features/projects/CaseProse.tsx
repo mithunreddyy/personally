@@ -1,6 +1,7 @@
 import { Fragment } from 'react';
 
 import { CaseBlock } from '../../types';
+import { Numbering } from '../../shared/Numbering';
 
 /**
  * A case study's write-up, set as text. One block in, one block out: prose paragraphs, run-in paragraphs
@@ -21,7 +22,7 @@ export function Block({ block }: { block: CaseBlock }) {
       <dl className="case-figures">
         {block.rows.map(row => (
           <div key={row.label}>
-            <dd>{row.value}</dd>
+            <dd><Numbering value={row.value} /></dd>
             <dt>{row.label}</dt>
           </div>
         ))}

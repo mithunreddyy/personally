@@ -153,3 +153,37 @@ h1.band-app {
     line-height: 24px;
   }
 }
+
+/* ── The 404's misprint (app/NotFound.tsx): a pale plate and an ink plate printed out of line ── */
+.misprint {
+  display: inline-grid;
+  justify-items: start;
+}
+
+.misprint > span {
+  grid-area: 1 / 1;
+}
+
+.misprint-plate {
+  color: color-mix(in srgb, var(--tile-fg) 32%, var(--tile-bg));
+}
+
+.misprint-ink {
+  cursor: grab;
+  touch-action: none;
+  border-radius: 8px;
+}
+
+.misprint-ink:active {
+  cursor: grabbing;
+}
+
+.misprint-ink:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 6px;
+}
+
+.misprint-note {
+  margin-top: 12px;
+  font-size: 14px;
+}

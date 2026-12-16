@@ -1,6 +1,8 @@
 import { flushSync } from 'react-dom';
 import type { NavigateFunction } from 'react-router-dom';
 
+import { halftone } from '../shared/print';
+
 type TransitionDocument = Document & {
   startViewTransition?: (update: () => Promise<void> | void) => {
     ready: Promise<void>;
@@ -71,6 +73,18 @@ export function navigateWithTransition(
     return;
   }
 
+  // A tile or band in a print colour goes through the press instead (below); the next-project row has no colour of its own
+  const colour = morph ? getComputedStyle(morph.from).backgroundColor : '';
+  if (morph && colour && colour !== 'transparent' && !/^rgba\(.*,\s*0\)$/.test(colour)) {
+    press(colour, morph, () => {
+      before?.();
+      navigate(to);
+      window.scrollTo(0, 0);
+      return routeReady(to.split('#')[0]).then(land);
+    }).finally(refocus);
+    return;
+  }
+
   const root = document.documentElement;
   root.dataset.vt = to === '/' ? 'back' : 'forward';
   let target: HTMLElement | null = null;
@@ -110,4 +124,31 @@ export function navigateWithTransition(
       morph?.from.style.removeProperty('view-transition-name');
       refocus();
     });
+}
+
+let pressing: Promise<void> | null = null;
+const centre = (el: Element) => {
+  const box = el.getBoundingClientRect();
+  return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+};
+
+/**
+ * Opening a tile, or going back to one, as a sheet through the press: halftone dots in the tile's colour swell
+ * out from it until the screen is that colour, the page changes underneath, and the dots shrink away outward
+ * from the new page's band (or, going back, from the tile). A second click while the press runs is ignored
+ */
+function press(colour: string, morph: { from: HTMLElement; to: string }, change: () => Promise<void>) {
+  if (pressing) return pressing;
+  const sheet = halftone(colour);
+  pressing = sheet
+    .cover(centre(morph.from))
+    .then(change)
+    .then(() => new Promise<void>(resolve => requestAnimationFrame(() => resolve())))
+    .then(() => {
+      const target = document.querySelector(morph.to);
+      return sheet.uncover(target ? centre(target) : { x: window.innerWidth / 2, y: 0 });
+    })
+    .catch(() => sheet.remove())
+    .finally(() => (pressing = null));
+  return pressing;
 }

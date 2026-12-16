@@ -1,5 +1,6 @@
 import { Fragment, ReactNode } from 'react';
 import { useParams } from 'react-router-dom';
+import { Numbering } from '../../shared/Numbering';
 
 import { PERSONAL_INFO, PROJECTS } from '../../constants';
 import { sinceWords, useLastPush } from '../../shared/github';
@@ -7,6 +8,7 @@ import { displayUrl } from '../../lib/utils';
 import { Project } from '../../types';
 import { Chapters } from '../../shared/Chapters';
 import { Article, ArticleSection, NextRow } from './Article';
+import { SheetCounter } from './SheetCounter';
 import { Block } from './CaseProse';
 import { TextLink } from '../../shared/List';
 import { NotFound } from '../../app/NotFound';
@@ -106,6 +108,7 @@ export function ProjectView() {
 
         {next && <NextRow to={`/work/${next.id}`} label="Next project" title={next.title} line={next.summary} />}
       </Article>
+      <SheetCounter key={project.id} total={project.sections.filter(s => s.id).length + (project.notes.length > 0 ? 1 : 0)} />
     </>
   );
 }
@@ -149,7 +152,7 @@ function Spec({ project }: { project: Project }) {
     <div className="spec" data-result={project.outcome ? true : undefined}>
       {project.outcome && (
         <div className="spec-result">
-          {project.figure && <p className="spec-figure">{project.figure}</p>}
+          {project.figure && <p className="spec-figure"><Numbering value={project.figure} /></p>}
           <p className="spec-outcome">{project.outcome}</p>
         </div>
       )}

@@ -1,11 +1,12 @@
 import { CSSProperties, useEffect, useState } from 'react';
 
 import { toggleTheme } from '../../shared/useTheme';
+import { pullPrint } from '../../shared/print';
 import { PersonalInfo } from '../../types';
 import { announce } from '../../shared/Notice';
 import { Tiles } from './Tiles';
 
-const SHORTCUT_KEYS = ['m', 'v', 'd', 't'];
+const SHORTCUT_KEYS = ['m', 'v', 'd', 't', 'p'];
 // The lowercase brand drawn large; the full name under it is the profile's
 const BRAND = 'mithun';
 
@@ -41,7 +42,7 @@ function Wordmark({ text }: { text: string }) {
 }
 
 export function Hero({ personalInfo }: { personalInfo: PersonalInfo }) {
-  // M, V, D and T work everywhere on the home page; ⌘K lists them beside their commands
+  // M, V, D, T and P work everywhere on the home page; ⌘K lists them beside their commands
   useEffect(() => {
     const handleKeyPress = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -54,8 +55,9 @@ export function Hero({ personalInfo }: { personalInfo: PersonalInfo }) {
         // Only confirm once the clipboard accepts it, so nothing false is claimed
         navigator.clipboard?.writeText(personalInfo.email).then(() => announce(`Copied ${personalInfo.email}`), () => {});
       } else if (key === 't') {
-        toggleTheme();
-        announce(document.documentElement.getAttribute('data-theme') === 'light' ? 'Light appearance' : 'Dark appearance');
+        announce(toggleTheme() === 'light' ? 'Light appearance' : 'Dark appearance');
+      } else if (key === 'p') {
+        announce(`Print set ${pullPrint()}`);
       } else if (key === 'v') {
         // A blocked popup returns null; only claim the tab opened if it did
         if (window.open(personalInfo.resumeUrl, '_blank')) announce('Resume opened in a new tab');

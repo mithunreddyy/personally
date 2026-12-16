@@ -72,7 +72,7 @@ export function CvView() {
         }}
       />
 
-      <Band tone="cv" app="cv" heading={PERSONAL_INFO.name} compact quiet>
+      <Band tone="cv" app="cv" tile="about" heading={PERSONAL_INFO.name} compact quiet>
         <p className="band-line cv-role">
           {current && `${current.role} at ${current.company}`}
           {current && years > 0 && ' · '}

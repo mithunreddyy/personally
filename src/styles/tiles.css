@@ -111,13 +111,16 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
-  gap: 8px 16px;
+  gap: 8px 10px;
   padding: 0 2px 14px;
 }
 
 .tiles-pause {
-  min-height: 44px;
-  padding: 0 16px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
   border-radius: 999px;
   border: 1px solid var(--color-line);
   color: var(--color-ink);
@@ -282,7 +285,57 @@
 
 .w8 { grid-column: 1 / -1; grid-row: span 1; }
 .w8 .t-about-line { font-size: clamp(20px, 2.6vw, 34px); line-height: 1.22; max-width: 48ch; }
-#tile-about .t-lab { margin-top: 10px; text-decoration: underline; text-underline-offset: 4px; }
+#tile-about .t-lab {
+  margin-top: 14px;
+  /* The same size and face as the paragraphs above it (.t-about-para) */
+  font-family: var(--font-display);
+  font-size: clamp(17px, 13px + 1.1cqi, 26px);
+  line-height: 1.3;
+  text-decoration: underline;
+  text-decoration-thickness: 0.07em;
+  text-underline-offset: 0.18em;
+}
+
+/* The career on the CV tile's right, a dot a month (Tiles.tsx CareerArt). Only where the tile is wide enough to
+   hold it beside the words; narrower, the words have the tile */
+.t-pipeline {
+  display: none;
+}
+
+@container (min-width: 900px) {
+  .t-pipeline {
+    display: block;
+    position: absolute;
+    top: 16px;
+    right: 20px;
+    bottom: 16px;
+    width: 36%;
+    height: calc(100% - 32px);
+    fill: var(--tile-fg);
+    opacity: 0.85;
+  }
+
+  .t-career-gap {
+    fill: none;
+    stroke: var(--tile-fg);
+    stroke-width: 1.5;
+  }
+
+  .t-career-year,
+  .t-career-co,
+  .t-career-note {
+    font-family: var(--font-display);
+    font-size: 15px;
+  }
+
+  .t-career-co {
+    font-weight: 600;
+  }
+  /* The words keep to the left of the picture, however wide their lines would like to run */
+  #tile-about .t-about-para {
+    max-width: min(44ch, 58cqi);
+  }
+}
 .m2 { grid-column: span 2; grid-row: span 2; }
 
 .t {
@@ -297,7 +350,8 @@
   overflow: hidden;
   background: var(--tile-bg);
   color: var(--tile-fg);
-  box-shadow: inset 0 0 0 1px var(--tile-line, transparent);
+  /* The second term is the ink plate, offset only while the tiles arrive (Tiles.tsx) */
+  box-shadow: inset 0 0 0 1px var(--tile-line, transparent), var(--px, 0px) var(--py, 0px) 0 var(--tile-fg);
   container-type: inline-size;
   text-decoration: none;
   transform-origin: center;
@@ -330,22 +384,6 @@
   transition-duration: 0.08s;
 }
 
-/* Keep the About text visible on the first mobile paint. */
-@media (width > 720px) {
-  .tiles[data-enter] .t {
-    animation: tile-turn 0.7s var(--ease-out) backwards;
-    animation-delay: calc(420ms + var(--d, 0ms));
-  }
-}
-
-@keyframes tile-turn {
-  from {
-    transform: perspective(900px) rotateY(-75deg);
-    transform-origin: left center;
-    opacity: 0;
-  }
-}
-
 .t-lab {
   grid-area: lab;
   margin-top: 10px;
@@ -362,6 +400,30 @@
 
 .t-lab-sum .t-sm {
   font-weight: 400;
+}
+
+/* Phones and tablets, where a project tile is under about 200px wide: it stays square. Its result moves to the
+   back (the figure on its turn, Tiles.tsx) and the summary keeps to three lines, four on the narrowest phones,
+   so a narrow column doesn't stretch the tile into a tall strip */
+@media (max-width: 960px) {
+  .m2 .t-result {
+    display: none;
+  }
+
+  .m2 .face .t-sm {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+    font-size: 13px;
+    line-height: 17px;
+  }
+}
+
+@media (max-width: 360px) {
+  .m2 .face .t-sm {
+    -webkit-line-clamp: 4;
+  }
 }
 
 @media (max-width: 520px) {
@@ -449,6 +511,26 @@
   letter-spacing: -0.025em;
   max-width: 19ch;
   text-wrap: balance;
+}
+
+/* The CV tile's paragraphs (content/profile.md about): body text a step quieter than the tile's ink, the
+   companies and projects in full ink, so the names are what the eye catches first */
+.t-about-para {
+  display: block;
+  max-width: 44ch;
+  font-family: var(--font-display);
+  font-weight: 400;
+  /* Scales with the tile's own width: about 17px in a phone's column, 21px on a tablet, 26px at full width */
+  font-size: clamp(17px, 13px + 1.1cqi, 26px);
+  line-height: 1.3;
+  letter-spacing: -0.012em;
+  text-wrap: pretty;
+  color: color-mix(in srgb, var(--tile-fg) 88%, var(--tile-bg));
+}
+
+.t-about-para b {
+  font-weight: 600;
+  color: var(--tile-fg);
 }
 
 /* The art some tiles draw instead of words */
@@ -595,7 +677,20 @@
   }
 }
 
-/* Paused, off screen or hidden: the loops hold where they are */
+/* The art moves while the live tiles play: Play's ball, stepboard's run token, the project logos' shadows (project.css)
+   and nook's windows, which open one a beat (Tiles.tsx). Paused, off screen or hidden, each holds where it is */
+.t-panes i {
+  animation: pane-open 0.5s var(--ease-out) backwards;
+}
+
+@keyframes pane-open {
+  from { opacity: 0; scale: 0.6; }
+}
+
+.tiles[data-still] .t-panes i {
+  animation: none;
+}
+
 .tiles[data-still] .wire-token,
 .tiles[data-still] .t-ball {
   animation-play-state: paused;
@@ -628,5 +723,180 @@
   .t-sm {
     font-size: 13.5px;
     line-height: 1.22;
+  }
+}
+
+/* ── Numbering machine (shared/Numbering.tsx): a wheel per digit, rendered stopped on its digit ── */
+.numbering {
+  display: inline-flex;
+  vertical-align: top;
+}
+
+.wheel,
+.wheel-still {
+  display: inline-block;
+  height: 1lh;
+  white-space: pre;
+}
+
+.wheel {
+  position: relative;
+  overflow: hidden;
+}
+
+.wheel-size {
+  visibility: hidden;
+}
+
+/* Wider than the wheel and centred on it, so a wide 0 passing a narrow 7 is clipped evenly */
+.wheel-strip {
+  position: absolute;
+  top: 0;
+  left: -1em;
+  right: -1em;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: translateY(var(--stop));
+}
+
+.wheel-strip > span {
+  height: 1lh;
+}
+
+/* The print grip (Tiles.tsx PullGrip): pulled downward by hand, so a touch on it drags instead of scrolling */
+.tiles-pull {
+  touch-action: none;
+  cursor: ns-resize;
+}
+
+/* ── The back of a tile (Tiles.tsx Back): one more fact printed in reverse, the tile's ink as the ground and its
+   colour as the type, so every back keeps its own pair and the front's contrast. Shown while the tile is turned
+   over. The front keeps its place underneath, so the tile never changes size ── */
+.t-back {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: none;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 6px;
+  padding: 16px;
+  background: var(--tile-fg);
+  color: var(--tile-bg);
+  pointer-events: none;
+}
+
+.t[data-side='back'] > .t-back {
+  display: flex;
+}
+
+/* The back covers the front rather than hiding it, so keyboard focus can still reach the front's links (Contact)
+   and focusing one turns the tile home */
+
+.t-back-k {
+  margin-bottom: auto;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.t-back-big {
+  font-family: var(--font-display);
+  /* Capped, so a wide, short tile (the CV's) keeps its label above the figure */
+  font-size: min(21cqi, 64px);
+  font-weight: 250;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+}
+
+.t-back-note {
+  max-width: 40ch;
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+/* While a tile is turned or turning, GSAP owns its transform inline, which outranks hover, focus and press; a
+   transform transition would drag every frame behind. It lifts above its neighbours so its edges never slip under them */
+.tiles > .t[data-axis] {
+  z-index: 1;
+  transition: filter 0.18s ease;
+}
+
+/* The back sits on a card turned half over: mirrored once more here, it reads the right way round */
+.t[data-axis='x'] > .t-back {
+  transform: scaleY(-1);
+}
+
+.t[data-axis='y'] > .t-back {
+  transform: scaleX(-1);
+}
+
+/* A narrow Activity tile keeps the figure and "contributions"; the rest of the sentence stays for screen readers,
+   so the tile holds square beside Play instead of stretching the row */
+@container (max-width: 220px) {
+  .t-sm-more {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  #tile-activity .t-days {
+    width: 44%;
+  }
+}
+
+/* A project's turn shows its summary only where the front has no room for it (below) */
+.t-back-sum {
+  display: none;
+}
+
+/* A narrow project tile is the size of Activity and Play beside it: the front keeps the logo or art and the name,
+   the summary moves to the back (read by screen readers from the front), and the back drops its tech list */
+@container (max-width: 220px) {
+  .t-proj .t-sm,
+  .t-proj .t-result {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .t-proj .t-mark {
+    margin-bottom: 8px;
+  }
+
+  /* Every name in the same voice as sieve's and dropster's, whether the tile draws a logo or art */
+  .t-proj .t-lab-sum > span:first-child {
+    font-family: var(--font-display);
+    font-size: 17cqi;
+    font-weight: 300;
+    line-height: 0.92;
+    letter-spacing: -0.04em;
+  }
+
+  /* The figure needs its note to mean anything and there's no room for both, so the turn says what the project does */
+  .t-proj .t-back-k,
+  .t-proj .t-back-big,
+  .t-proj .t-back-note:not(.t-back-sum) {
+    display: none;
+  }
+
+  .t-proj .t-back-sum {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 5;
+    overflow: hidden;
+    font-family: var(--font-display);
+    font-size: clamp(15px, 10cqi, 18px);
+    line-height: 1.2;
+  }
+
+  .t-proj .t-back {
+    padding: 12px;
   }
 }

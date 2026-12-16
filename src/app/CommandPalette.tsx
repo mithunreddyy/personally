@@ -2,6 +2,8 @@ import { AnimatePresence, motion, MotionConfig } from 'motion/react';
 import { KeyboardEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTheme, toggleTheme } from '../shared/useTheme';
+import { pullPrint } from '../shared/print';
+import { announce } from '../shared/Notice';
 import { BLOG_POSTS, PERSONAL_INFO, PROJECTS } from '../constants';
 import { scrollToSection } from '../lib/utils';
 import { downloadResume } from '../features/home/Hero';
@@ -92,6 +94,7 @@ export function CommandPalette({ defaultOpen = false, returnFocus = null }: { de
       run: toggleTheme,
       key: 'T',
     },
+    { id: 'print', name: 'Pull another print', run: () => announce(`Print set ${pullPrint()}`), key: 'P' },
     {
       id: 'email',
       name: emailCopied ? 'Email copied' : 'Copy email address',
