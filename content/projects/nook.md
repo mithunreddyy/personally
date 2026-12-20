@@ -1,7 +1,7 @@
 ---
 date: "2026-10-04"
 title: "nook"
-summary: "Automatic window tiling for macOS."
+summary: "Tile and find windows across Mac displays and Spaces."
 tech:
   - "Swift"
   - "AppKit"
@@ -16,23 +16,28 @@ mediaAlt: "Nook's 30-second film: windows opening into half of the newest space,
 mediaSize: "1920 x 1080"
 facts:
   - "Runs on | macOS 15 or later, Apple silicon or Intel"
-  - "Lives in | The menu bar. Needs Accessibility access"
-  - "Privacy | No network requests. Window titles are never stored"
+  - "Access | Accessibility for window management, Screen Recording for optional live previews"
+  - "Privacy | Nook keeps titles in memory and saves title fingerprints for session restore"
 notes:
-  - "Architecture in nook's README, which names each private API and why | https://github.com/mithunreddyy/nook#architecture"
+  - "How Nook tracks windows and uses private macOS APIs | https://github.com/mithunreddyy/nook#development"
 ---
 
-Nook lives in the menu bar and tiles your windows for you. Each new window takes half of the newest space, and closing one lets the rest fill it.
+Open a third window in Nook’s Grid layout and it splits the second window’s space in half. The first window stays put. Close the third and the second gets its room back.
 
-## What I built
+## When a window won’t fit
 
-- A pure Swift layout engine: each screen is a split tree, solved into window frames with gaps, split weights and per-app minimum sizes.
-- Retiling that moves little: only windows whose frames change are moved.
-- Event-driven: it listens through Accessibility observers, Carbon hotkeys and a global mouse monitor, and each window event retiles the screens it affects.
-- Apps that won't shrink: Nook learns each app's minimum size, moves split lines to fit it, and floats the window when it can't fit.
-- More ways to arrange: Focus mode, No Peek, Clean Space, Tab View, stacks, pins, workspaces and session restore, plus a `nook://` URL scheme and a bundled CLI.
+I built a Swift layout engine that keeps a separate tree of splits for each display and Space. When an app needs more room, the engine shifts the divider to accommodate its minimum size. If the window still won’t fit, Nook lets it float.
 
-## What it doesn't do
+Nook only moves windows whose position or size has changed. It uses private macOS APIs to match windows to Accessibility elements, identify the active Space on each display and bring windows forward [1].
 
-- It uses private APIs for window IDs, Spaces and activation, the same calls yabai, AeroSpace and Rectangle rely on, so it can't be sandboxed or sold on the Mac App Store [1].
-- It pauses while Stage Manager is on.
+## Finding a window by title
+
+Press ⌃⌥S and type part of a document’s name. Even if you minimized the window or hid the app, pressing Return brings it back.
+
+If you remember what the document looked like, press the right arrow in search to browse a strip of windows. Nook shows app icons by default. With live previews on, it captures frames only for visible cards and keeps them in memory.
+
+## Back at your desk
+
+Nook repositions windows when you reconnect a display. You can also save a layout as a named workspace and load it with a shortcut. Nook opens any apps the workspace needs.
+
+Nook pauses while Stage Manager is active. When you quit Nook, it returns tiled windows to their original positions and leaves floating windows where you put them.

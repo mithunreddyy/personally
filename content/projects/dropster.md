@@ -1,10 +1,10 @@
 ---
 figure: "13 to 34%"
-figureNote: "smaller JPEGs than Apple's own encoder, at the same quality"
+figureNote: "smaller JPEGs than Apple’s ImageIO in four benchmark comparisons"
 date: "2026-11-10"
 title: "dropster"
-summary: "Compress and convert files on macOS."
-outcome: "Its JPEGs come out 13 to 34% smaller than Apple's own encoder at the same quality, measured with SSIM."
+summary: "Compress, convert and compare files on your Mac."
+outcome: "Across two test images at two quality levels each, Dropster produced JPEGs 13 to 34% smaller than Apple’s ImageIO at comparable SSIM scores."
 tech:
   - "Swift"
   - "PDFKit"
@@ -22,15 +22,25 @@ facts:
   - "Handles | Images, video, audio, PDFs, documents, subtitles and archives"
   - "Privacy | On the device. Files are never uploaded"
 notes:
-  - "docs/BENCHMARKS.md in the dropster repo: the SSIM measurements behind the encoder settings | https://github.com/mithunreddyy/dropster/blob/master/docs/BENCHMARKS.md"
+  - "JPEG file sizes and similarity scores for both test images | https://github.com/mithunreddyy/dropster/blob/master/docs/BENCHMARKS.md"
 ---
 
-A native macOS app that compresses and converts images, video, audio, PDFs and documents on the device. Drop files on it and the result lands next to the original, which is never touched.
+Drag a photo out of Finder and hold Option. Dropster opens a four-petal dial called Clover under the pointer. Pause over Web to see the available formats, then drop the photo on WebP. A ring tracks the conversion right where you let go.
 
-## What I built
+## A 10 MB upload limit
 
-- The clover dial: hold ⌥ while dragging files and a four-petal dial opens at the cursor with the formats that fit them. Each leaf has a haptic detent, and dropping on one starts the conversion.
-- Fit Under a size: pick a limit, and it searches for the best quality that fits, scaling down only when quality alone isn't enough. Video uses two-pass H.264.
-- Safe output: an optimized file that isn't smaller is never written, originals are only read, and every result is checked to open as the right format before it's kept.
-- A JPEG optimizer: standard quantisation tables with optimal Huffman coding. Measured with SSIM, it came out 13 to 34% smaller than Apple's encoder at equal quality [1].
-- Watch folders and a queue: point it at Downloads and every new file gets your chosen action. A batch queue with pause, cancel and retry, and a `dropster-cli` command line for analyze, optimize, convert, fit, merge and more.
+I built Fit Under for files that are too large to upload. Give it a 10 MB limit and it adjusts image quality and dimensions or the bitrate of a video. If it can’t meet the limit, it tells you.
+
+Optimize takes a different approach. It keeps the original format and saves a copy only if it’s smaller. Dropster checks the result before saving it beside the original. For lossless PNGs, it compares every pixel.
+
+## Choosing a JPEG encoder
+
+I compared FFmpeg’s JPEG encoder with Apple’s ImageIO using structural similarity (SSIM) to match image quality. On one photo, ImageIO produced a 465 KB file and FFmpeg produced a 307 KB file. Both scored about 0.969 [1].
+
+I chose FFmpeg for JPEG optimization. Dropster restores the original colour profile after encoding, and you can inspect the result at actual size.
+
+## Which copies can go?
+
+A folder might contain the same photo under two names, plus a smaller export. Dropster groups files by size and compares SHA-256 hashes to find exact copies. You can remove the extras from the queue without deleting anything from disk.
+
+The smaller export belongs in a separate review. Dropster corrects orientation and scales images to a common size before comparing colour and transparency. It shows likely matches side by side and leaves the choice to you.
