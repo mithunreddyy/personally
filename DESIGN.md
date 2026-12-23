@@ -69,7 +69,7 @@ and more in the same style). The ground, text and accent are fixed and warm:
 
 | Token | Dark (default) | Light | Use |
 |---|---|---|---|
-| bg | #000000 | #FFFFFF | The ground behind the tiles: black, or white |
+| bg | #000000 | #FAFAFA | The ground behind the tiles: black, or off-white |
 | ink | #F5F5F5 | #1A1A1A | Text |
 | body | #C4C4C4 | #444444 | Running prose |
 | muted | #9A9A9A | #666666 | Dates, labels |

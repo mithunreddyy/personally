@@ -28,8 +28,9 @@
 }
 
 :root[data-theme='light'] {
-  color-scheme: light;
-  --color-bg: #FFFFFF;
+  /* only: a browser's automatic darkening would repaint the light page grey; the site has its own switch */
+  color-scheme: only light;
+  --color-bg: #FAFAFA;
   --color-ink: #1A1A1A;
   --color-body: #444444;
   --color-muted: #666666;

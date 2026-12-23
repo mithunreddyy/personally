@@ -136,7 +136,7 @@ const onPage = (family: Family, i: number) =>
 const SPARES: Swatch[] = ['bone', 'butter', 'mint', 'apricot', 'lemon', 'sage', 'duck', 'blush', 'marigold', 'paper'];
 
 /** The page grounds in src/index.css, dark and light */
-export const GROUNDS = ['#000000', '#FFFFFF'];
+export const GROUNDS = ['#000000', '#FAFAFA'];
 
 /** Sections whose main colours meet: on the home page at any width, and down the CV page */
 const MEET: [Exclude<TileTone, 'white'>, Exclude<TileTone, 'white'>][] = [

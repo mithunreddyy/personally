@@ -92,6 +92,15 @@ test('every project tile shows its result or what it is, at every width', async 
   }
 });
 
+test('light mode stays light when the browser darkens pages by itself', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('theme', 'light'));
+  await page.goto('/');
+  const plain = await page.screenshot({ clip: { x: 0, y: 0, width: 8, height: 8 } });
+  await (await page.context().newCDPSession(page)).send('Emulation.setAutoDarkModeOverride', { enabled: true });
+  await page.reload();
+  expect(await page.screenshot({ clip: { x: 0, y: 0, width: 8, height: 8 } })).toEqual(plain);
+});
+
 test('mobile introduction is visible without an entrance animation', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 820 });
   await page.emulateMedia({ reducedMotion: 'no-preference' });
