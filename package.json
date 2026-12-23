@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "clean": "rm -rf dist",
     "lint": "tsc --noEmit",
-    "test": "node --test build/scripts/smoke.test.mjs src/lib/career.test.ts",
+    "test": "node --test build/scripts/smoke.test.mjs src/lib/career.test.ts src/lib/repos.test.ts",
     "deploy": "npm run build && wrangler deploy",
     "test:browser": "playwright test"
   },

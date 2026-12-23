@@ -1,4 +1,5 @@
 import { calendarUrl, looksComplete, parseCalendar } from '../src/lib/activity';
+import { parseRepos, reposUrl } from '../src/lib/repos';
 
 interface Fetcher {
   fetch(request: Request): Promise<Response>;
@@ -75,6 +76,28 @@ const GITHUB_TTL = 30 * 60;
 // refresh falls back to the last good list for up to a week
 const GITHUB_STALE_TTL = 7 * 24 * 60 * 60;
 
+/** Push times from GitHub's repositories page, or from its API when the page can't be read. The API comes second:
+    it refuses most requests from Cloudflare's shared addresses */
+async function pushTimes(): Promise<Record<string, string>> {
+  try {
+    const page = await fetch(reposUrl(GITHUB_USER), { headers: { 'user-agent': HOST } });
+    const pushed = page.ok ? parseRepos(await page.text()) : {};
+    if (Object.keys(pushed).length) return pushed;
+  } catch {
+    // Unreachable: try the API
+  }
+  const upstream = await fetch(GITHUB_URL, { headers: { 'user-agent': HOST, accept: 'application/vnd.github+json' } });
+  if (!upstream.ok) throw new Error(String(upstream.status));
+  const list = (await upstream.json()) as { name?: unknown; pushed_at?: unknown; fork?: unknown }[];
+  if (!Array.isArray(list)) throw new Error('shape');
+  const pushed: Record<string, string> = {};
+  for (const repo of list) {
+    if (repo.fork === true || typeof repo.name !== 'string' || typeof repo.pushed_at !== 'string') continue;
+    pushed[repo.name.toLowerCase()] = repo.pushed_at;
+  }
+  return pushed;
+}
+
 /** When each of the site owner's own public repos was last pushed to, keyed by lowercase repo name */
 async function repos(): Promise<Response> {
   const fresh = new Request('https://mithun.fyi/api/github/v1');
@@ -82,15 +105,7 @@ async function repos(): Promise<Response> {
   const hit = await caches.default.match(fresh);
   if (hit) return hit;
   try {
-    const upstream = await fetch(GITHUB_URL, { headers: { 'user-agent': HOST, accept: 'application/vnd.github+json' } });
-    if (!upstream.ok) throw new Error(String(upstream.status));
-    const list = (await upstream.json()) as { name?: unknown; pushed_at?: unknown; fork?: unknown }[];
-    if (!Array.isArray(list)) throw new Error('shape');
-    const pushed: Record<string, string> = {};
-    for (const repo of list) {
-      if (repo.fork === true || typeof repo.name !== 'string' || typeof repo.pushed_at !== 'string') continue;
-      pushed[repo.name.toLowerCase()] = repo.pushed_at;
-    }
+    const pushed = await pushTimes();
     const res = json({ pushed }, 200, `public, max-age=${GITHUB_TTL}`);
     await Promise.all([
       caches.default.put(fresh, res.clone()),
