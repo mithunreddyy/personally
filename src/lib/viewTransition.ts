@@ -46,6 +46,10 @@ export function navigateWithTransition(
   /** A tile that grows into the new page's band, or a band that shrinks back into its tile (`to` is a selector) */
   morph?: { from: HTMLElement; to: string },
 ) {
+  if (pressing) {
+    pressing.next = to === pressing.to ? null : () => navigateWithTransition(navigate, to, title, before, morph);
+    return;
+  }
   const doc = document as TransitionDocument;
   const hash = to.includes('#') ? to.slice(to.indexOf('#') + 1) : '';
   // Lands on the section the address names, or the top of the page
@@ -76,12 +80,15 @@ export function navigateWithTransition(
   // A tile or band in a print colour goes through the press instead (below); the next-project row has no colour of its own
   const colour = morph ? getComputedStyle(morph.from).backgroundColor : '';
   if (morph && colour && colour !== 'transparent' && !/^rgba\(.*,\s*0\)$/.test(colour)) {
-    press(colour, morph, () => {
+    press(to, colour, morph, () => {
       before?.();
       navigate(to);
       window.scrollTo(0, 0);
       return routeReady(to.split('#')[0]).then(land);
-    }).finally(refocus);
+    }).then(next => {
+      refocus();
+      next?.();
+    });
     return;
   }
 
@@ -126,7 +133,7 @@ export function navigateWithTransition(
     });
 }
 
-let pressing: Promise<void> | null = null;
+let pressing: { to: string; next: (() => void) | null } | null = null;
 const centre = (el: Element) => {
   const box = el.getBoundingClientRect();
   return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
@@ -135,12 +142,14 @@ const centre = (el: Element) => {
 /**
  * Opening a tile, or going back to one, as a sheet through the press: halftone dots in the tile's colour swell
  * out from it until the screen is that colour, the page changes underneath, and the dots shrink away outward
- * from the new page's band (or, going back, from the tile). A second click while the press runs is ignored
+ * from the new page's band (or, going back, from the tile). A click on another
+ * page while the press runs waits for it to finish (the last one wins); a second click on the same page is ignored
  */
-function press(colour: string, morph: { from: HTMLElement; to: string }, change: () => Promise<void>) {
-  if (pressing) return pressing;
+function press(to: string, colour: string, morph: { from: HTMLElement; to: string }, change: () => Promise<void>): Promise<(() => void) | null> {
   const sheet = halftone(colour);
-  pressing = sheet
+  const run: NonNullable<typeof pressing> = { to, next: null };
+  pressing = run;
+  return sheet
     .cover(centre(morph.from))
     .then(change)
     .then(() => new Promise<void>(resolve => requestAnimationFrame(() => resolve())))
@@ -149,6 +158,8 @@ function press(colour: string, morph: { from: HTMLElement; to: string }, change:
       return sheet.uncover(target ? centre(target) : { x: window.innerWidth / 2, y: 0 });
     })
     .catch(() => sheet.remove())
-    .finally(() => (pressing = null));
-  return pressing;
+    .then(() => {
+      pressing = null;
+      return run.next;
+    });
 }

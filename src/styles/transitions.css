@@ -203,6 +203,9 @@
 }
 
 .band-top {
+  /* Above the title, whose letters drop in over this row and would take its clicks (shared/print.ts setType) */
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: space-between;

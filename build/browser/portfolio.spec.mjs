@@ -40,6 +40,42 @@ test('pause survives navigation and results stay visible with reduced motion', a
   await expect(page.locator('#tile-dropster .t-result')).toBeVisible();
 });
 
+test('clicks during a page change: a repeat is ignored, another page is opened next', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Pause the live tiles' }).waitFor();
+  const before = await page.evaluate(() => history.length);
+  await page.locator('#tile-sieve').evaluate(tile => { tile.click(); tile.click(); });
+  await expect(page).toHaveURL(/\/work\/sieve$/);
+  await page.waitForTimeout(1500);
+  expect(await page.evaluate(() => history.length)).toBe(before + 1);
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Pause the live tiles' }).waitFor();
+  await page.evaluate(() => {
+    document.querySelector('#tile-sieve').click();
+    document.querySelector('#tile-nook').click();
+  });
+  await expect(page).toHaveURL(/\/work\/nook$/);
+});
+
+test('the way back stays clickable while the title sets', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Pause the live tiles' }).waitFor();
+  await page.locator('#tile-sieve').click();
+  await page.locator('.band-start').waitFor();
+  const covered = await page.evaluate(async () => {
+    const start = document.querySelector('.band-start');
+    const by = new Set();
+    for (const began = performance.now(); performance.now() - began < 1500; ) {
+      const box = start.getBoundingClientRect();
+      const top = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+      if (!start.contains(top)) by.add(top?.outerHTML.slice(0, 80));
+      await new Promise(requestAnimationFrame);
+    }
+    return [...by];
+  });
+  expect(covered).toEqual([]);
+});
+
 test('mobile introduction is visible without an entrance animation', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 820 });
   await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -57,8 +93,8 @@ test('keyboard users can skip navigation, use the CV and dismiss the command men
   await expect(page.getByRole('main')).toBeFocused();
   const theme = page.getByRole('button', { name: /appearance\. Switch to/ });
   await expect(async () => {
-    if ((await theme.getAttribute('aria-label')).startsWith('dark')) await theme.click();
-    await expect(theme).toHaveAccessibleName(/^light appearance/, { timeout: 500 });
+    if ((await theme.getAttribute('aria-label')).startsWith('Dark')) await theme.click();
+    await expect(theme).toHaveAccessibleName(/^Light appearance/, { timeout: 500 });
   }).toPass({ timeout: 7000 });
   const job = page.locator('summary').nth(1);
   await job.focus();
@@ -83,7 +119,7 @@ for (const route of ['/', '/cv', '/work/sieve', '/writing', '/stack', '/activity
       await page.addInitScript(theme => localStorage.setItem('theme', theme), theme);
       await page.goto(route);
       const appearance = page.getByRole('button', { name: /appearance\. Switch to/ });
-      await expect(appearance).toHaveAccessibleName(new RegExp(`^${theme} appearance`));
+      await expect(appearance).toHaveAccessibleName(new RegExp(`^${theme} appearance`, 'i'));
       await page.evaluate(() => document.fonts.ready);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
       const result = await new AxeBuilder({ page }).withTags([
