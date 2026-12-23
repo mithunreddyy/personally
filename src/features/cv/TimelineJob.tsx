@@ -1,20 +1,14 @@
 import { useEffect, useRef } from 'react';
-import { Euler, Matrix4, Quaternion, Vector3 } from 'three';
 
 import type { Experience } from '../../types';
 import { printLines } from '../../shared/print';
 
-// Three and CSS matrix3d both use column-major matrices. Keep the dates as selectable HTML.
-const folded = new Quaternion().setFromEuler(new Euler(-0.26, 0.28, 0));
-const facing = new Quaternion();
 const duration = 420;
+// The date plate unfolds to face the reader, lifting off the page halfway
 const frames = Array.from({ length: 21 }, (_, i) => {
   const t = i / 20;
-  const turn = folded.clone().slerp(facing, t);
   const lift = Math.sin(Math.PI * t);
-  const position = new Vector3(0, -4 * lift, t * 15 + lift * 22);
-  const matrix = new Matrix4().compose(position, turn, new Vector3(1, 1, 1));
-  return { transform: `matrix3d(${matrix.elements.join(',')})` };
+  return { transform: `translate3d(0, ${-4 * lift}px, ${t * 15 + lift * 22}px) rotateX(${-0.26 * (1 - t)}rad) rotateY(${0.28 * (1 - t)}rad)` };
 });
 
 export function TimelineJob({ job, current }: { job: Experience; current: boolean }) {
