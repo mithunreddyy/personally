@@ -1,32 +1,29 @@
-/* ── Page changes: a turn, like the tiles' own, instead of a slide. The tile that was opened grows into
-   the new page's band (app-band); Start shrinks the band back into its tile ── */
-@keyframes turn-leave {
+/* ── Page changes: the old page fades as the new one settles in. The tile that was opened grows into the new
+   page's band (app-band); Start shrinks the band back into its tile ── */
+@keyframes page-leave {
   to {
     opacity: 0;
-    transform: perspective(1400px) rotateY(var(--turn-out, 9deg)) translateX(var(--vt-step));
   }
 }
 
-@keyframes turn-arrive {
+@keyframes page-arrive {
   from {
     opacity: 0;
-    transform: perspective(1400px) rotateY(var(--turn-in, -11deg)) translateX(calc(var(--vt-step) * -2));
+    transform: translateX(calc(var(--vt-step) * -1));
   }
 }
 
-:root[data-vt='back'] {
-  --turn-out: -9deg;
-  --turn-in: 11deg;
+/* The page under the transition still takes clicks (lib/viewTransition.ts queues them) */
+::view-transition {
+  pointer-events: none;
 }
 
 ::view-transition-old(root) {
-  transform-origin: left center;
-  animation: turn-leave 0.22s cubic-bezier(0.4, 0, 1, 1) both;
+  animation: page-leave 0.2s ease both;
 }
 
 ::view-transition-new(root) {
-  transform-origin: left center;
-  animation: turn-arrive 0.38s var(--ease-out) 0.06s both;
+  animation: page-arrive 0.4s var(--ease-out) 0.06s both;
 }
 
 ::view-transition-group(app-band) {
@@ -44,18 +41,15 @@
   object-position: left top;
 }
 
+/* The tile stays solid while the band fades in over it, so the page behind never shows through */
 ::view-transition-old(app-band) {
-  animation: vt-fade-out 0.24s ease both;
+  animation: none;
+  mix-blend-mode: normal;
 }
 
 ::view-transition-new(app-band) {
-  animation: vt-fade-in 0.32s ease 0.12s both;
-}
-
-@keyframes vt-fade-out {
-  to {
-    opacity: 0;
-  }
+  animation: vt-fade-in 0.26s ease both;
+  mix-blend-mode: normal;
 }
 
 @keyframes vt-fade-in {
@@ -228,14 +222,4 @@
 :root[data-vt='roll']::view-transition-old(root),
 :root[data-vt='roll']::view-transition-new(root) {
   animation: none;
-}
-
-/* The halftone screen a tile opens through (shared/print.ts halftone): over everything, never in the way */
-.halftone {
-  position: fixed;
-  inset: 0;
-  z-index: 90;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
 }

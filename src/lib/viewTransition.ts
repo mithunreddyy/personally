@@ -1,8 +1,6 @@
 import { flushSync } from 'react-dom';
 import type { NavigateFunction } from 'react-router-dom';
 
-import { halftone } from '../shared/print';
-
 type TransitionDocument = Document & {
   startViewTransition?: (update: () => Promise<void> | void) => {
     ready: Promise<void>;
@@ -31,11 +29,15 @@ function routeReady(to: string): Promise<void> {
   });
 }
 
+/** The page change on screen now, and the click waiting for it to finish */
+let running: { to: string; next: (() => void) | null } | null = null;
+
 /**
  * Changes page with continuity: the old page steps aside and the new one steps in, forward for going
  * deeper and back for returning to the index, and when `title` is given (the clicked entry's title) it
  * travels into the new page's heading (`.vt-title`). Without View Transitions, or under reduced motion,
- * it is a plain navigation.
+ * it is a plain navigation. A click on another page while one runs waits for it (the last one wins); a second
+ * click on the same page is ignored.
  */
 export function navigateWithTransition(
   navigate: NavigateFunction,
@@ -46,8 +48,8 @@ export function navigateWithTransition(
   /** A tile that grows into the new page's band, or a band that shrinks back into its tile (`to` is a selector) */
   morph?: { from: HTMLElement; to: string },
 ) {
-  if (pressing) {
-    pressing.next = to === pressing.to ? null : () => navigateWithTransition(navigate, to, title, before, morph);
+  if (running) {
+    running.next = to === running.to ? null : () => navigateWithTransition(navigate, to, title, before, morph);
     return;
   }
   const doc = document as TransitionDocument;
@@ -77,21 +79,8 @@ export function navigateWithTransition(
     return;
   }
 
-  // A tile or band in a print colour goes through the press instead (below); the next-project row has no colour of its own
-  const colour = morph ? getComputedStyle(morph.from).backgroundColor : '';
-  if (morph && colour && colour !== 'transparent' && !/^rgba\(.*,\s*0\)$/.test(colour)) {
-    press(to, colour, morph, () => {
-      before?.();
-      navigate(to);
-      window.scrollTo(0, 0);
-      return routeReady(to.split('#')[0]).then(land);
-    }).then(next => {
-      refocus();
-      next?.();
-    });
-    return;
-  }
-
+  const run: NonNullable<typeof running> = { to, next: null };
+  running = run;
   const root = document.documentElement;
   root.dataset.vt = to === '/' ? 'back' : 'forward';
   let target: HTMLElement | null = null;
@@ -102,6 +91,18 @@ export function navigateWithTransition(
     title.style.display = 'inline-block';
     title.style.viewTransitionName = 'page-title';
   }
+
+  // The browser skips the growing band when it looks for what was clicked, so the page itself gets the click:
+  // hand it to the link or button drawn there
+  const forward = ({ target: hit, clientX: x, clientY: y }: MouseEvent) => {
+    if (hit !== root || !morphTarget) return;
+    const inside = [morphTarget, ...morphTarget.querySelectorAll<HTMLElement>('a, button')].reverse();
+    inside.find(el => {
+      const box = el.getBoundingClientRect();
+      return el.matches('a, button') && x >= box.left && x <= box.right && y >= box.top && y <= box.bottom;
+    })?.click();
+  };
+  root.addEventListener('click', forward);
 
   const transition = doc.startViewTransition(async () => {
     before?.();
@@ -125,41 +126,13 @@ export function navigateWithTransition(
   transition.finished
     .catch(() => {})
     .finally(() => {
+      root.removeEventListener('click', forward);
       delete root.dataset.vt;
       target?.style.removeProperty('view-transition-name');
       morphTarget?.style.removeProperty('view-transition-name');
       morph?.from.style.removeProperty('view-transition-name');
       refocus();
-    });
-}
-
-let pressing: { to: string; next: (() => void) | null } | null = null;
-const centre = (el: Element) => {
-  const box = el.getBoundingClientRect();
-  return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
-};
-
-/**
- * Opening a tile, or going back to one, as a sheet through the press: halftone dots in the tile's colour swell
- * out from it until the screen is that colour, the page changes underneath, and the dots shrink away outward
- * from the new page's band (or, going back, from the tile). A click on another
- * page while the press runs waits for it to finish (the last one wins); a second click on the same page is ignored
- */
-function press(to: string, colour: string, morph: { from: HTMLElement; to: string }, change: () => Promise<void>): Promise<(() => void) | null> {
-  const sheet = halftone(colour);
-  const run: NonNullable<typeof pressing> = { to, next: null };
-  pressing = run;
-  return sheet
-    .cover(centre(morph.from))
-    .then(change)
-    .then(() => new Promise<void>(resolve => requestAnimationFrame(() => resolve())))
-    .then(() => {
-      const target = document.querySelector(morph.to);
-      return sheet.uncover(target ? centre(target) : { x: window.innerWidth / 2, y: 0 });
-    })
-    .catch(() => sheet.remove())
-    .then(() => {
-      pressing = null;
-      return run.next;
+      running = null;
+      run.next?.();
     });
 }
