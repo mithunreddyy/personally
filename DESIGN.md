@@ -108,12 +108,10 @@ The source for all swatches and combinations is `src/lib/palette.ts`.
   opens prints its lines in one at a time, top to bottom in short steps, a band's lines when its page
   opens and a CV job's points when it expands (`src/shared/print.ts`). Numbering machine: a measured figure
   spins each digit on a wheel and stops on it, left to right, the first time it is on screen
-  (`src/shared/Numbering.tsx`). The roller: switching theme, or Pull another print (a button in the home
-  bar, the P key, ⌘K), rolls the new sheet across the page from left to right; Pull another print draws the
+  (`src/shared/Numbering.tsx`). The roller: switching theme, or Pull another print (the P key or
+  ⌘K), rolls the new sheet across the page from left to right; Pull another print draws the
   next print set from `src/lib/palette.ts`.
-- The press room (chosen from `docs/mocks/2026-12-16-press-room.html`). Pull the sheet: press Pull another
-  print and pull down, and the next print uncovers the page as far as you pull; past 40%, or a flick, it
-  runs on, short of that it slides back (`pullSheet` in `print.ts`). The press: a tile opens, and Start goes
+- The press room (chosen from `docs/mocks/2026-12-16-press-room.html`). The press: a tile opens, and Start goes
   back to it, through halftone dots in its colour that swell out from it, cover the screen, then shrink away
   from the new page's band (`halftone` in `print.ts`, used by `lib/viewTransition.ts`). Sheet counter: on a
   case study, continuous-feed paper runs down the right edge with the scroll, and a numbering wheel counts the

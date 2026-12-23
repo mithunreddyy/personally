@@ -184,7 +184,7 @@
   --cell-fg: var(--tile-cell-2-fg);
 }
 
-/* The theme button (ThemeToggle.tsx): the size of the tile bar's other two */
+/* The theme button (ThemeToggle.tsx): the size of Pause beside it in the tile bar */
 .chip.theme-chip {
   display: inline-flex;
   align-items: center;

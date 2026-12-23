@@ -129,17 +129,6 @@
   transition: border-color 0.2s ease;
 }
 
-/* A small phone has room for the three names but not their icons */
-@media (max-width: 400px) {
-  .tiles-bar-end button {
-    padding: 0 12px;
-  }
-
-  .tiles-bar-end svg {
-    display: none;
-  }
-}
-
 .tiles-pause:hover,
 .tiles-pause:focus-visible {
   border-color: var(--color-ink);
@@ -774,12 +763,6 @@
 
 .wheel-strip > span {
   height: 1lh;
-}
-
-/* The print grip (Tiles.tsx PullGrip): pulled downward by hand, so a touch on it drags instead of scrolling */
-.tiles-pull {
-  touch-action: none;
-  cursor: ns-resize;
 }
 
 /* ── The back of a tile (Tiles.tsx Back): one more fact printed in reverse, the tile's ink as the ground and its

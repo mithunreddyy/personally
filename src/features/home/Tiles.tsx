@@ -17,8 +17,6 @@ import { Stamp } from './Stamp';
 import { EmailCopy } from '../../shared/EmailCopy';
 import { ProjectMark } from '../projects/ProjectMark';
 import { ThemeToggle } from '../../shared/ThemeToggle';
-import { pullPrint, pullSheet } from '../../shared/print';
-import { announce } from '../../shared/Notice';
 import { gsap } from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { GAMES } from '../play/list';
@@ -472,7 +470,6 @@ export function Tiles() {
             </svg>
             {paused ? 'Play' : 'Pause'}
           </button>
-          <PullGrip />
           <ThemeToggle />
         </div>
       </div>
@@ -495,73 +492,5 @@ export function Tiles() {
         <ContactTile />
       </nav>
     </>
-  );
-}
-
-/**
- * Pull another print, by hand: press the button and pull down, and the next print uncovers the page as far as
- * you pull. Let go past 40% of the way, or flick it, and the sheet runs on; let go short and it slides back. A
- * click, Enter or the P key pulls a whole print in one roll (shared/print.ts)
- */
-function PullGrip() {
-  const pull = useRef<{ y: number; dy: number; t: number; v: number; sheet: ReturnType<typeof pullSheet> | undefined } | null>(null);
-  const dragged = useRef(false);
-  const reach = () => window.innerHeight * 0.55;
-
-  return (
-    <button
-      type="button"
-      className="tiles-pause tiles-pull"
-      title="Pull another print (P), or press and pull down"
-      onPointerDown={event => {
-        if (event.button !== 0) return;
-        event.currentTarget.setPointerCapture(event.pointerId);
-        pull.current = { y: event.clientY, dy: 0, t: event.timeStamp, v: 0, sheet: null };
-        dragged.current = false;
-      }}
-      onPointerMove={event => {
-        const p = pull.current;
-        if (!p) return;
-        const dy = event.clientY - p.y;
-        // A few pixels of slack, so a click that wobbles stays a click
-        // Where the sheet can't be held (reduced motion, older browsers) the press stays a click
-        if (p.sheet === null && dy > 6) {
-          p.sheet = pullSheet() ?? undefined;
-          dragged.current = p.sheet !== undefined;
-        }
-        if (!p.sheet) return;
-        // Speed of the pull in sheets per second, smoothed, so a quick flick can finish the sheet on its own
-        const dt = Math.max(event.timeStamp - p.t, 1) / 1000;
-        p.v = 0.6 * p.v + 0.4 * ((dy - p.dy) / reach() / dt);
-        p.t = event.timeStamp;
-        p.dy = dy;
-        p.sheet.to(dy / reach());
-      }}
-      onPointerUp={event => {
-        const p = pull.current;
-        pull.current = null;
-        if (!p?.sheet) return;
-        const far = (event.clientY - p.y) / reach();
-        const set = p.sheet.release(far > 0.4 || (far > 0.08 && p.v > 1.5));
-        if (set) announce(`Print set ${set}`);
-      }}
-      onPointerCancel={() => {
-        pull.current?.sheet?.release(false);
-        pull.current = null;
-      }}
-      onClick={() => {
-        // The pointer already pulled a sheet by hand
-        if (dragged.current) return void (dragged.current = false);
-        announce(`Print set ${pullPrint()}`);
-      }}
-    >
-      {/* A sheet coming off the roller, pulled down */}
-      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="M4 5h16" />
-        <path d="M7 5v9.5a1.5 1.5 0 0 0 1.5 1.5h7a1.5 1.5 0 0 0 1.5-1.5V5" />
-        <path d="M12 9v11M9 17l3 3 3-3" />
-      </svg>
-      New print
-    </button>
   );
 }
