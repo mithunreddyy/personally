@@ -7,17 +7,17 @@
   --font-pixel: "Micro 5", ui-monospace, monospace;
   --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* Dark is the default: the Tiles ground, a neutral charcoal. Ratios are against bg */
-  --color-bg: #17130F;
-  --color-ink: #F3ECDF;
-  --color-body: #CDC4B4;
-  --color-muted: #A89F90;
-  --color-line: rgba(243, 236, 223, 0.12);
+  /* Dark is the default: black, with neutral greys. Ratios are against bg */
+  --color-bg: #000000;
+  --color-ink: #F5F5F5;
+  --color-body: #C4C4C4;
+  --color-muted: #9A9A9A;
+  --color-line: rgba(255, 255, 255, 0.14);
   /* Focus rings and the Skills tile only */
   --color-accent: #F5B52E;
 
-  /* Play is bone on dark and off-white on light: not a palette slot, so a refresh leaves it alone */
-  --color-tile-white: #EFE8DD;
+  /* Play is always off-white: not a palette slot, so a refresh leaves it alone */
+  --color-tile-white: #F5F5F5;
   --color-tile-white-ink: #303841;
 }
 
@@ -36,5 +36,4 @@
   --color-line: rgba(0, 0, 0, 0.12);
   --color-accent: #8A4B00;
   --tile-edge: rgba(0, 0, 0, 0.16);
-  --color-tile-white: #F5F5F5;
 }

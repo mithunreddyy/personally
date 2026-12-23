@@ -11,9 +11,8 @@ const read = file => readFileSync(join(dist, file), 'utf8');
 const SITE = 'https://mithun.fyi';
 
 test('every print set keeps homepage tiles distinct and text readable in all six shade orders', () => {
-  const plays = [...readFileSync(join(import.meta.dirname, '../../src/styles/tokens.css'), 'utf8')
-    .matchAll(/--color-tile-white: (#[0-9a-f]+)/gi)].map(match => match[1]);
-  assert.equal(plays.length, 2, 'Play has a colour for dark and for light');
+  const play = readFileSync(join(import.meta.dirname, '../../src/styles/tokens.css'), 'utf8')
+    .match(/--color-tile-white: (#[0-9a-f]+)/i)[1];
   const home = ['cv', 'projects-1', 'projects-2', 'projects-3', 'projects-4', 'writing', 'writing-2',
     'writing-4', 'writing-1', 'stack', 'activity', 'education'];
   for (const set of PRINT_SETS) {
@@ -23,7 +22,7 @@ test('every print set keeps homepage tiles distinct and text readable in all six
         const order = [first / 3, second / 2, 0];
         const shades = palette(set, () => order[turn++ % 3]);
         assert.deepEqual(faults(shades), []);
-        const fills = new Map(plays.map((play, i) => [`play ${i ? 'light' : 'dark'}`, play]));
+        const fills = new Map([['play', play]]);
         for (const name of home) {
           const bg = shades.find(shade => shade.name === name).hex.bg;
           for (const [other, hex] of fills) {

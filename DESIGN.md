@@ -69,10 +69,10 @@ and more in the same style). The ground, text and accent are fixed and warm:
 
 | Token | Dark (default) | Light | Use |
 |---|---|---|---|
-| bg | #17130F | #FFFFFF | The ground behind the tiles: a brown-black, or white |
-| ink | #F3ECDF | #1A1A1A | Text |
-| body | #CDC4B4 | #444444 | Running prose |
-| muted | #A89F90 | #666666 | Dates, labels |
+| bg | #000000 | #FFFFFF | The ground behind the tiles: black, or white |
+| ink | #F5F5F5 | #1A1A1A | Text |
+| body | #C4C4C4 | #444444 | Running prose |
+| muted | #9A9A9A | #666666 | Dates, labels |
 | accent | #F5B52E | #8A4B00 | Focus rings and the dot after the name |
 
 **The print sets take their colours from vintage packaging and travel posters. Marigold, flame and
@@ -87,7 +87,7 @@ The source for all swatches and combinations is `src/lib/palette.ts`.
 - **Three levels, three colours.** A band or panel wears a colour field, never a near-white. A tile inside it
   wears a different colour. A cell on that tile wears one of the tile's two companion colours, never its own.
 - Each reload picks one of seven coordinated print sets before first paint. Shades 1, 2 and 4
-  shuffle within each section. Play stays bone. All home tiles, including the three possible
+  shuffle within each section. Play stays off-white. All home tiles, including the three possible
   writing links, keep distinct fills at least 0.07 apart in OKLab. Stack icons share their group ink.
 - A cell also differs from the panel two levels up, borrowing another light colour when needed.
 - Smoke tests check all six shade orders for every set, including 4.5:1 text contrast, spacing

@@ -17,9 +17,9 @@ const regular = opentype.loadSync(fontFile('hanken-grotesk', 400));
 const medium = opentype.loadSync(fontFile('bricolage-grotesque', 500));
 
 // The dark theme's tokens (src/index.css): the site's default appearance
-const BG = '#17130F';
-const INK_HOME = '#F3ECDF';
-const MUTED_HOME = '#A89F90';
+const BG = '#000000';
+const INK_HOME = '#F5F5F5';
+const MUTED_HOME = '#9A9A9A';
 
 const W = 1200;
 const H = 630;
