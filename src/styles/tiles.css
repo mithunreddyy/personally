@@ -116,16 +116,28 @@
 }
 
 .tiles-pause {
-  display: grid;
-  place-items: center;
-  width: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   height: 44px;
-  padding: 0;
+  padding: 0 14px 0 10px;
   border-radius: 999px;
   border: 1px solid var(--color-line);
   color: var(--color-ink);
-  font-size: 15px;
+  font-size: 14px;
+  white-space: nowrap;
   transition: border-color 0.2s ease;
+}
+
+/* A small phone has room for the three names but not their icons */
+@media (max-width: 400px) {
+  .tiles-bar-end button {
+    padding: 0 12px;
+  }
+
+  .tiles-bar-end svg {
+    display: none;
+  }
 }
 
 .tiles-pause:hover,

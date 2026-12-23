@@ -110,7 +110,6 @@ export interface PersonalInfo {
   /** The CV tile's paragraphs; **name** marks a name to set brighter */
   about: string[];
   intro: string;
-  tagline: string;
   afterHours: string;
   focus: string[];
 }

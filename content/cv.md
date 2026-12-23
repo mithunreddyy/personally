@@ -1,6 +1,5 @@
 ---
 updated: "2026-12-13"
-headline: "GCP AI/Data Engineer"
 skills:
   - "Programming languages | Python, TypeScript, JavaScript, SQL"
   - "AI/ML | RAG, LangChain, LangGraph, Multi-Agent LLM Orchestration, API Integration, Structured Data Extraction, Prompt Engineering, Evaluation Design, Agentic AI"

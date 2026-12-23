@@ -184,16 +184,17 @@
   --cell-fg: var(--tile-cell-2-fg);
 }
 
-/* The appearance (ThemeToggle.tsx): a round icon button, the size of the tile bar's other two */
+/* The theme button (ThemeToggle.tsx): the size of the tile bar's other two */
 .chip.theme-chip {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   height: 44px;
   min-height: 44px;
-  padding: 0;
+  padding: 0 14px 0 10px;
   border-radius: 999px;
+  font-size: 14px;
+  white-space: nowrap;
 }
 
 /* On a band the chips take the band's own ink */

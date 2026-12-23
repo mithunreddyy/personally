@@ -470,6 +470,7 @@ export function Tiles() {
             <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
               {paused ? <path d="M8 5.5v13a.8.8 0 0 0 1.2.7l10.4-6.5a.8.8 0 0 0 0-1.4L9.2 4.8A.8.8 0 0 0 8 5.5z" /> : <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" />}
             </svg>
+            {paused ? 'Play' : 'Pause'}
           </button>
           <PullGrip />
           <ThemeToggle />
@@ -511,7 +512,6 @@ function PullGrip() {
     <button
       type="button"
       className="tiles-pause tiles-pull"
-      aria-label="Pull another print (P)"
       title="Pull another print (P), or press and pull down"
       onPointerDown={event => {
         if (event.button !== 0) return;
@@ -561,6 +561,7 @@ function PullGrip() {
         <path d="M7 5v9.5a1.5 1.5 0 0 0 1.5 1.5h7a1.5 1.5 0 0 0 1.5-1.5V5" />
         <path d="M12 9v11M9 17l3 3 3-3" />
       </svg>
+      New print
     </button>
   );
 }

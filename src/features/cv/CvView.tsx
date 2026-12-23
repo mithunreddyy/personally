@@ -65,7 +65,7 @@ export function CvView() {
           '@id': `${SITE_URL}/#person`,
           name: PERSONAL_INFO.name,
           url: SITE_URL,
-          jobTitle: current?.role ?? PERSONAL_INFO.role,
+          jobTitle: PERSONAL_INFO.role,
           worksFor: EXPERIENCES[0] && { '@type': 'Organization', name: EXPERIENCES[0].company },
           alumniOf: CV_SECTIONS.find(s => s.title === 'Education')?.entries.map(e => ({ '@type': 'CollegeOrUniversity', name: e.name })),
           sameAs: [`https://github.com/${PERSONAL_INFO.github}`, `https://www.linkedin.com/in/${PERSONAL_INFO.linkedin}`],
@@ -74,8 +74,9 @@ export function CvView() {
 
       <Band tone="cv" app="cv" tile="about" heading={PERSONAL_INFO.name} compact quiet>
         <p className="band-line cv-role">
-          {current && `${current.role} at ${current.company}`}
-          {current && years > 0 && ' · '}
+          {PERSONAL_INFO.role}
+          {current && `, currently at ${current.company}`}
+          {years > 0 && ' · '}
           {years > 0 && `${years}+ years in engineering`}
         </p>
         <div className="cv-actions print:hidden">

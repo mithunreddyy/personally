@@ -1,15 +1,13 @@
 import { toggleTheme, useTheme } from './useTheme';
 
-/** The appearance as an icon: a moon while dark, a sun while light. It sits in the home page's tile bar and in
-    every band's top corner, so there is no header to hold it. The name and what it switches to are in the
-    label, and in a tooltip */
+/** Switches the theme, and names the one it switches to. It sits in the home page's tile bar and in every band's
+    top corner, so there is no header to hold it */
 export function ThemeToggle() {
   const { theme } = useTheme();
-  const label = `${theme === 'dark' ? 'Dark' : 'Light'} appearance. Switch to ${theme === 'dark' ? 'light' : 'dark'}`;
   return (
-    <button type="button" onClick={toggleTheme} className="chip theme-chip print:hidden" aria-label={label} title={label}>
+    <button type="button" onClick={toggleTheme} className="chip theme-chip print:hidden">
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        {theme === 'dark' ? (
+        {theme === 'light' ? (
           <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />
         ) : (
           <>
@@ -18,6 +16,7 @@ export function ThemeToggle() {
           </>
         )}
       </svg>
+      {theme === 'light' ? 'Dark mode' : 'Light mode'}
     </button>
   );
 }

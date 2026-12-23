@@ -79,7 +79,6 @@ export const PERSONAL_INFO: PersonalInfo = {
   headline: str(profile.data.headline),
   about: list(profile.data.about).map(String),
   intro: str(profile.data.intro),
-  tagline: str(profile.data.tagline),
   afterHours: str(profile.data.afterHours),
   focus: list(profile.data.focus),
 };

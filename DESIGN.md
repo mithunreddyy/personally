@@ -7,7 +7,7 @@ The previous DESIGN.md is in git: `git show HEAD:DESIGN.md`.
 
 ## Who it is for
 
-Mithun is a data engineer at HSBC who builds local tools for AI coding agents and small Mac apps.
+Mithun is a GCP AI/Data Engineer working on HSBC's reporting at CSI Global, who builds local tools for AI coding agents and small Mac apps.
 His readers are hiring managers and engineers. In the first screen they need two things: what he does,
 and proof. The proof is sieve, dropster and nook, each with a measured result where one exists.
 

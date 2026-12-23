@@ -107,10 +107,10 @@ test('keyboard users can skip navigation, use the CV and dismiss the command men
   await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('main')).toBeFocused();
-  const theme = page.getByRole('button', { name: /appearance\. Switch to/ });
+  const theme = page.getByRole('button', { name: /^(Light|Dark) mode$/ });
   await expect(async () => {
-    if ((await theme.getAttribute('aria-label')).startsWith('Dark')) await theme.click();
-    await expect(theme).toHaveAccessibleName(/^Light appearance/, { timeout: 500 });
+    if ((await theme.textContent()).includes('Light mode')) await theme.click();
+    await expect(theme).toHaveAccessibleName('Dark mode', { timeout: 500 });
   }).toPass({ timeout: 7000 });
   const job = page.locator('summary').nth(1);
   await job.focus();
@@ -134,8 +134,8 @@ for (const route of ['/', '/cv', '/work/sieve', '/writing', '/stack', '/activity
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.addInitScript(theme => localStorage.setItem('theme', theme), theme);
       await page.goto(route);
-      const appearance = page.getByRole('button', { name: /appearance\. Switch to/ });
-      await expect(appearance).toHaveAccessibleName(new RegExp(`^${theme} appearance`, 'i'));
+      const appearance = page.getByRole('button', { name: /^(Light|Dark) mode$/ });
+      await expect(appearance).toHaveAccessibleName(theme === 'dark' ? 'Light mode' : 'Dark mode');
       await page.evaluate(() => document.fonts.ready);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
       const result = await new AxeBuilder({ page }).withTags([
