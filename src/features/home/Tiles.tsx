@@ -332,7 +332,7 @@ function StackTile() {
         <span className="nest-more">All {SKILL_COUNT} tools</span>
       </span>
       <StackSpotlight tick={0} still />
-      <Back k="Stack" big={STACK_GROUPS.length} note={`groups: ${STACK_GROUPS.map(g => g.category).join(', ')}`} />
+      <Back k="Stack" big={`${STACK_GROUPS.length} groups`} note={STACK_GROUPS.map(g => g.skills[0]).join(', ')} />
     </TransitionLink>
   );
 }
