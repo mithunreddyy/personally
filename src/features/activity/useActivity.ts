@@ -4,7 +4,7 @@ import { Activity, looksComplete } from '../../lib/activity';
 
 /** The owner's year on GitHub, read live from the worker's /api/activity (worker/index.ts, edge-cached for six
     hours). Nothing is saved at build time. `state` is 'loading' until the first answer, then 'ready' or, when
-    there is no worker (local dev without wrangler, the Pages backup) or GitHub refused, 'unavailable' */
+    there is no worker (local dev without wrangler) or GitHub refused, 'unavailable' */
 export async function fetchActivity(signal?: AbortSignal): Promise<Activity | null> {
   const res = await fetch(`${import.meta.env.BASE_URL}api/activity`, { signal, cache: 'no-store' });
   const next = res.ok ? ((await res.json()) as Activity) : null;

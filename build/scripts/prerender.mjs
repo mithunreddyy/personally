@@ -11,8 +11,7 @@ import { writeCards } from './og-cards.mjs';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const dist = join(root, 'dist');
 const ssrDir = join(root, '.ssr');
-// Same switch as vite.config.ts: the GitHub Pages backup lives under /Portfolio/
-const base = process.env.GITHUB_PAGES ? '/Portfolio/' : '/';
+const base = '/';
 
 const { render, routes, llmsTxt, cards, cvSheet, markdownPages, sitemapMd } = await import(
   pathToFileURL(join(ssrDir, 'entry-server.js')).href
@@ -56,7 +55,7 @@ async function page(route) {
     .replace('<div id="root"></div>', `<div id="root">${body}</div>`);
 }
 
-// /cv becomes dist/cv.html: Cloudflare and GitHub Pages both serve it at /cv, with no trailing slash,
+// /cv becomes dist/cv.html: Cloudflare serves it at /cv, with no trailing slash,
 // which is the URL the canonical tags and sitemap use
 const written = [];
 for (const route of routes()) {

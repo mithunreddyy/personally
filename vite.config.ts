@@ -11,8 +11,6 @@ import {activityDev} from './build/plugins/activity';
 export default defineConfig(({mode, isSsrBuild}) => {
   const env = loadEnv(mode, '.', '');
   return {
-    // Cloudflare serves from the domain root; the GitHub Pages backup (GITHUB_PAGES=true in its workflow) serves from /Portfolio/
-    base: mode === 'production' && process.env.GITHUB_PAGES ? '/Portfolio/' : '/',
     plugins: [react(), tailwindcss(), palette(), feed(), sitemap(), cvPdf(), activityDev('mithunreddyy')],
     define: {
       'process.env.GEMINI_API_KEY': JSON.stringify(env.GEMINI_API_KEY),

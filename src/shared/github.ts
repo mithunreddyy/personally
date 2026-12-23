@@ -26,7 +26,7 @@ function repoName(link?: string): string | null {
 
 /**
  * When a project's GitHub repo was last pushed to, from the worker. Null until it arrives, and it stays
- * null without the worker (local dev, the GitHub Pages backup) or when GitHub can't be reached
+ * null without the worker (local dev) or when GitHub can't be reached
  */
 export function useLastPush(link?: string): Date | null {
   const [pushed, setPushed] = useState<Date | null>(null);
