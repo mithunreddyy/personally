@@ -68,12 +68,28 @@ test('the way back stays clickable while the title sets', async ({ page }) => {
     for (const began = performance.now(); performance.now() - began < 1500; ) {
       const box = start.getBoundingClientRect();
       const top = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
-      if (!start.contains(top)) by.add(top?.outerHTML.slice(0, 80));
+      // The browser reports the page itself while the band grows; the next test clicks through that
+      if (!start.contains(top) && !(top === document.documentElement && top.dataset.vt)) by.add(top?.outerHTML.slice(0, 80));
       await new Promise(requestAnimationFrame);
     }
     return [...by];
   });
   expect(covered).toEqual([]);
+});
+
+test('a click on Start while the band is still growing goes back', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Pause the live tiles' }).waitFor();
+  await page.locator('#tile-sieve').click();
+  const at = await page.waitForFunction(() => {
+    const start = document.querySelector('.band-start');
+    if (!start || !document.documentElement.dataset.vt) return null;
+    const box = start.getBoundingClientRect();
+    return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  });
+  const { x, y } = await at.jsonValue();
+  await page.mouse.click(x, y);
+  await expect(page).toHaveURL(/\/$/, { timeout: 4000 });
 });
 
 test('every project tile shows its result or what it is, at every width', async ({ page }) => {
@@ -121,10 +137,10 @@ test('keyboard users can skip navigation, use the CV and dismiss the command men
     if ((await theme.textContent()).includes('Light mode')) await theme.click();
     await expect(theme).toHaveAccessibleName('Dark mode', { timeout: 500 });
   }).toPass({ timeout: 7000 });
-  const job = page.locator('summary').nth(1);
-  await job.focus();
+  const turn = page.getByRole('button', { name: 'Turn over Pentagram InfoTech' });
+  await turn.focus();
   await page.keyboard.press('Space');
-  await expect(page.locator('.job details[open] summary')).toContainText('Pentagram InfoTech');
+  await expect(turn).toHaveAttribute('aria-pressed', 'true');
   const download = page.waitForEvent('download');
   await page.getByRole('link', { name: 'Download CV PDF' }).press('Enter');
   expect((await download).suggestedFilename()).toMatch(/\.pdf$/);
@@ -136,7 +152,71 @@ test('keyboard users can skip navigation, use the CV and dismiss the command men
   await expect(menu).toBeFocused();
 });
 
-for (const route of ['/', '/cv', '/work/sieve', '/writing', '/stack', '/activity']) {
+test('a CV tile turns when pressed, stays turned, and turns home', async ({ page }) => {
+  await page.goto('/cv');
+  await page.getByRole('button', { name: 'Pause the live tiles' }).click();
+  const tile = page.locator('.cv-job', { hasText: 'Zensar' });
+  const words = tile.locator('.cv-back');
+  await expect(words).toHaveCSS('opacity', '0');
+  await tile.click({ position: { x: 60, y: 60 } });
+  await expect(words).toHaveCSS('opacity', '1');
+  await page.mouse.move(0, 0);
+  await page.waitForTimeout(1500);
+  await expect(tile).toHaveAttribute('data-side', 'back');
+  await tile.locator('.t-turn').press('Enter');
+  await expect(words).toHaveCSS('opacity', '0');
+});
+
+test('CV tiles fit their words and leave no holes, and groups that touch differ in colour', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/cv');
+  for (const width of [320, 360, 390, 430, 600, 641, 768, 844, 1041, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const faults = await page.evaluate(() => {
+      const tiles = [...document.querySelectorAll('.cv-t')].map(el => ({ el, box: el.getBoundingClientRect(), tone: el.className.match(/tone-[\w-]+/)[0], bg: getComputedStyle(el).backgroundColor }));
+      const out = [];
+      for (const [i, a] of tiles.entries()) {
+        for (const e of a.el.querySelectorAll('.cv-front *, .cv-back *, :scope > span')) {
+          if (e.closest('.sr-only')) continue;
+          const r = e.getBoundingClientRect();
+          if (r.right > a.box.right + 1 || r.left < a.box.left - 1 || r.bottom > a.box.bottom + 1 || r.top < a.box.top - 1 || e.scrollWidth > e.clientWidth + 1 && e.clientWidth) out.push(`cut: ${e.textContent.slice(0, 30)}`);
+        }
+        for (const b of tiles.slice(i + 1)) {
+          const near = a.box.left < b.box.right + 14 && b.box.left < a.box.right + 14 && a.box.top < b.box.bottom + 14 && b.box.top < a.box.bottom + 14;
+          if (near && a.tone !== b.tone && a.bg === b.bg) out.push(`alike: ${a.tone} / ${b.tone}`);
+        }
+      }
+      const grid = document.querySelector('.cv-grid').getBoundingClientRect();
+      for (let y = grid.top + 20; y < grid.bottom; y += 20) {
+        for (let x = grid.left + 20; x < grid.right; x += 20) {
+          if (!tiles.some(({ box }) => x > box.left - 12 && x < box.right + 12 && y > box.top - 12 && y < box.bottom + 12)) out.push(`hole at ${Math.round(x)},${Math.round(y)}`);
+        }
+      }
+      return out.slice(0, 6);
+    });
+    expect.soft(faults, `${width}px`).toEqual([]);
+  }
+});
+
+test('an opening tile stays solid while the page changes', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Pause the live tiles' }).waitFor();
+  const old = await page.evaluate(() => new Promise(resolve => {
+    const start = document.startViewTransition;
+    document.startViewTransition = change => {
+      const transition = start.call(document, change);
+      transition.ready.then(() => {
+        const style = getComputedStyle(document.documentElement, '::view-transition-old(app-band)');
+        resolve([style.animationName, style.opacity]);
+      });
+      return transition;
+    };
+    document.querySelector('#tile-sieve').click();
+  }));
+  expect(old).toEqual(['none', '1']);
+});
+
+for (const route of ['/', '/brief', '/cv', '/work/sieve', '/writing', '/stack', '/activity']) {
   for (const [theme, width] of [['dark', 320], ['light', 1440]]) {
     test(`accessibility on ${route} at ${width}px in ${theme}`, async ({ page }) => {
       await page.setViewportSize({ width, height: 850 });
@@ -200,4 +280,64 @@ test('homepage tiles have distinct fills and the project band keeps its colour',
   await expect(page.locator('.band')).toHaveCSS('background-color', ink);
   await page.locator('.band-start').click();
   await expect(sieve).toHaveCSS('background-color', ink);
+});
+
+const order = page => page.locator('.start .tiles > .t').evaluateAll(tiles => tiles.map(tile => tile.id.replace('tile-', '')));
+
+test('tiles are moved and resized by keyboard, kept after a reload, and reset', async ({ page }) => {
+  await page.goto('/');
+  const usual = await order(page);
+  await page.getByRole('button', { name: 'Arrange the tiles' }).press('Enter');
+  await page.locator('#tile-nook').press('Enter');
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.locator('.arrange-bar')).toContainText('nook medium');
+  await page.getByRole('button', { name: 'Smaller' }).press('Enter');
+  await page.getByRole('button', { name: 'Earlier' }).press('Enter');
+  await expect(page.locator('.arrange-bar')).toContainText(`nook small, ${usual.indexOf('nook')} of ${usual.length}`);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.arrange-bar')).toHaveCount(0);
+  const mine = await order(page);
+  expect(mine.indexOf('nook')).toBe(usual.indexOf('nook') - 1);
+  await page.reload();
+  await expect(page.locator('#tile-nook')).toHaveClass(/s1/);
+  await expect(page.locator('#tile-nook')).toBeVisible();
+  expect(await order(page)).toEqual(mine);
+  await page.getByRole('button', { name: 'Arrange the tiles' }).click();
+  await page.getByRole('button', { name: 'Reset' }).click();
+  await page.getByRole('button', { name: 'Done' }).click();
+  expect(await order(page)).toEqual(usual);
+  await page.locator('#tile-nook').click();
+  await expect(page).toHaveURL(/work\/nook/);
+});
+
+test('holding a tile starts arranging without opening it, and a drag drops it on another', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Pause the live tiles' }).click();
+  const usual = await order(page);
+  const middle = async id => {
+    const box = await page.locator(id).boundingBox();
+    return [box.x + box.width / 2, box.y + box.height / 2];
+  };
+  await page.mouse.move(...await middle('#tile-sieve'));
+  await page.mouse.down();
+  await expect(page.locator('.arrange-bar')).toContainText('sieve');
+  await page.mouse.up();
+  await expect(page).toHaveURL(/\/$/);
+  await page.mouse.move(...await middle('#tile-sieve'));
+  await page.mouse.down();
+  await page.mouse.move(...await middle('#tile-dropster'), { steps: 6 });
+  await page.mouse.up();
+  const now = await order(page);
+  expect(now.indexOf('sieve')).toBe(usual.indexOf('dropster'));
+  await expect(page).toHaveURL(/\/$/);
+});
+
+test('the brief fits one screen on a laptop and a phone', async ({ page }) => {
+  for (const [width, height] of [[1440, 900], [390, 844]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto('/brief');
+    const end = await page.locator('.brief-more').evaluate(el => el.getBoundingClientRect().bottom);
+    expect(end, `${width}x${height}`).toBeLessThanOrEqual(height);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
+  }
 });

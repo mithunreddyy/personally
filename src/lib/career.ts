@@ -42,3 +42,10 @@ export function careerMonths(jobs: { company: string; period: string }[], update
   }
   return months;
 }
+
+/** Whole years between two dates written YYYY-MM or longer */
+export function yearsSince(since: string, on: string) {
+  const [year, month] = since.split('-').map(Number);
+  const [endYear, endMonth] = on.split('-').map(Number);
+  return endYear - year - Number(endMonth < month);
+}

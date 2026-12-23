@@ -1,5 +1,5 @@
 import { formatPostDate } from './utils';
-import { CV_HEADLINE, CV_PROJECTS, CV_SECTIONS, CV_SKILLS, CV_UPDATED, EXPERIENCES, PERSONAL_INFO } from '../constants';
+import { CV_HEADLINE, CV_SECTIONS, CV_SKILLS, CV_UPDATED, EXPERIENCES, PERSONAL_INFO } from '../constants';
 
 export function cvSheet() {
   return {
@@ -13,7 +13,6 @@ export function cvSheet() {
     updated: CV_UPDATED && formatPostDate(CV_UPDATED, 'long'),
     jobs: EXPERIENCES,
     skills: CV_SKILLS,
-    projects: CV_PROJECTS,
     sections: CV_SECTIONS,
   };
 }

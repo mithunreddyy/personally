@@ -111,9 +111,7 @@ The source for all swatches and combinations is `src/lib/palette.ts`.
   (`src/shared/Numbering.tsx`). The roller: switching theme, or Pull another print (the P key or
   ⌘K), rolls the new sheet across the page from left to right; Pull another print draws the
   next print set from `src/lib/palette.ts`.
-- The press room (chosen from `docs/mocks/2026-12-16-press-room.html`). The press: a tile opens, and Start goes
-  back to it, through halftone dots in its colour that swell out from it, cover the screen, then shrink away
-  from the new page's band (`halftone` in `print.ts`, used by `lib/viewTransition.ts`). Sheet counter: on a
+- The press room (chosen from `docs/mocks/2026-12-16-press-room.html`). Sheet counter: on a
   case study, continuous-feed paper runs down the right edge with the scroll, and a numbering wheel counts the
   chapter being read, rolling between numbers; chapter names print in at the reading line (`SheetCounter.tsx`,
   wider than 760px; phones keep only the printing names). Inking the year: on Activity, a roller crosses the
@@ -138,7 +136,12 @@ The source for all swatches and combinations is `src/lib/palette.ts`.
   type) and covers the front without hiding it from the keyboard. Pointing at or focusing a turned tile
   sends it home; the pause button, scrolling away and reduced motion keep every tile on its front (`Back`
   and the turns in `Tiles.tsx`).
-- Reduced motion makes every one of these an instant change: a pull is a click, a tile opens plainly, the
+- Arranging the start screen (`features/home/useArrange.tsx`): holding a tile for half a second, or the Arrange
+  button, turns the links into tiles to drag, and a bar moves and resizes the chosen one, so nothing needs a
+  drag. Sizes are the phone's: small (one square, picture and name), medium, wide; About is wide or full, and
+  Contact keeps its size. The page's real order changes, live tiles stop meanwhile, and the layout stays in the
+  visitor's browser until Reset. Everyone else gets the built order.
+- Reduced motion makes every one of these an instant change: a pull is a click, a page opens plainly, the
   year is already inked, and the misprint snaps without the press.
 - A section that holds content is a panel: one tile the width of the grid, in one tone. Inside a panel the
   page's colour tokens become the tile's, so text, links, focus rings and the game canvas use its ink.
@@ -151,15 +154,21 @@ The source for all swatches and combinations is `src/lib/palette.ts`.
     show one group at a time.
   - Activity: one monitor panel (the year in one band on wide screens, two or three on narrow ones) with the
     three figures as small tiles inside it, and one line on the source under it.
-  - CV: the name leads the band, followed by the role, years, PDF and email. The profile introduces a
-    timeline with the current role open. Selecting a job brings its date tile forward while the previous
-    tile settles back. Three.js computes the poses for the HTML dates. Reduced motion skips the transition.
-    Selected projects, grouped skills, education and certification follow. The PDF uses one column
+  - CV: the name leads the band, followed by the role, years, PDF and email. Below it is a
+    phone's start screen: one strict grid of small units (12 across, 8 on tablets, 4 on phones) and tiles of very
+    different sizes. A tool is one unit with its logo, a platform two by two, an earlier job six wide, the current
+    job the biggest. A group of skills shares one colour. Tiles turn like the home page's
+    (`src/shared/liveTiles.tsx`): jobs, profile and education turn to their words when pressed and stay turned,
+    tools turn to their logos, and the current job never turns. On phones a tile is only as tall as its
+    words, job names are set as large as the screen allows, and skill groups alternate sides. No projects: they are on the home page. The PDF uses one column
     to keep each employer with its achievements when the text is extracted.
   - Reading pages (case studies and posts) wear one colour: the band's. It holds everything a reader looks up:
     for a project the result set large and the facts, stack and links as ruled lines; for a post the title,
     category, date, reading time and the share link. Under it the page is plain ground: rows split by hairlines,
     each section's name in the margin beside its text, then one line to the next project or post.
+- `/brief` is the page for a recruiter with a minute: role and employer, PDF, email and LinkedIn in the band, then
+  what I do, experience, place and the first two measured results. It fits one screen at 1440x900 and 390x844.
+  Every fact comes from `content/`; `availability` in `profile.md` shows only when filled in.
 - Icons never load at run time: stack logos are inline SVG (`src/lib/stackIcons.ts`) and project marks (`src/assets/marks/`) are
   embedded in the bundle, so no service worker or slow network can blank them.
 - Dropster and sieve show their own mark file, drawn as a mask in the tile's ink, with the same silhouette cast
@@ -174,7 +183,8 @@ The source for all swatches and combinations is `src/lib/palette.ts`.
 - Project results and the About introduction are always visible. Stack and project illustrations update
   on the live beat. They pause off screen, in hidden tabs, and when the visitor presses Pause. Reduced
   motion starts them paused. A manual pause survives navigation within the site.
-- A tile press tilts the tile. Opening a tile grows it into the next page's band (View Transitions).
+- A tile press tilts the tile. Opening a tile grows it, solid, into the next page's band while the
+  old page fades (View Transitions, `lib/viewTransition.ts`).
   The band's back button grows it back.
 - Hover and keyboard focus always look the same.
 

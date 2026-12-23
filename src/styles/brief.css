@@ -1,0 +1,41 @@
+/* ── The recruiter's page (features/brief): one screen, so its tiles are as tall as their words, not square ── */
+.brief {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--gap);
+  width: var(--wide-w);
+  margin: var(--gap) calc((100% - var(--wide-w)) / 2) 0;
+}
+
+.t.brief-t {
+  --color-ink: var(--tile-fg);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 184px;
+  font-size: 15px;
+  line-height: 20px;
+}
+
+.brief-t p { font-size: 15px; line-height: 20px; color: inherit; }
+.brief-t h2 { margin: 0 0 auto; padding-bottom: 14px; font-size: 15px; line-height: 20px; font-weight: 600; }
+.brief-wide { grid-column: span 2; }
+.brief-t .brief-say { font: 300 clamp(20px, 3.5cqi, 28px)/1.16 var(--font-display); letter-spacing: -0.025em; }
+.brief-t .brief-big { font: 300 clamp(30px, 14cqi, 54px)/0.95 var(--font-display); letter-spacing: -0.045em; }
+.brief-t .brief-place { font-size: clamp(26px, 10cqi, 38px); }
+.brief-more { width: var(--wide-w); margin: 18px calc((100% - var(--wide-w)) / 2) 0; }
+
+/* The band and the tiles read as one sheet here, a tile's gap apart */
+.band:has(+ .brief) { margin-bottom: 0; }
+
+@media (max-width: 720px) {
+  .brief { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .t.brief-t { min-height: 0; padding: 12px; gap: 4px; }
+  .brief-t p { font-size: 14px; line-height: 18px; }
+  .brief-t h2 { padding-bottom: 8px; }
+  .brief-t .brief-say { font-size: 18px; }
+  .brief-t .brief-big { font-size: 30px; }
+  .brief-t .brief-place { font-size: 24px; }
+  .brief-wide > p:last-child { display: none; }
+  .brief-more { margin-top: 12px; }
+}

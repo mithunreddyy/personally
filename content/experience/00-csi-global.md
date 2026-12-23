@@ -5,8 +5,8 @@ location: "Hyderabad, India"
 period: "Aug 2026 to present"
 ---
 
-- Designed dbt pipelines from Google Cloud Storage (GCS) to BigQuery. Tracked data lineage and checked quality at the transformation, enrichment and reporting stages.
-- Reconciled two reporting populations in BigQuery using SQL and five metadata fields (domain, population scope, metric type, processing tier and run context). Handled upstream amendments, new records, off-system entries and unions of baseline and adjustment data.
-- Shortened batch runs by replacing cross joins with pre-aggregated CTEs, filtering rows before joins and materialising intermediate tables.
-- Built access-controlled BigQuery views and Looker Studio dashboards to track changes between reporting periods. Matched dashboard totals to the final tables so executives and regulators saw the same figures.
-- Provisioned GCP infrastructure with Terraform. Configured GitHub Actions to run dbt data quality tests and Jest checks on every pull request to catch schema and calculation regressions.
+- Designed dbt pipelines from Google Cloud Storage (GCS) to BigQuery, with lineage tracking and quality checks.
+- Reconciled two reporting populations in SQL across five metadata fields, including amendments and off-system entries.
+- Shortened batch runs with pre-aggregated CTEs, early filters and materialised intermediate tables.
+- Built access-controlled views and Looker Studio dashboards whose totals match the final tables.
+- Provisioned GCP with Terraform and ran dbt and Jest checks on every pull request.

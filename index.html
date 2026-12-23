@@ -13,6 +13,10 @@
         var theme = "dark";
       }
       document.documentElement.setAttribute("data-theme", theme);
+      // A visitor's own tile order goes in once the script is up; hide the built order until then (useArrange.tsx)
+      try {
+        if (location.pathname === "/" && localStorage.getItem("start-layout")) document.documentElement.setAttribute("data-arranged", "");
+      } catch (e) {}
       document.querySelector('meta[name="theme-color"]').setAttribute("content", theme === "light" ? "#FAFAFA" : "#000000");
     </script>
     <!-- The tile colours: written here by build/plugins/palette.ts from src/lib/palette.ts -->

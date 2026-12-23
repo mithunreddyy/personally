@@ -2,6 +2,8 @@
 name: "Mithun Reddy Sudireddy"
 role: "GCP AI/Data Engineer"
 # location: "Hyderabad, India"
+# Shown on /brief once it is filled in, for example a notice period or the kind of role wanted
+# availability: ""
 email: "hi@mithun.fyi"
 github: "mithunreddyy"
 linkedin: "mithunreddyyy"
@@ -16,7 +18,7 @@ about:
   - "Outside work I make local tools for AI coding agents, like **sieve**, and small Mac apps, like **dropster** and **nook**."
 # The intro, then what runs outside work.
 afterHours: "After hours I build sieve, dropster, nook and stepboard."
-intro: "I build cloud data pipelines and warehouses for executive and regulatory reporting. I use Python, SQL, BigQuery, Apache Spark (PySpark), Airflow and dbt for ETL and ELT. My work spans data modelling, quality checks, partitioning and query optimisation."
+intro: "I build cloud data pipelines and warehouses for executive and regulatory reporting. My work spans data modelling, quality checks, partitioning and query optimisation."
 focus:
   - Regulatory data platforms on GCP and BigQuery
   - Data validation, lineage and reconciliation

@@ -51,6 +51,7 @@ function buildSitemap(): string {
   const pages = [
     { route: '/', lastmod: newest },
     { route: '/cv', lastmod: cvUpdated },
+    { route: '/brief', lastmod: cvUpdated },
     { route: '/activity', lastmod: activityChecked },
     // With nothing published the page is noindex (WritingView.tsx), so it is not listed
     ...(posts.length ? [{ route: '/writing', lastmod: posts.map(p => p.lastmod).filter(Boolean).sort().at(-1) }] : []),

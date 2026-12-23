@@ -78,7 +78,7 @@ test('404 page, llms.txt, CV PDF, service worker', () => {
   assert.match(read('sw.js'), /precache|cache/i);
 });
 
-test('CV opens the current role and keeps the entire timeline in the HTML', () => {
+test('CV shows the current role and keeps the entire timeline in the HTML', () => {
   const html = read('cv.html');
   const decode = s => s.replace(/&amp;/g, '&').replace(/&#x27;|&#39;/g, "'").replace(/&quot;/g, '"');
   const page = decode(html);
@@ -88,29 +88,21 @@ test('CV opens the current role and keeps the entire timeline in the HTML', () =
       assert.ok(page.includes(bullet[1].trim()), `${file}: ${bullet[1].slice(0, 40)}`);
     }
   }
-  const jobs = [...html.matchAll(/<details([^>]*)>/g)];
-  assert.equal(jobs.length, readdirSync(dir).filter(file => file.endsWith('.md')).length);
-  assert.deepEqual(jobs.map(m => /\bopen\b/.test(m[1])), jobs.map((_, i) => i === 0));
   assert.match(page, /GCP AI\/Data Engineer/);
-  assert.ok(page.includes('class="job-plate"'));
-  assert.equal((page.match(/class="job-plate"/g) ?? []).length, jobs.length);
+  // The current job shows its points at once: it is the one job tile with no back
+  const current = html.slice(html.indexOf('id="experience"')).match(/<article[\s\S]*?<\/article>/)[0];
+  assert.ok(current.includes('<li>') && !current.includes('t-back'));
 });
 
-test('CV project links and skills match the Markdown copy', () => {
+test('every skill in the Markdown copy is on a CV tile, and projects are in neither', () => {
   const html = read('cv.html');
   const md = read('cv.md');
-  const projects = md.split('## Selected projects')[1].split('## Technical skills')[0];
-  for (const [, slug] of projects.matchAll(/\/work\/([\w-]+)\.md/g)) {
-    assert.ok(html.includes(`href="/work/${slug}"`));
-    assert.ok(routes.includes(`/work/${slug}`));
-  }
+  for (const copy of [html, md]) assert.doesNotMatch(copy, /Selected projects|CutMark/);
   const skills = md.split('## Technical skills')[1].split('##')[0];
   const groups = [...skills.matchAll(/^- (.*?): (.*)$/gm)];
   assert.equal(groups.length, 6);
+  const words = html.slice(html.indexOf('id="stack"'), html.indexOf('id="education"')).replaceAll('&amp;', '&').replace(/<[^>]+>/g, '|');
   for (const [, label, values] of groups) {
-    assert.ok(html.replaceAll('&amp;', '&').includes(`<dt>${label}</dt><dd>${values}</dd>`), label);
+    for (const word of [label, ...values.split(/[,()]/).map(v => v.trim()).filter(Boolean)]) assert.ok(words.includes(word), word);
   }
-  assert.match(projects, /### CutMark/);
-  assert.match(projects, /### \[StepBoard\]/);
-  for (const [, point] of projects.matchAll(/^- (.*)$/gm)) assert.ok(html.includes(point), point);
 });

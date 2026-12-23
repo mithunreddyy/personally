@@ -3,11 +3,12 @@
 export const loadBlogPost = () => import('../features/writing/BlogPostView');
 export const loadProject = () => import('../features/projects/ProjectView');
 export const loadCv = () => import('../features/cv/CvView');
+export const loadBrief = () => import('../features/brief/BriefView');
 export const loadActivity = () => import('../features/activity/ActivityView');
 export const loadWriting = () => import('../features/writing/WritingView');
 export const loadStack = () => import('../features/stack/StackView');
 
-const PAGES: Record<string, () => Promise<unknown>> = { '/cv': loadCv, '/activity': loadActivity, '/writing': loadWriting, '/stack': loadStack };
+const PAGES: Record<string, () => Promise<unknown>> = { '/cv': loadCv, '/brief': loadBrief, '/activity': loadActivity, '/writing': loadWriting, '/stack': loadStack };
 
 export function preloadRoute(to: string) {
   const load = to.startsWith('/blog/') ? loadBlogPost : to.startsWith('/work/') ? loadProject : PAGES[to];

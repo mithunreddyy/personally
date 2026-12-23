@@ -120,7 +120,7 @@
   align-items: center;
   gap: 6px;
   height: 44px;
-  padding: 0 14px 0 10px;
+  padding: 0 14px;
   border-radius: 999px;
   border: 1px solid var(--color-line);
   color: var(--color-ink);
@@ -765,7 +765,7 @@
   height: 1lh;
 }
 
-/* ── The back of a tile (Tiles.tsx Back): one more fact printed in reverse, the tile's ink as the ground and its
+/* ── The back of a tile (liveTiles.tsx Back): one more fact printed in reverse, the tile's ink as the ground and its
    colour as the type, so every back keeps its own pair and the front's contrast. Shown while the tile is turned
    over. The front keeps its place underneath, so the tile never changes size ── */
 .t-back {
@@ -812,7 +812,7 @@
 
 /* While a tile is turned or turning, GSAP owns its transform inline, which outranks hover, focus and press; a
    transform transition would drag every frame behind. It lifts above its neighbours so its edges never slip under them */
-.tiles > .t[data-axis] {
+.tiles .t[data-axis] {
   z-index: 1;
   transition: filter 0.18s ease;
 }

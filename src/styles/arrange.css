@@ -1,0 +1,137 @@
+/* ── Arranging the start screen (features/home/useArrange.tsx): the tiles shrink a little, the chosen one stays
+   full size with a ring, and a bar at the foot of the screen holds its controls ── */
+
+/* A saved layout goes in as the page starts; until then the built order would flash (index.html sets this) */
+:root[data-arranged] .start .tiles { visibility: hidden; animation: arranged-show 0s 3s forwards; }
+
+/* Should the script never arrive, the usual order shows after all */
+@keyframes arranged-show { to { visibility: visible; } }
+
+/* Holding a tile by touch arranges it, so it must not select text or open the phone's link preview */
+@media (hover: none) {
+  .start .tiles > .t { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+}
+
+.tiles[data-arranging] > .t {
+  cursor: grab;
+  transform: scale(0.94);
+  scroll-margin: 16px 0 170px;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.tiles[data-arranging] > .t[data-selected] {
+  z-index: 2;
+  transform: none;
+  outline: 3px solid var(--color-ink);
+  outline-offset: 3px;
+  touch-action: none;
+}
+
+.tiles[data-arranging] > .t[data-dragging] {
+  z-index: 5;
+  cursor: grabbing;
+  pointer-events: none;
+}
+
+.arrange-bar {
+  position: fixed;
+  z-index: 40;
+  left: 50%;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 8px 16px;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  padding: 8px 8px 8px 18px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--tile-r);
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-size: 15px;
+  line-height: 20px;
+}
+
+/* The bar gets out of the way of a drag, so a tile can be dropped on one behind it */
+.start:has([data-dragging]) .arrange-bar { opacity: 0; pointer-events: none; }
+
+.arrange-bar p { min-width: 190px; }
+.arrange-bar b { font-weight: 600; margin-right: 4px; }
+.arrange-actions, .arrange-end { display: flex; gap: 4px; }
+
+.arrange-bar button {
+  min-height: 44px;
+  padding: 0 13px;
+  border-radius: calc(var(--tile-r) - 8px);
+  font-weight: 600;
+}
+
+.arrange-bar button[aria-disabled='true'] { color: var(--color-muted); font-weight: 400; cursor: default; }
+.arrange-bar button:not([aria-disabled='true']):hover { background: color-mix(in srgb, var(--color-ink) 12%, var(--color-bg)); }
+.arrange-bar .arrange-done, .arrange-bar .arrange-done:hover { background: var(--color-ink); color: var(--color-bg); }
+
+@media (max-width: 720px) {
+  .arrange-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; width: calc(100vw - 24px); padding: 8px; }
+  .arrange-bar p { min-width: 0; padding-left: 8px; }
+  .arrange-actions { grid-row: 2; grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 1fr); }
+  .arrange-actions button { padding: 0 4px; background: color-mix(in srgb, var(--color-ink) 8%, var(--color-bg)); }
+}
+
+/* ── The small size: one square with a picture and a name. The rest stays for screen readers ── */
+.s1 { grid-column: span 1; grid-row: span 1; }
+
+.t.s1 {
+  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+  grid-template-areas: 'body' 'lab';
+  padding: 10px;
+}
+
+.s1 > .t-mini { grid-area: body; position: relative; display: grid; min-height: 0; }
+.s1 > .t-mini > * { grid-area: 1 / 1; }
+.s1 .t-mark { place-self: center; margin: 0; }
+.s1 .t-lab { margin-top: 6px; font-size: 13px; line-height: 15px; }
+.s1 .t-days { width: auto; aspect-ratio: 7 / 5; max-height: 100%; margin: 0; gap: 2px; }
+.s1 .t-panes { gap: 3px; }
+.s1 .t-panes i { border-radius: 4px; }
+
+@media (max-width: 720px) {
+  .t.s1 { padding: 8px; }
+  .s1 .t-lab { margin-top: 4px; font-size: 12px; line-height: 13px; letter-spacing: -0.02em; }
+}
+
+/* The wide size: the logo moves to the corner and the art fills what the words leave, so the tile stays two rows */
+.w4.t-proj .t-mark { grid-area: auto; position: absolute; top: 16px; right: 16px; margin: 0; }
+@container (max-width: 460px) { .w4.t-proj .t-mark { --size: 44px; top: 12px; right: 12px; } }
+.w4 .t-wires svg { position: absolute; inset: 0 auto 0 0; width: auto; aspect-ratio: 120 / 80; }
+.w4.t-proj .t-figure { font-size: clamp(44px, 13cqi, 72px); }
+.w4.t-proj .t-sm { font-size: clamp(15px, 3.6cqi, 20px); line-height: 1.25; }
+.t.w4 .t-short { display: none; }
+
+/* Medium Writing keeps the newest post; medium Stack keeps the name and the count */
+.m2.nest .nest-more, .m2 .nest-posts li:not(:first-child), .m2 .nest-posts li:first-child .sub-text { display: none; }
+.m2 .nest-posts { grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+.m2 .nest-posts li:first-child { grid-row: auto; }
+
+@container (max-width: 220px) {
+  .m2 .nest-posts .sub-k { display: none; }
+  .m2 .nest-posts li:first-child .sub-title { font-size: 15px; }
+}
+
+.m2.el-tile > :not(.el-tile-head, .t-back) { display: none; }
+.m2 .el-tile-head { flex: 1; flex-direction: column; align-items: flex-start; justify-content: space-between; height: 100%; }
+
+.tiles-brief {
+  margin-right: auto;
+  padding: 0;
+  border: 0;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+
+/* Three buttons in a row on the narrowest phones */
+@media (max-width: 360px) {
+  .tiles-bar-end { gap: 4px; }
+  .tiles-bar-end > button { padding-inline: 8px; }
+}

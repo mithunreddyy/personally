@@ -98,6 +98,8 @@ export interface PersonalInfo {
   name: string;
   role: string;
   location: string;
+  /** Shown on /brief only when it is filled in */
+  availability: string;
   email: string;
   github: string;
   linkedin: string;

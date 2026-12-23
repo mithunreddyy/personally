@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Personal portfolio for Mithun Reddy: case studies, an editorial blog, and a live availability status. Stack: React 19, Vite, TypeScript, Tailwind CSS v4, GSAP, Markdown content files, GitHub Pages.
+Personal portfolio for Mithun Reddy: case studies, an editorial blog, and a live availability status. Stack: React 19, Vite, TypeScript, Tailwind CSS v4, GSAP, Markdown content files, Cloudflare Workers.
 
 ## Commands
 
@@ -8,13 +8,13 @@ Personal portfolio for Mithun Reddy: case studies, an editorial blog, and a live
 - `npm run build`: production build, then `build/scripts/prerender.mjs` renders every route to its own HTML file (with its head tags), a real `404.html`, `llms.txt`, and the service worker `sw.js` from `build/scripts/sw.template.js`
 - `npm run lint`: type check (`tsc --noEmit`)
 - `npm test`: smoke test of the built `dist/` (run `npm run build` first); `.github/workflows/ci.yml` runs lint, build and test on every push
-- Deploy: `npm run deploy` builds and publishes to https://mithun.fyi as a Cloudflare Worker with static assets (`wrangler.jsonc`, `worker/index.ts` sends www to the bare domain). Run `npx wrangler login` once first. GitHub Pages backup publishes to https://mithunreddyy.github.io/Portfolio/. Production builds use `import.meta.env.BASE_URL` to reference public assets.
+- Deploy: `npm run deploy` builds and publishes to https://mithun.fyi as a Cloudflare Worker with static assets (`wrangler.jsonc`, `worker/index.ts` sends www to the bare domain). Run `npx wrangler login` once first. Production builds use `import.meta.env.BASE_URL` to reference public assets.
 
-No forms or environment variables. The worker serves `/api/github` (when each public repo was last pushed, edge-cached for 30 minutes, for the project rows); it only works under the worker (`npx wrangler dev` locally, after a build), and `npm run dev` and the GitHub Pages backup quietly go without it. The site no longer shows a visit count, but the `VisitCounter` Durable Object and `/api/visits` are still deployed with their stored total and last city; removing them deletes that data, so it needs the owner's go-ahead.
+No forms or environment variables. The worker serves `/api/github` (when each public repo was last pushed, edge-cached for 30 minutes, for the project rows); it only works under the worker (`npx wrangler dev` locally, after a build), and `npm run dev` quietly goes without it. The site no longer shows a visit count, but the `VisitCounter` Durable Object and `/api/visits` are still deployed with their stored total and last city; removing them deletes that data, so it needs the owner's go-ahead.
 
 ## Layout
 
-- `src/app/` (App, Shell, footer, command palette), `src/features/` (home, projects, writing, cv, stack, activity, play: each owns its views and helpers), `src/shared/` (SEO, List, theme, hooks used by more than one feature)
+- `src/app/` (App, Shell, footer, command palette), `src/features/` (home, projects, writing, cv, brief, stack, activity, play: each owns its views and helpers), `src/shared/` (SEO, List, theme, hooks used by more than one feature)
 - `content/`: all site content as Markdown with frontmatter (`profile.md`, `skills.md`, `experience/`, `projects/`, `blog/`). Edit these to change details.
 - `src/lib/content.ts`: parses `content/` at build time; `src/constants.ts` re-exports it
 - `src/index.css` imports `src/styles/*.css` in cascade order: `tokens.css` holds the Tailwind `@theme` tokens, the rest are one file per area

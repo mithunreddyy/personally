@@ -1,20 +1,10 @@
-import { useEffect } from 'react';
-
 import { CV_HEADLINE, CV_SECTIONS, CV_UPDATED, EXPERIENCES, PERSONAL_INFO } from '../../constants';
+import { yearsSince } from '../../lib/career';
 import { formatPostDate } from '../../lib/utils';
 import { Band } from '../home/Band';
 import { EmailCopy } from '../../shared/EmailCopy';
-import { CvProfile } from './CvProfile';
-import { EntrySections, ExperienceSection, ProjectsSection, StackSection } from './CvSections';
+import { CvTiles } from './CvTiles';
 import { SEO, SITE_URL } from '../../shared/SEO';
-
-const EXTRA = CV_SECTIONS.map(section => ({ ...section, id: section.title.toLowerCase().replace(/[^a-z0-9]+/g, '-') }));
-
-function yearsSince(since: string, on: string) {
-  const [year, month] = since.split('-').map(Number);
-  const [endYear, endMonth] = on.split('-').map(Number);
-  return endYear - year - Number(endMonth < month);
-}
 
 function cvDescription() {
   const [current, ...earlier] = EXPERIENCES;
@@ -22,36 +12,12 @@ function cvDescription() {
   const jobs = current
     ? `${current.role} at ${current.company}${before.length ? `, before that ${before.join(' and ')}` : ''}. `
     : '';
-  return `${PERSONAL_INFO.name}'s CV: ${jobs}Experience, stack, projects and education, with a PDF to download.`;
+  return `${PERSONAL_INFO.name}'s CV: ${jobs}Experience, stack and education, with a PDF to download.`;
 }
 
 export function CvView() {
   const current = EXPERIENCES[0];
   const years = yearsSince(PERSONAL_INFO.since, CV_UPDATED);
-
-  // A folded job would print without its bullets, so printing opens them all
-  useEffect(() => {
-    const folded = new Set<HTMLDetailsElement>();
-    const jobs = document.querySelectorAll<HTMLDetailsElement>('.job details');
-    const openAll = () => {
-      jobs.forEach(d => d.removeAttribute('name'));
-      jobs.forEach(d => {
-        if (!d.open) folded.add(d);
-        d.open = true;
-      });
-    };
-    const restore = () => {
-      folded.forEach(d => (d.open = false));
-      folded.clear();
-      jobs.forEach(d => d.name = 'experience');
-    };
-    window.addEventListener('beforeprint', openAll);
-    window.addEventListener('afterprint', restore);
-    return () => {
-      window.removeEventListener('beforeprint', openAll);
-      window.removeEventListener('afterprint', restore);
-    };
-  }, []);
 
   return (
     <>
@@ -100,11 +66,7 @@ export function CvView() {
         )}
       </Band>
 
-      <CvProfile />
-      <ExperienceSection experiences={EXPERIENCES} />
-      <ProjectsSection />
-      <StackSection />
-      <EntrySections sections={EXTRA} />
+      <CvTiles />
 
       <footer className="hidden print:block pt-2 text-[12px]">
         {CV_HEADLINE} · {PERSONAL_INFO.email} · mithun.fyi/cv

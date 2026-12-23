@@ -17,45 +17,19 @@ import { Stamp } from './Stamp';
 import { EmailCopy } from '../../shared/EmailCopy';
 import { ProjectMark } from '../projects/ProjectMark';
 import { ThemeToggle } from '../../shared/ThemeToggle';
-import { gsap } from 'gsap';
-import { useGSAP } from '@gsap/react';
+import { Back, PauseButton, useLiveTiles } from '../../shared/liveTiles';
 import { GAMES } from '../play/list';
+import { Size, Slot } from './arrange';
+import { ArrangeBar, useArrange } from './useArrange';
 
 
 // The tiles turn in once per page load; coming back to the home page later shows them still
 
 const tone = (name: TileTone) => `tone-${name}`;
 
-/**
- * The back of a tile: one more fact, printed in reverse (the tile's ink as the ground, its colour as the type). Tiles turn over one at a time on the
- * live-tile clock (Tiles below); the back is decoration, so it is hidden from screen readers, and the front's
- * text stays in the page while it shows
- */
-function Back({ k, big, note, sum }: { k: string; big?: ReactNode; note?: ReactNode; sum?: string }) {
+function AboutTile({ size }: { size: Size }) {
   return (
-    <span className="t-back" aria-hidden="true">
-      <span className="t-back-k">{k}</span>
-      {big !== undefined && <span className="t-back-big">{big}</span>}
-      {note && <span className="t-back-note">{note}</span>}
-      {sum && <span className="t-back-note t-back-sum">{sum}</span>}
-    </span>
-  );
-}
-
-/** A press tilts the tile toward the finger: --rx and --ry for `.t:active` in src/index.css */
-export function tilt(event: PointerEvent) {
-  const tile = (event.target as HTMLElement).closest<HTMLElement>('.t');
-  if (!tile) return;
-  const box = tile.getBoundingClientRect();
-  const x = (event.clientX - box.left) / box.width - 0.5;
-  const y = (event.clientY - box.top) / box.height - 0.5;
-  tile.style.setProperty('--rx', `${(-y * 12).toFixed(1)}deg`);
-  tile.style.setProperty('--ry', `${(x * 12).toFixed(1)}deg`);
-}
-
-function AboutTile() {
-  return (
-    <TransitionLink to="/cv" id="tile-about" data-band="about" className={`t w8 ${tone('cv')}`}>
+    <TransitionLink to="/cv" id="tile-about" data-band="about" className={`t ${size} ${tone('cv')}`}>
       <span className="t-about">
         {PERSONAL_INFO.about.length ? (
           PERSONAL_INFO.about.map(para => (
@@ -148,7 +122,7 @@ function PanesArt({ open }: { open: number }) {
   );
 }
 
-export function ProjectTile({ project, tick, still }: { project: Project; tick: number; still: boolean }) {
+export function ProjectTile({ project, tick, still, size }: { project: Project; tick: number; still: boolean; size: Size }) {
   const pushed = useLastPush(project.link);
   const art =
     project.id === 'stepboard' ? <WiresArt /> : project.id === 'nook' ? <PanesArt open={still ? 4 : (tick % 4) + 1} /> : null;
@@ -161,34 +135,46 @@ export function ProjectTile({ project, tick, still }: { project: Project; tick: 
       to={`/work/${project.id}`}
       id={`tile-${project.id}`}
       data-band={project.id}
-      className={`t m2 t-proj ${tone(project.tile)}`}
+      className={`t ${size} t-proj ${tone(project.tile)}`}
     >
-      <ProjectMark project={project} className="t-mark" />
-      {art ? (
+      {size === 's1' ? (
         <>
-          {art}
-          <span className="t-lab t-lab-sum">
-            <span>{project.title}</span>
-            <span className="t-sm">{project.summary}</span>
-            {short}
+          <span className="t-mini">
+            <ProjectMark project={project} className="t-mark" />
+            {art}
           </span>
+          <span className="t-lab">{project.title}<span className="sr-only">: {project.summary}</span></span>
         </>
       ) : (
-        <span className="face">
-          <span className="t-name">{project.title}</span>
-          <span className="t-sm">{project.summary}</span>
-          {project.figure && project.figureNote && <span className="t-result">{project.figure} {project.figureNote}</span>}
-          {short}
-        </span>
+        <>
+          <ProjectMark project={project} className="t-mark" />
+          {art ? (
+            <>
+              {art}
+              <span className="t-lab t-lab-sum">
+                <span>{project.title}</span>
+                <span className="t-sm">{project.summary}</span>
+                {short}
+              </span>
+            </>
+          ) : (
+            <span className="face">
+              <span className="t-name">{project.title}</span>
+              <span className="t-sm">{project.summary}</span>
+              {project.figure && project.figureNote && <span className="t-result">{project.figure} {project.figureNote}</span>}
+              {short}
+            </span>
+          )}
+          {pushed && <span className="t-k" aria-hidden="true"><span className="t-pushed">pushed </span>
+              {sinceWords(pushed)}</span>}
+          <Back
+            k="Built with"
+            big={project.figure ?? project.title}
+            note={project.figure ? project.tech.join(', ') : `${project.tech.join(', ')}. ${project.outcome ?? ''}`.trim()}
+            sum={project.summary}
+          />
+        </>
       )}
-      {pushed && <span className="t-k" aria-hidden="true"><span className="t-pushed">pushed </span>
-          {sinceWords(pushed)}</span>}
-      <Back
-        k="Built with"
-        big={project.figure ?? project.title}
-        note={project.figure ? project.tech.join(', ') : `${project.tech.join(', ')}. ${project.outcome ?? ''}`.trim()}
-        sum={project.summary}
-      />
     </TransitionLink>
   );
 }
@@ -209,11 +195,11 @@ function SectionTile({ to, id, className, children }: { to: string; id?: string;
 }
 
 /** Writing, as a parent tile holding the newest posts as smaller tiles: one leading, two beside it */
-function WritingTile() {
+function WritingTile({ size }: { size: Size }) {
   if (!BLOG_POSTS.length) return null;
   const latest = BLOG_POSTS.slice(0, 3);
   return (
-    <div id="tile-writing" data-band="writing" className={`t w4 nest ${tone('writing')}`}>
+    <div id="tile-writing" data-band="writing" className={`t ${size} nest ${tone('writing')}`}>
       <TransitionLink to="/writing" className="nest-head">
         <span className="nest-title">Writing</span>
         {BLOG_POSTS.length > 1 && <span className="nest-more">All {BLOG_POSTS.length} posts</span>}
@@ -237,7 +223,7 @@ function WritingTile() {
 }
 
 /** The last five weeks of GitHub contributions, a square a day, read live from the worker */
-function ActivityTile() {
+function ActivityTile({ size }: { size: Size }) {
   const { data, state } = useActivity();
   const days = data?.days ?? null;
   const summary = days ? summarize(days) : null;
@@ -248,9 +234,9 @@ function ActivityTile() {
       to="/activity"
       id="tile-activity"
       data-band="activity"
-      className={`t m2 ${tone('activity')}`}
+      className={`t ${size} ${tone('activity')}`}
     >
-      <span className="face">
+      <span className={size === 's1' ? 't-mini' : 'face'}>
         {recent.length > 0 && (
           <span className="t-days" aria-hidden="true">
             {recent.map(day => (
@@ -258,31 +244,31 @@ function ActivityTile() {
             ))}
           </span>
         )}
-        {total !== null && <span className="t-figure t-figure-sm">{total.toLocaleString('en-US')}</span>}
-        <span className="t-sm">{total !== null
+        {total !== null && size !== 's1' && <span className="t-figure t-figure-sm">{total.toLocaleString('en-US')}</span>}
+        <span className={size === 's1' ? 'sr-only' : 't-sm'}>{total !== null
             ? <>contributions<span className="t-sm-more"> on GitHub in the past year</span></>
             : state === 'unavailable'
               ? `On GitHub as ${PERSONAL_INFO.github}`
               : 'A year on GitHub'}</span>
       </span>
       <span className="t-lab">Activity</span>
-      {summary && summary.longestStreak > 0 && (
+      {summary && summary.longestStreak > 0 && size !== 's1' && (
         <Back k="Activity" big={summary.longestStreak} note={summary.longestStreak === 1 ? 'day, the longest run in the past year' : 'days in a row, the longest run in the past year'} />
       )}
     </TransitionLink>
   );
 }
 
-function PlayTile() {
+function PlayTile({ size }: { size: Size }) {
   return (
-    <SectionTile to="games" id="tile-play" className={`t m2 ${tone('white')}`}>
+    <SectionTile to="games" id="tile-play" className={`t ${size} ${tone('white')}`}>
       <span className="t-art t-play" aria-hidden="true">
         <i className="t-ball" />
         <i className="t-floor" />
       </span>
       <span className="t-lab">Play</span>
-      <span className="t-k">{GAMES.length} games</span>
-      <Back k="Play" big={GAMES.length} note={GAMES.map(g => g.name).join(', ')} />
+      {size !== 's1' && <span className="t-k">{GAMES.length} games</span>}
+      {size !== 's1' && <Back k="Play" big={GAMES.length} note={GAMES.map(g => g.name).join(', ')} />}
     </SectionTile>
   );
 }
@@ -318,14 +304,14 @@ function ContactTile() {
 }
 
 /** Stack on the home screen: the spotlight of cells, in a tile that links to /stack */
-function StackTile() {
+function StackTile({ size }: { size: Size }) {
   if (!STACK_GROUPS.length) return null;
   return (
     <TransitionLink
       to="/stack"
       id="tile-stack"
       data-band="stack"
-      className={`t ${BLOG_POSTS.length ? 'w4' : 'w8'} el-tile ${tone('stack')}`}
+      className={`t ${size === 'w4' && !BLOG_POSTS.length ? 'w8' : size} el-tile ${tone('stack')}`}
       style={{ '--el-cols': Math.ceil(SKILL_COUNT / 4) } as CSSProperties}
     >
       <span className="el-tile-head">
@@ -338,6 +324,18 @@ function StackTile() {
   );
 }
 
+/** The start screen as it comes: what each tile is called, and its size. A visitor's own layout starts from here */
+const NAMES: Record<string, string> = { about: 'About', ...Object.fromEntries(PROJECTS.map(p => [p.id, p.title])), writing: 'Writing', stack: 'Stack', activity: 'Activity', play: 'Play', contact: 'Contact' };
+const DEFAULTS: Slot[] = [
+  { id: 'about', size: 'w8' },
+  ...PROJECTS.map((project): Slot => ({ id: project.id, size: 'm2' })),
+  ...(BLOG_POSTS.length ? [{ id: 'writing', size: 'w4' } as Slot] : []),
+  ...(STACK_GROUPS.length ? [{ id: 'stack', size: 'w4' } as Slot] : []),
+  { id: 'activity', size: 'm2' },
+  { id: 'play', size: 'm2' },
+  { id: 'contact', size: 'w8' },
+];
+
 /**
  * The home page's start screen: every place on the site as a tile, each in its app's colour, several of them
  * live. Tiles that open a page grow into that page's band as it opens (lib/viewTransition.ts)
@@ -345,151 +343,47 @@ function StackTile() {
 export function Tiles() {
   const grid = useRef<HTMLElement>(null);
   const { tick, still, paused, toggle } = useTicker(grid);
-
-  /* Live tiles, the way a phone's start screen keeps them: every tile turns over on its own clock, after a
-     random wait, top over bottom or side to side, rests on its back a while, then turns home the same way.
-     At most two are ever over, so the grid never churns. The turn is the tiles' only motion: their art holds
-     still. A tile you point at or focus turns straight home. Paused, scrolled away or under reduced motion,
-     every tile shows its front */
-  const { contextSafe } = useGSAP({ scope: grid });
-  // Each tile's turn and its next scheduled turn, so a pause or a pointer can stop them whole
-  const turns = useRef(new WeakMap<HTMLElement, gsap.core.Animation>());
-  const axis = useRef(new WeakMap<HTMLElement, { prop: 'rotationX' | 'rotationY'; sign: 1 | -1 }>());
-  const MAX_OVER = 2;
-  // Tiles from the moment they start turning over until they are home again, so the cap counts turns in flight
-  const out = useRef(new Set<HTMLElement>());
-
-  /* One card turning, as a phone's live tile does: the whole tile rotates half a turn in one continuous, eased
-     move, and the back takes over the moment the tile is edge on. Over, it rests at 180 degrees with the back
-     un-mirrored by CSS; home carries on the same way to 360, which reads as the front again. Wide tiles only
-     turn top over bottom (a wide card turned side to side swings its edges at the eye); squares turn either way */
-  const flip = contextSafe((tile: HTMLElement, back: boolean, then?: () => void) => {
-    turns.current.get(tile)?.kill();
-    const box = tile.getBoundingClientRect();
-    const way = back
-      ? ({ prop: box.width > box.height * 1.3 || Math.random() < 0.5 ? 'rotationX' : 'rotationY', sign: Math.random() < 0.5 ? 1 : -1 } as const)
-      : (axis.current.get(tile) ?? ({ prop: 'rotationX', sign: 1 } as const));
-    axis.current.set(tile, way);
-    tile.dataset.axis = way.prop === 'rotationX' ? 'x' : 'y';
-    tile.dataset.turning = '';
-    const from = back ? 0 : 180 * way.sign;
-    const angle = { a: from };
-    const run = gsap.to(angle, {
-      a: from + 180 * way.sign,
-      duration: 1.05,
-      ease: 'power2.inOut',
-      onUpdate: () => {
-        const turned = Math.abs(angle.a) % 360;
-        // Edge on at 90 (over) and 270 (home): the side swaps there, so neither face is ever seen mirrored
-        if (turned >= 90 && turned < 270) tile.dataset.side = 'back';
-        else delete tile.dataset.side;
-        // A distant eye scaled to the tile, so a big tile turns as calmly as a small one
-        gsap.set(tile, { transformPerspective: Math.max(box.width, box.height) * 3, [way.prop]: angle.a });
-      },
-      onComplete: () => {
-        delete tile.dataset.turning;
-        if (!back) {
-          gsap.set(tile, { clearProps: 'transform' });
-          delete tile.dataset.axis;
-        }
-        then?.();
-      },
-    });
-    turns.current.set(tile, run);
-  });
-
-  // Waits on the front, then turns over; rests on the back, then turns home and starts again
-  const schedule = contextSafe((tile: HTMLElement, first = false) => {
-    const wait = first ? gsap.utils.random(2, 10) : gsap.utils.random(7, 16);
-    turns.current.set(
-      tile,
-      gsap.delayedCall(wait, () => {
-        // Busy grid, or the visitor is using this tile: try again a little later
-        // A back that isn't there yet (Activity waits on its data) counts as busy too
-        if (out.current.size >= MAX_OVER || tile.matches(':hover, :focus-within') || !tile.querySelector(':scope > .t-back')) return schedule(tile);
-        out.current.add(tile);
-        flip(tile, true, () => {
-          // Pointed at or focused while it was turning: it goes straight home
-          if (tile.matches(':hover, :focus-within')) return goHome(tile);
-          turns.current.set(tile, gsap.delayedCall(gsap.utils.random(4, 6.5), () => goHome(tile)));
-        });
-      }),
-    );
-  });
-
-  const goHome = contextSafe((tile: HTMLElement) =>
-    flip(tile, false, () => {
-      out.current.delete(tile);
-      schedule(tile);
-    }),
-  );
-
-  const reset = contextSafe(() =>
-    gsap.utils.toArray<HTMLElement>(':scope > .t', grid.current).forEach(t => {
-      turns.current.get(t)?.kill();
-      if (t.dataset.axis) gsap.set(t, { clearProps: 'transform' });
-      delete t.dataset.side;
-      delete t.dataset.turning;
-      delete t.dataset.axis;
-      out.current.delete(t);
-    }),
-  );
-
+  const arrange = useArrange(grid, DEFAULTS);
+  const { slots, selected, arranging, handlers, setSelected } = arrange;
+  useLiveTiles(grid, still || arranging);
+  // The chosen tile is marked on the element, so the tiles themselves need not know
   useEffect(() => {
-    if (still) return reset();
-    gsap.utils.toArray<HTMLElement>(':scope > .t', grid.current).forEach(t => schedule(t, true));
-    return reset;
-    // reset and schedule are new functions each render but do the same thing; only stillness restarts the clocks
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [still]);
+    grid.current?.querySelectorAll<HTMLElement>(':scope > .t').forEach(tile => tile.toggleAttribute('data-selected', tile.id.replace('tile-', '') === selected));
+  }, [selected, slots]);
 
-  useEffect(() => {
-    const el = grid.current;
-    if (!el) return;
-    const home = (event: Event) => {
-      const tile = (event.target as Element).closest<HTMLElement>('.tiles > .t');
-      if (tile?.dataset.side === 'back') goHome(tile);
-    };
-    el.addEventListener('pointerover', home);
-    el.addEventListener('focusin', home);
-    return () => {
-      el.removeEventListener('pointerover', home);
-      el.removeEventListener('focusin', home);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  const tile = ({ id, size }: Slot) => {
+    if (id === 'about') return <AboutTile key={id} size={size} />;
+    if (id === 'writing') return <WritingTile key={id} size={size} />;
+    if (id === 'stack') return <StackTile key={id} size={size} />;
+    if (id === 'activity') return <ActivityTile key={id} size={size} />;
+    if (id === 'play') return <PlayTile key={id} size={size} />;
+    if (id === 'contact') return <ContactTile key={id} />;
+    return <ProjectTile key={id} project={PROJECTS.find(project => project.id === id)!} tick={tick} still={still} size={size} />;
+  };
 
   return (
     <>
       <div className="tiles-bar">
-        {/* Anything that changes on its own can be stopped (WCAG 2.2.2) */}
+        <TransitionLink to="/brief" className="tiles-pause tiles-brief">Hiring? One-minute version</TransitionLink>
         <div className="tiles-bar-end">
-          <button type="button" className="tiles-pause" onClick={toggle} aria-label={paused ? 'Play the live tiles' : 'Pause the live tiles'} title={paused ? 'Play the live tiles' : 'Pause the live tiles'}>
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
-              {paused ? <path d="M8 5.5v13a.8.8 0 0 0 1.2.7l10.4-6.5a.8.8 0 0 0 0-1.4L9.2 4.8A.8.8 0 0 0 8 5.5z" /> : <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" />}
-            </svg>
-            {paused ? 'Play' : 'Pause'}
+          <button type="button" id="arrange" className="tiles-pause" aria-pressed={arranging} onClick={() => setSelected(arranging ? null : slots[0].id)}>
+            Arrange<span className="sr-only"> the tiles</span>
           </button>
+          <PauseButton paused={paused} toggle={toggle} />
           <ThemeToggle />
         </div>
       </div>
+      <ArrangeBar arrange={arrange} name={NAMES[selected ?? ''] ?? ''} />
       <nav
         ref={grid}
         id="projects"
         aria-label="Start"
         className="tiles"
         data-still={still || undefined}
-        onPointerDown={tilt}
+        data-arranging={arranging || undefined}
+        {...handlers}
       >
-        <AboutTile />
-        {PROJECTS.map(project => (
-          <ProjectTile key={project.id} project={project} tick={tick} still={still} />
-        ))}
-        <WritingTile />
-        <StackTile />
-        <ActivityTile />
-        <PlayTile />
-        <ContactTile />
+        {slots.map(tile)}
       </nav>
     </>
   );

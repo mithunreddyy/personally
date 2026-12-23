@@ -69,6 +69,7 @@ export const PERSONAL_INFO: PersonalInfo = {
   name: str(profile.data.name),
   role: str(profile.data.role),
   location: str(profile.data.location),
+  availability: str(profile.data.availability),
   email: str(profile.data.email),
   github: str(profile.data.github),
   linkedin: str(profile.data.linkedin),
@@ -184,13 +185,6 @@ const cv = files(import.meta.glob('/content/cv.md', { query: '?raw', import: 'de
 export const CV_UPDATED = str(cv?.data.updated);
 export const CV_HEADLINE = str(cv?.data.headline, PERSONAL_INFO.role);
 export const CV_SKILLS = list(cv?.data.skills).map(pair);
-export const CV_PROJECTS = files(
-  import.meta.glob('/content/cv-projects/*.md', { query: '?raw', import: 'default', eager: true }),
-).map(({ data, body }) => {
-  const id = str(data.project);
-  if (id && !PROJECTS.some(p => p.id === id)) throw new Error(`Unknown CV project: ${id}`);
-  return { id, title: str(data.title), summary: str(data.summary), highlights: bulletsOf(body) };
-});
 
 // "## Title" starts a section; each "- name | detail | sub | place" line is one entry
 const cvSections: CvSection[] = (cv?.body ?? '')

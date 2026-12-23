@@ -6,13 +6,14 @@ import { Hero } from '../features/home/Hero';
 import { SEO } from '../shared/SEO';
 import { Shell } from './Shell';
 import { usePortfolioData } from '../shared/usePortfolioData';
-import { loadActivity, loadBlogPost, loadCv, loadProject, loadStack, loadWriting } from '../lib/routes';
+import { loadActivity, loadBlogPost, loadBrief, loadCv, loadProject, loadStack, loadWriting } from '../lib/routes';
 import { scrollToSection } from '../lib/utils';
 
 // Reading pages load on demand; links warm the same chunks on hover (lib/routes.ts)
 const BlogPostView = lazy(() => loadBlogPost().then(module => ({ default: module.BlogPostView })));
 const ProjectView = lazy(() => loadProject().then(module => ({ default: module.ProjectView })));
 const CvView = lazy(() => loadCv().then(module => ({ default: module.CvView })));
+const BriefView = lazy(() => loadBrief().then(module => ({ default: module.BriefView })));
 const ActivityView = lazy(() => loadActivity().then(module => ({ default: module.ActivityView })));
 const WritingView = lazy(() => loadWriting().then(module => ({ default: module.WritingView })));
 const StackView = lazy(() => loadStack().then(module => ({ default: module.StackView })));
@@ -60,6 +61,7 @@ export function Site({ router }: { router: (children: ReactNode) => ReactNode })
                 <Routes>
                   <Route path="/" element={<Portfolio />} />
                   <Route path="/cv" element={<CvView />} />
+                  <Route path="/brief" element={<BriefView />} />
                   <Route path="/activity" element={<ActivityView />} />
                   <Route path="/writing" element={<WritingView />} />
                   <Route path="/stack" element={<StackView />} />

@@ -65,22 +65,9 @@ export function writeCv(sheet, file, onDone) {
     doc.y += 5;
   }
 
-  doc.addPage();
-  line(`${sheet.name}  ·  ${sheet.headline}`, { font: 'display', size: 14, color: INK });
-  if (sheet.projects.length) section('Selected projects');
-  for (const project of sheet.projects) {
-    room(40);
-    line(project.title, { font: 'bold', size: 11, color: INK, link: project.id ? `https://${sheet.site}/work/${project.id}` : undefined });
-    line(project.summary);
-    for (const point of project.highlights) {
-      doc.y += 3;
-      line(`•  ${point}`, { indent: 6 });
-    }
-    doc.y += 3;
-  }
-
   section('Technical skills');
   for (const group of sheet.skills) {
+    room(46);
     line(group.label, { font: 'bold' });
     line(group.value);
     doc.y += 4;

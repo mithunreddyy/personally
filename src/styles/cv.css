@@ -1,13 +1,3 @@
-.cv-panel {
-  display: flex;
-  flex-direction: column;
-  gap: var(--gap);
-}
-
-.cv-panel > .panel-head {
-  margin-bottom: 0;
-}
-
 /* Band: the role line, then the PDF and the address as the two things a recruiter came for */
 .cv-role {
   font-size: clamp(17px, 2vw, 20px);
@@ -72,324 +62,233 @@ a.cv-action {
   margin-top: 18px;
 }
 
-.pf {
-  --color-ink: var(--cell-fg);
-  --color-body: var(--cell-fg);
-  --color-line: color-mix(in srgb, var(--cell-fg) 30%, var(--cell-bg));
+/* ── The CV as a phone's start screen: one strict grid of small units, and tiles of very different sizes on it. A
+   tool is one unit, a platform two by two, a job six wide, the current job the biggest. They turn like the home
+   page's tiles (shared/liveTiles.tsx) ── */
+.cv-bar,
+.tiles.cv-grid {
+  width: var(--wide-w);
+  margin-inline: calc((100% - var(--wide-w)) / 2);
+}
+
+.cv-bar { padding-top: 0; }
+
+.tiles.cv-grid {
+  --cols: 12;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  grid-auto-rows: minmax(calc((var(--wide-w) - (var(--cols) - 1) * var(--gap)) / var(--cols)), auto);
+  grid-auto-flow: row;
+}
+
+.cv-t {
+  --color-ink: var(--tile-fg);
+  --color-body: var(--tile-fg);
+  --pad: 18px;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  padding: 0;
+  font-size: 15px;
+  line-height: 20px;
+}
+
+.cv-profile { grid-area: span 2 / span 8; }
+.cv-cert, .cv-school { grid-area: span 2 / span 4; }
+.cv-now { grid-area: span 4 / span 6; }
+.cv-job { grid-area: span 2 / span 6; }
+.cv-lead, .cv-platform, .cv-pack { grid-area: span 2 / span 2; }
+.cv-lead-wide, .cv-platform:has(.cv-k) { grid-column: span 4; }
+.cv-lead-wide:has(+ .cv-pack-two) { grid-column: span 5; }
+.cv-pack-two { grid-column: span 1; }
+
+.cv-front,
+.cv-back {
+  grid-area: 1 / 1;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 20px 22px 22px;
-  border-radius: var(--cell-r);
-  background: var(--cell-bg);
-  color: var(--cell-fg);
-  font-size: 16px;
-  line-height: 25px;
+  min-width: 0;
+  padding: var(--pad);
 }
 
-.pf > p {
-  max-width: 64ch;
+/* A label at the top, the words at the foot */
+.cv-t .cv-k {
+  margin-bottom: auto;
+  padding: 0 44px 12px 0;
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
 }
 
-.pf-headline {
-  font-family: var(--font-display);
-  font-weight: 300;
-  font-size: clamp(24px, 3vw, 34px);
-  line-height: 1.12;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
+.cv-name {
+  margin: 0 0 6px -0.03em;
+  font: 250 clamp(34px, 9cqi, 56px)/0.98 var(--font-display);
+  letter-spacing: -0.05em;
 }
 
-/* Wide panels: the headline takes the left column so the paragraph is not a narrow strip beside empty space */
-@container (min-width: 760px) {
-  .pf {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-    gap: 12px 40px;
-    align-items: start;
-    padding: 28px 32px 30px;
-  }
+.cv-now .cv-name { margin-bottom: 12px; font-size: clamp(56px, 15cqi, 92px); line-height: 0.88; }
+.cv-t .cv-job-role { font-size: 17px; line-height: 23px; font-weight: 500; }
 
-  .pf > p {
-    max-width: none;
-  }
+.cv-title {
+  font: 300 clamp(20px, 9.4cqi, 38px)/1 var(--font-display);
+  letter-spacing: -0.04em;
 }
 
-.jobs {
-  --date-width: 76px;
-  --job-pad: 18px;
-  --job-gap: 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+.cv-title + p { margin-top: 6px; }
+:is(.cv-title + p, .cv-back > p:not(.cv-k)) { font-size: 15px; line-height: 20px; }
+.cv-lead .cv-title { margin-top: auto; }
+/* "Infrastructure" has to fit two units of the narrowest phone */
+.cv-lead:not(.cv-lead-wide) .cv-title { font-size: clamp(15px, 11.5cqi, 24px); }
+/* The heading comes first in the page, for screen readers and print, and is drawn at the foot */
+.cv-lead .cv-words { order: -1; margin: 0 0 auto; padding-bottom: 14px; }
+
+.cv-t .cv-intro {
+  font: 300 clamp(22px, 3.7cqi, 30px)/1.14 var(--font-display);
+  letter-spacing: -0.03em;
+}
+
+.cv-points { margin: 0; padding-left: 16px; list-style: disc; }
+.cv-points > li { break-inside: avoid; padding-bottom: 6px; }
+.cv-now .cv-points { margin-top: 18px; }
+
+/* This back holds words to read, so it shares the front's place in the grid and the tile fits the longer of the
+   two. Out of sight it is clear, not hidden: screen readers get both sides */
+.cv-back {
+  position: relative;
+  inset: auto;
+  gap: 0;
+  --color-ink: var(--tile-bg);
+  --color-body: var(--tile-bg);
+  padding-right: 44px;
+  font-size: 14px;
+  line-height: 18px;
+  opacity: 0;
+}
+
+.t[data-side='back'] > .cv-back { opacity: 1; }
+
+@container (min-width: 500px) {
+  .cv-back .cv-points { columns: 2; column-gap: 28px; }
+}
+
+/* ── The small tiles: a logo with its name under it, packed two by two ── */
+.cv-pack {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gap);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.job {
-  position: relative;
-  --color-ink: var(--cell-fg);
-  --color-body: var(--cell-fg);
-  border-radius: var(--cell-r);
-  background: var(--cell-bg);
-  color: var(--cell-fg);
-}
+.cv-pack-two { grid-template-columns: minmax(0, 1fr); }
 
-.job:nth-child(even) {
-  --cell-bg: var(--tile-cell-2);
-  --cell-fg: var(--tile-cell-2-fg);
-}
-
-.job:not(:last-child)::before, .job:not(:first-child)::after {
-  content: '';
-  position: absolute;
-  left: calc(var(--job-pad) + var(--date-width) / 2 - 1px);
-  top: 48px;
-  bottom: -8px;
-  width: 2px;
-  background: currentColor;
-  pointer-events: none;
-}
-
-.job:not(:first-child)::after { top: 0; bottom: auto; height: 44px; }
-.job details { scroll-margin-top: 16px; }
-
-.job summary, .job-static {
-  display: grid;
-  grid-template-columns: var(--date-width) minmax(0, 1fr) 18px;
-  align-items: center;
-  gap: var(--job-gap);
-  padding: 16px var(--job-pad);
-  list-style: none;
-  border-radius: var(--cell-r);
-}
-
-.job summary { cursor: pointer; }
-.job summary:is(:hover, :focus-visible) .job-co { text-decoration: underline; text-underline-offset: 4px; }
-.job-info { display: grid; gap: 2px; }
-
-.job summary::-webkit-details-marker {
-  display: none;
-}
-
-.job summary:focus-visible {
-  outline: 2.5px solid currentColor;
-  outline-offset: -5px;
-}
-
-.job-co {
-  font-family: var(--font-display);
-  font-size: 21px;
-  line-height: 26px;
-  letter-spacing: -0.015em;
-}
-
-.job-date {
-  position: relative;
-  z-index: 1;
-  perspective: 380px;
-}
-
-.job-plate {
-  display: grid;
-  justify-items: center;
-  padding: 7px 0;
-  background: var(--cell-fg);
-  color: var(--cell-bg);
-  border-radius: calc(var(--cell-r) / 2);
-  font-size: 13px;
-  line-height: 18px;
+.cv-t.cv-small {
+  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+  place-items: center;
+  gap: 4px;
+  padding: 10px 4px 8px;
+  font-size: 12px;
+  line-height: 13px;
   font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  transform-style: preserve-3d;
+  text-align: center;
 }
 
-.job-plate > :first-child {
-  font: 500 22px/24px var(--font-display);
+.cv-small > svg { width: 34px; height: 34px; }
+.cv-small > .cv-type { grid-row: 1 / -1; font: 300 30px/1 var(--font-display); letter-spacing: -0.04em; }
+
+.cv-platform .cv-front > svg { width: 44px; height: 44px; margin-bottom: auto; }
+.cv-platform .cv-front > p:last-child { font-size: 14px; line-height: 18px; }
+
+:is(.cv-cert, .cv-platform:has(.cv-k)) .cv-front > svg {
+  position: absolute;
+  top: var(--pad);
+  right: var(--pad);
+  width: 64px;
+  height: 64px;
 }
 
-.job-plate::before, .job-plate::after {
-  content: '';
+/* Turned over, a tool is its logo alone */
+.cv-logo { align-items: center; justify-content: center; padding: 10px; }
+.cv-logo svg { width: min(56cqi, 120px); height: auto; aspect-ratio: 1; }
+
+/* The whole tile is the button */
+.t-turn {
   position: absolute;
   inset: 0;
-  border-radius: inherit;
-  background: color-mix(in srgb, var(--cell-fg) 65%, var(--cell-bg));
-  transform: translateZ(-4px);
-}
-
-.job-plate::after {
-  background: var(--cell-fg);
-  transform: translateZ(-8px);
-}
-
-/* The fold mark turns when the job is open */
-.job-mark {
-  transition: transform 0.2s ease;
-}
-
-.job details[open] .job-mark {
-  transform: rotate(90deg);
-}
-
-.job-role {
-  font-size: 14px;
-  line-height: 20px;
-}
-
-.job-points {
-  margin: 0;
-  list-style: disc;
-  padding: 0 var(--job-pad) 18px calc(var(--job-pad) + var(--date-width) + var(--job-gap) + 16px);
-  font-size: 15px;
-  line-height: 23px;
-}
-
-.job-points > li + li {
-  margin-top: 8px;
-}
-
-/* Stack as words: the group name, then its tools */
-.stack-words {
-  display: grid;
-  grid-template-columns: max-content minmax(0, 1fr);
-  gap: 8px 20px;
-  margin: 0;
-  padding: 18px 20px;
-  border-radius: var(--cell-r);
-  background: var(--cell-bg);
-  color: var(--cell-fg);
-  font-size: 15px;
-  line-height: 22px;
-}
-
-.stack-words dt {
-  font-weight: 600;
-}
-
-.stack-words dd {
-  margin: 0;
-}
-
-.cv-projects {
-  padding: 4px 20px;
-  background: var(--cell-bg);
-  color: var(--cell-fg);
-  border-radius: var(--cell-r);
-}
-
-.cv-projects article {
-  display: grid;
-  grid-template-columns: 140px 1fr;
-  align-items: baseline;
-  justify-items: start;
-  gap: 4px 16px;
-  padding: 14px 0;
-  font-size: 16px;
-  line-height: 1.5;
-}
-
-.cv-projects article + article { border-top: 1px solid color-mix(in srgb, currentColor 30%, transparent); }
-.cv-projects h3 { font: 400 24px/1.2 var(--font-display); }
-.cv-projects ul { list-style: disc; padding-left: 18px; font-size: 15px; }
-.cv-projects li { margin-top: 6px; }
-.cv-projects a:is(:hover, :focus-visible) { text-decoration: underline; }
-.cv-projects a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
-
-/* Education and certifications: a line each in one cell */
-.entries {
-  margin: 0;
+  z-index: 3;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
   padding: 16px 18px;
-  list-style: none;
-  border-radius: var(--cell-r);
-  background: var(--cell-bg);
-  color: var(--cell-fg);
-  font-size: 15px;
-  line-height: 22px;
+  border-radius: inherit;
+  color: var(--tile-fg);
+  cursor: pointer;
 }
 
-.entries > li + li {
-  margin-top: 10px;
+.t[data-side='back'] > .t-turn { color: var(--tile-bg); }
+.t[data-side='back'][data-axis='x'] > .t-turn { transform: scaleY(-1); }
+.t[data-side='back'][data-axis='y'] > .t-turn { transform: scaleX(-1); }
+.t-turn:focus-visible { outline: 2.5px solid currentColor; outline-offset: -6px; }
+
+.cv-t:not([data-axis]):has(> .t-turn:active) {
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(0.98);
+  transition-duration: 0.08s;
 }
 
-.entries strong {
-  font-weight: 600;
+@media (max-width: 1040px) {
+  .tiles.cv-grid { --cols: 8; }
+  .cv-profile { grid-column: span 5; }
+  .cv-cert { grid-column: span 3; }
+  .cv-now { grid-area: span 3 / span 8; }
+  .cv-job { grid-column: span 4; }
+  .cv-lead-wide { grid-column: span 6; }
+  .cv-lead-wide:has(+ .cv-pack-two) { grid-column: span 7; }
 }
 
-/* Panel titles a step smaller on a phone, so two-word titles hold one line */
-@container (max-width: 520px) {
-  .cv-panel .panel-title {
-    font-size: 34px;
-  }
+/* A phone: four units across, as on the original. A tile is only as tall as its words, except a job, whose name
+   grows to fill the room its points need on the back */
+@media (max-width: 640px) {
+  .tiles.cv-grid { --cols: 4; grid-auto-flow: dense; }
+  .cv-bar { margin-top: -16px; }
+  a.cv-action { width: 100%; justify-content: center; }
+  .cv-t { --pad: 14px; }
+  .t-turn { padding: 12px 14px; }
+  .cv-profile, .cv-now, .cv-job, .cv-school { grid-column: span 4; }
+  .cv-cert, .cv-platform:has(.cv-k) { grid-area: span 1 / span 4; }
+  .cv-lead-wide, .cv-lead-wide:has(+ .cv-pack-two) { grid-area: span 1 / span 4; }
+  .cv-lead-wide + .cv-pack { grid-area: span 1 / span 4; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .cv-lead-wide + .cv-pack-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cv-flip { grid-column: 3 / span 2; }
+  .cv-flip + .cv-pack { grid-column: 1 / span 2; }
+  .cv-job .cv-name { font-size: clamp(44px, 16.5cqi, 84px); line-height: 0.9; margin-bottom: 10px; }
+  .cv-now .cv-name { font-size: clamp(56px, 21cqi, 108px); }
+  .cv-t .cv-job-role { font-size: 16px; line-height: 21px; }
 }
 
-@media (max-width: 560px) {
-  .stack-words {
-    display: block;
-  }
-
-  .stack-words dt,
-  .stack-words dd {
-    display: inline;
-  }
-
-  .stack-words dt::after {
-    content: ': ';
-  }
-
-  .stack-words dd::after {
-    content: '';
-    display: block;
-    margin-bottom: 8px;
-  }
-
-  .jobs {
-    --date-width: 58px;
-    --job-pad: 12px;
-    --job-gap: 10px;
-  }
-
-  .job-co { font-size: 18px; line-height: 22px; }
-  .cv-projects article { grid-template-columns: 1fr; }
-  .job:not(:last-child)::before { top: 65px; }
-  .job:has(details[open])::before { top: auto; height: 18px; }
-  .job-points {
-    padding: 0 14px 16px 30px;
-  }
-
-  .pf {
-    padding: 18px;
-  }
+@media (max-width: 359px) {
+  .cv-t.cv-small { padding-inline: 2px; font-size: 11px; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .job-mark {
-    transition: none;
-  }
+/* Without scripts nothing can turn, so each back sits under its front */
+@media (scripting: none) {
+  .cv-t:has(> .cv-back) { display: block; }
+  .cv-back { opacity: 1; }
+  .t-turn, .cv-bar { display: none; }
 }
 
 @media print {
-  .cv-panel :focus-visible { outline: none !important; }
-  .job summary:is(:hover, :focus-visible) .job-co { text-decoration: none; }
-  .pf > p { max-width: none; }
+  .band[data-tile="cv"] { width: 100%; margin: 0 0 8px; padding: 0; box-shadow: none; }
   .band[data-tile="cv"] .band-title { margin: 0; font-size: 24px; }
-  .band[data-tile="cv"], .cv-panel { width: 100%; margin: 0 0 8px; padding: 0; box-shadow: none; }
   .band[data-tile="cv"] .band-meta { margin: 0; gap: 0; font-size: 13px; line-height: 18px; }
-  .cv-panel, .cv-panel * { background: none; color: inherit; }
-  .cv-panel, .jobs { gap: 4px; }
-  .cv-panel .panel-title { font-size: 18px; font-weight: 500; }
-  .cv-panel .panel-k, .job-plate::before, .job-plate::after, .job::before, .job::after, .job-mark { display: none; }
-  .job-plate { transform: none !important; padding: 0; }
-  .job-plate, .job-plate > :first-child, .job-role, .job-points, .pf, .cv-projects article, .cv-projects ul, .stack-words, .entries {
-    font-size: 12px;
-    line-height: 16px;
-  }
-  .job summary, .pf, .cv-projects, .cv-projects article, .stack-words, .entries { padding: 0; gap: 2px 12px; }
-  .job summary { grid-template-columns: 56px 1fr; }
-  .job-co, .cv-projects h3, .pf-headline { font-size: 14px; line-height: 18px; font-weight: 600; }
-  .job-points { padding: 2px 0 4px 18px; }
-  .job-points > li + li, .entries > li + li { margin-top: 0; }
-  .cv-projects article { grid-template-columns: 80px 1fr; padding-block: 3px; }
-  .job, .cv-projects article { break-inside: avoid; }
-  .cv-panel#projects { break-before: page; }
+  .cv-bar, .t-turn, .cv-t > [aria-hidden], .cv-grid svg { display: none !important; }
+  .tiles.cv-grid { display: block; width: 100%; margin: 0; }
+  .cv-grid * { color: inherit; }
+  .cv-grid .cv-t { display: block; margin: 0 0 6px; padding: 0; background: none; color: inherit; box-shadow: none; overflow: visible; transform: none !important; container-type: normal; break-inside: avoid; }
+  .cv-grid :is(.cv-front, .cv-back) { display: block; position: static; padding: 0; background: none; opacity: 1; transform: none; }
+  .cv-grid :is(p, li, .cv-points) { margin: 0; padding-top: 0; padding-bottom: 0; font: 400 12px/16px var(--font-sans); letter-spacing: 0; }
+  .cv-grid .cv-t :is(.cv-k, .cv-name, .cv-title) { margin: 0; padding: 0; font: 600 13px/17px var(--font-sans); letter-spacing: 0; }
+  .cv-back .cv-points { columns: auto; }
+  .cv-pack { display: block; margin: -6px 0 6px; }
+  .cv-grid .cv-small { display: inline; margin-right: 14px; font: 400 12px/16px var(--font-sans); }
+  .cv-grid .cv-small > .cv-type { font: inherit; letter-spacing: 0; }
+  .cv-grid .sr-only { position: static; width: auto; height: auto; margin: 0; clip-path: none; clip: auto; }
+  .cv-grid > .sr-only { margin: 8px 0 4px; font: 500 18px/22px var(--font-display); }
 }
