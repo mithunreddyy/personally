@@ -1,4 +1,5 @@
-/* The game (src/features/play): the whole 7 by 4 stage is the control. It fills the Play tile's stage box, and on short screens it shrinks,
+/* Games (src/features/play): the whole stage is the control. Every game shares one 7 by 4 stage, so
+   switching games never moves the page. It fills the Play tile's stage box, and on short screens it shrinks,
    keeping its shape, so the stage, score and rules fit in view together. Sized in CSS, so the prerendered page
    reserves the space before the canvas draws. Touch is fully captured on the stage, so a held finger that
    wobbles stays a hold instead of a scroll */

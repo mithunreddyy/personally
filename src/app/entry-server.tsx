@@ -38,7 +38,7 @@ export function routes(): string[] {
 /** The link-preview card for each page (build/scripts/og-cards.mjs draws them). Paths match ogImage() in SEO.tsx */
 export function cards(): { file: string; title: string; line: string; kind: 'home' | 'cv' | 'post' | 'project' | 'stack' | 'activity' }[] {
   return [
-    { file: 'og-image.png', title: PERSONAL_INFO.name, line: `${PERSONAL_INFO.role}. Case studies, writing and a small game.`, kind: 'home' },
+    { file: 'og-image.png', title: PERSONAL_INFO.name, line: `${PERSONAL_INFO.role}. Case studies, writing and small games.`, kind: 'home' },
     { file: 'og/cv.png', title: `CV: ${PERSONAL_INFO.name}`, line: CV_HEADLINE, kind: 'cv' },
     { file: 'og/writing.png', title: 'Writing', line: `Posts by ${PERSONAL_INFO.name}.`, kind: 'post' },
     { file: 'og/stack.png', title: 'Stack', line: `${SKILL_GROUPS.reduce((n, g) => n + g.skills.length, 0)} tools in ${SKILL_GROUPS.length} groups.`, kind: 'stack' },

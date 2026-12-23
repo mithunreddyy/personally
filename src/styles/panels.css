@@ -160,8 +160,96 @@ a.cell:active {
   }
 }
 
+/* ── Play: the game picker as tiles in the paper tile, the stage beside them ── */
+.games-body {
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+
+.games-picker {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
 .games-stagebox {
   min-width: 0;
+}
+
+.chip-game {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-height: 64px;
+  padding: 11px 14px 12px;
+  border-radius: var(--cell-r);
+  background: var(--cell-bg);
+  color: inherit;
+  text-align: left;
+  transition: transform 0.18s var(--ease-out), background-color 0.18s ease, color 0.18s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (hover: hover) {
+  .chip-game:hover {
+    transform: scale(0.98);
+  }
+}
+
+.chip-game:active {
+  transform: scale(0.96);
+}
+
+.chip-game:focus-visible {
+  outline: 3px solid var(--tile-fg);
+  outline-offset: 2px;
+}
+
+/* The game in play is ringed in ink, so the choice reads by shape, without a dark block on the tile */
+.chip-game[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 2.5px var(--tile-fg);
+}
+
+.chip-game-name {
+  font-family: var(--font-display);
+  font-size: 20px;
+  line-height: 25px;
+  font-weight: 450;
+  letter-spacing: -0.01em;
+}
+
+.chip-game-hint {
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+}
+
+@media (max-width: 899.98px) {
+  .games-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .games-picker {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 559.98px) {
+  .games-picker {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .chip-game {
+    min-height: 56px;
+  }
+
+  .chip-game-name {
+    font-size: 18px;
+    line-height: 23px;
+  }
 }
 
 /* ── Activity: the year in three figures, small tiles inside the monitor ── */
@@ -217,14 +305,17 @@ a.cell:active {
 
 @media (prefers-reduced-motion: reduce) {
   .chip,
-  .cell {
+  .cell,
+  .chip-game {
     transition: none;
   }
 
   .chip:hover,
   .chip:active,
   a.cell:hover,
-  a.cell:active {
+  a.cell:active,
+  .chip-game:hover,
+  .chip-game:active {
     transform: none;
   }
 }
@@ -267,6 +358,10 @@ a.cell:active {
 .t:not(a, button):active {
   transform: none;
   filter: none;
+}
+
+.chip-game[aria-pressed='true'] .chip-game-hint {
+  color: var(--tile-fg);
 }
 
 /* Inner pages: ruled rows on plain ground, each row's name in the margin */
