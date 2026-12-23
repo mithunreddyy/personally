@@ -19,7 +19,6 @@ import { ProjectMark } from '../projects/ProjectMark';
 import { ThemeToggle } from '../../shared/ThemeToggle';
 import { gsap } from 'gsap';
 import { useGSAP } from '@gsap/react';
-import { GAMES } from '../play/list';
 
 
 // The tiles turn in once per page load; coming back to the home page later shows them still
@@ -281,8 +280,8 @@ function PlayTile() {
         <i className="t-floor" />
       </span>
       <span className="t-lab">Play</span>
-      <span className="t-k">{GAMES.length} games</span>
-      <Back k="Play" big={GAMES.length} note={GAMES.map(g => g.name).join(', ')} />
+      <span className="t-k">Keepy-uppy</span>
+      <Back k="Play" note="Keep the ball up, with one button" />
     </SectionTile>
   );
 }

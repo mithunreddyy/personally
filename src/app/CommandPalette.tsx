@@ -83,7 +83,7 @@ export function CommandPalette({ defaultOpen = false, returnFocus = null }: { de
     ...(BLOG_POSTS.length ? [{ id: 'writing', name: 'Writing', run: () => navigate('/writing') }] : []),
     { id: 'stack', name: 'Stack', run: () => navigate('/stack') },
     { id: 'projects', name: 'Projects', run: () => goTo('projects') },
-    { id: 'games', name: 'Games', run: () => goTo('games') },
+    { id: 'games', name: 'Play Keepy-uppy', run: () => goTo('games') },
     { id: 'contact', name: 'Connect', run: () => scrollToSection('contact') },
     {
       id: 'theme',

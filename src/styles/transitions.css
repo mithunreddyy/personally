@@ -165,7 +165,7 @@
 }
 
 /* A cell is a colour of its own, so its text, rules and muted words take the cell's text colour */
-:where(.chip-game, .panel .chip) {
+:where(.panel .chip) {
   --color-ink: var(--cell-fg);
   --color-body: var(--cell-fg);
   --color-muted: var(--cell-fg);

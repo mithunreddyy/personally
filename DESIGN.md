@@ -46,7 +46,7 @@ into a band of the same colour. There is no header and no nav bar. The tiles are
 the grid; on every other page, the band's back button at the top. The footer repeats no places.
 
 The home grid starts with the About tile, followed by the four projects. Writing, Stack, Activity, Play
-and Contact follow in reading order. The games open below the grid.
+and Contact follow in reading order. The game opens below the grid.
 
 Design read: a portfolio for hiring managers and engineers, in a live-tile language, dial
 ENERGY 3 / RHYTHM 3 / MOTION 3 (raised from 2 by the owner on 16 December 2026, for the press-room moves below).
@@ -167,7 +167,7 @@ The source for all swatches and combinations is `src/lib/palette.ts`.
   Pause on home.
 - The footer: one quiet line under a hairline: the name as the way home (not on home), the contact links, and
   © with the build year.
-- The games draw in the same language: a figure of capsule limbs and a rounded-square head, a solid ball,
+- The game draws in the same language: a figure of capsule limbs and a rounded-square head, a solid ball,
   flat ground, and clouds as stacked rounded bars.
 - The name builds up row by row on home. On wide screens the tiles turn in afterward. On phones,
   the tiles are visible from first paint so the introduction can be read immediately.
@@ -189,8 +189,8 @@ The source for all swatches and combinations is `src/lib/palette.ts`.
 - Tap targets of at least 44px.
 - No horizontal scroll at 320px. Tile text is never clipped: tiles grow with their words.
 - Anything that moves on its own can be paused, and stops under reduced motion.
-- No stick figures or characters outside the games.
-- Writing and Stack have pages of their own and a parent tile on home (Writing's only while a post is published). The games stay on the home page, under
+- No stick figures or characters outside the game.
+- Writing and Stack have pages of their own and a parent tile on home (Writing's only while a post is published). The game stays on the home page, under
   the tiles.
 
 ## Consistency rules

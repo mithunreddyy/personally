@@ -318,7 +318,7 @@
   margin-top: 8px;
 }
 
-/* Text buttons with a 44px target pulled back by a negative margin, as in the games' picker */
+/* Text buttons with a 44px target pulled back by a negative margin */
 .film-word {
   padding: 11px 8px;
   margin: -11px -8px;
