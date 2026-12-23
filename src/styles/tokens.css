@@ -16,7 +16,7 @@
   /* Focus rings and the Skills tile only */
   --color-accent: #F5B52E;
 
-  /* Play is always bone: not a palette slot, so a refresh leaves it alone */
+  /* Play is bone on dark and off-white on light: not a palette slot, so a refresh leaves it alone */
   --color-tile-white: #EFE8DD;
   --color-tile-white-ink: #303841;
 }
@@ -29,11 +29,12 @@
 
 :root[data-theme='light'] {
   color-scheme: light;
-  --color-bg: #F8F3E9;
-  --color-ink: #241A10;
-  --color-body: #4B4034;
-  --color-muted: #675B4D;
-  --color-line: rgba(36, 26, 16, 0.14);
+  --color-bg: #FFFFFF;
+  --color-ink: #1A1A1A;
+  --color-body: #444444;
+  --color-muted: #666666;
+  --color-line: rgba(0, 0, 0, 0.12);
   --color-accent: #8A4B00;
-  --tile-edge: rgba(36, 26, 16, 0.22);
+  --tile-edge: rgba(0, 0, 0, 0.16);
+  --color-tile-white: #F5F5F5;
 }

@@ -69,10 +69,10 @@ and more in the same style). The ground, text and accent are fixed and warm:
 
 | Token | Dark (default) | Light | Use |
 |---|---|---|---|
-| bg | #17130F | #F8F3E9 | The ground behind the tiles: a brown-black, or warm paper |
-| ink | #F3ECDF | #241A10 | Text |
-| body | #CDC4B4 | #4B4034 | Running prose |
-| muted | #A89F90 | #675B4D | Dates, labels |
+| bg | #17130F | #FFFFFF | The ground behind the tiles: a brown-black, or white |
+| ink | #F3ECDF | #1A1A1A | Text |
+| body | #CDC4B4 | #444444 | Running prose |
+| muted | #A89F90 | #666666 | Dates, labels |
 | accent | #F5B52E | #8A4B00 | Focus rings and the dot after the name |
 
 **The print sets take their colours from vintage packaging and travel posters. Marigold, flame and
