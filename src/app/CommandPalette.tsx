@@ -1,4 +1,3 @@
-import { AnimatePresence, motion, MotionConfig } from 'motion/react';
 import { KeyboardEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTheme, toggleTheme } from '../shared/useTheme';
@@ -41,8 +40,6 @@ export function CommandPalette({ defaultOpen = false, returnFocus = null }: { de
 
   const close = useCallback(() => {
     setIsOpen(false);
-    // The input lives on through the exit fade, and body.focus() does nothing, so let go of it first
-    (document.activeElement as HTMLElement | null)?.blur?.();
     if (returnFocusRef.current?.isConnected) returnFocusRef.current.focus?.();
   }, []);
 
@@ -148,80 +145,69 @@ export function CommandPalette({ defaultOpen = false, returnFocus = null }: { de
     }
   };
 
-  const menu = (
-    <AnimatePresence>
-      {isOpen && (
-        <div className="fixed inset-0 z-[99999] flex items-start justify-center pt-[18vh] px-5">
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={close}
-            className="absolute inset-0 bg-bg/70"
+  if (!isOpen) return null;
+  return (
+    <div className="fixed inset-0 z-[99999] flex items-start justify-center pt-[18vh] px-5">
+      <div
+        onClick={close}
+        className="absolute inset-0 bg-bg/70 transition-opacity duration-200 starting:opacity-0 motion-reduce:transition-none"
+      />
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Command menu"
+        className="palette-glass transition duration-200 ease-out starting:opacity-0 starting:-translate-y-1.5 motion-reduce:transition-none relative w-full max-w-[440px] rounded-xl overflow-hidden text-[15px] leading-[23px]"
+      >
+        <div className="flex items-center gap-3 px-4 py-3 border-b border-line">
+          <input
+            type="text"
+            autoFocus
+            role="combobox"
+            aria-expanded="true"
+            aria-controls="command-listbox"
+            aria-autocomplete="list"
+            aria-activedescendant={activeCommand ? `cmd-${activeCommand.id}` : undefined}
+            aria-label="Search pages and actions"
+            placeholder="Search pages and actions"
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setActiveIndex(0);
+            }}
+            onKeyDown={onInputKeyDown}
+            className="flex-1 min-w-0 bg-transparent border-none outline-none text-ink placeholder:text-muted"
           />
-          <motion.div
-            role="dialog"
-            aria-modal="true"
-            aria-label="Command menu"
-            initial={{ opacity: 0, y: -6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className="palette-glass relative w-full max-w-[440px] rounded-xl overflow-hidden text-[15px] leading-[23px]"
-          >
-            <div className="flex items-center gap-3 px-4 py-3 border-b border-line">
-              <input
-                type="text"
-                autoFocus
-                role="combobox"
-                aria-expanded="true"
-                aria-controls="command-listbox"
-                aria-autocomplete="list"
-                aria-activedescendant={activeCommand ? `cmd-${activeCommand.id}` : undefined}
-                aria-label="Search pages and actions"
-                placeholder="Search pages and actions"
-                value={search}
-                onChange={(e) => {
-                  setSearch(e.target.value);
-                  setActiveIndex(0);
-                }}
-                onKeyDown={onInputKeyDown}
-                className="flex-1 min-w-0 bg-transparent border-none outline-none text-ink placeholder:text-muted"
-              />
-              <span className="text-muted" aria-hidden="true">esc</span>
-            </div>
-            <div id="command-listbox" role="listbox" aria-label="Results" className="max-h-[300px] overflow-y-auto p-1.5">
-              {filtered.length === 0 ? (
-                <p role="status" className="px-2.5 py-2 text-muted">Nothing matches "{search}". Try a page name, like Writing.</p>
-              ) : (
-                filtered.map((cmd, i) => {
-                  const isActive = i === currentIndex;
-                  return (
-                    <button
-                      key={cmd.id}
-                      id={`cmd-${cmd.id}`}
-                      role="option"
-                      aria-selected={isActive}
-                      tabIndex={-1}
-                      onMouseEnter={() => setActiveIndex(i)}
-                      onClick={() => runCommand(cmd)}
-                      className={`w-full flex justify-between gap-4 px-2.5 py-2 text-left rounded-lg transition-colors ${isActive ? 'bg-ink/[0.05] text-ink' : 'text-muted'}`}
-                    >
-                      <span>{cmd.name}</span>
-                      {cmd.key && pathname === '/' && (
-                        <span className="text-muted tabular-nums" aria-label={`Shortcut ${cmd.key}`}>
-                          {cmd.key}
-                        </span>
-                      )}
-                    </button>
-                  );
-                })
-              )}
-            </div>
-          </motion.div>
+          <span className="text-muted" aria-hidden="true">esc</span>
         </div>
-      )}
-    </AnimatePresence>
+        <div id="command-listbox" role="listbox" aria-label="Results" className="max-h-[300px] overflow-y-auto p-1.5">
+          {filtered.length === 0 ? (
+            <p role="status" className="px-2.5 py-2 text-muted">Nothing matches "{search}". Try a page name, like Writing.</p>
+          ) : (
+            filtered.map((cmd, i) => {
+              const isActive = i === currentIndex;
+              return (
+                <button
+                  key={cmd.id}
+                  id={`cmd-${cmd.id}`}
+                  role="option"
+                  aria-selected={isActive}
+                  tabIndex={-1}
+                  onMouseEnter={() => setActiveIndex(i)}
+                  onClick={() => runCommand(cmd)}
+                  className={`w-full flex justify-between gap-4 px-2.5 py-2 text-left rounded-lg transition-colors ${isActive ? 'bg-ink/[0.05] text-ink' : 'text-muted'}`}
+                >
+                  <span>{cmd.name}</span>
+                  {cmd.key && pathname === '/' && (
+                    <span className="text-muted tabular-nums" aria-label={`Shortcut ${cmd.key}`}>
+                      {cmd.key}
+                    </span>
+                  )}
+                </button>
+              );
+            })
+          )}
+        </div>
+      </div>
+    </div>
   );
-  return <MotionConfig reducedMotion="user">{menu}</MotionConfig>;
 }

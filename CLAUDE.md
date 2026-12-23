@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Personal portfolio for Mithun Reddy: case studies, an editorial blog, and a live availability status. Stack: React 19, Vite, TypeScript, Tailwind CSS v4, Motion, Markdown content files, GitHub Pages.
+Personal portfolio for Mithun Reddy: case studies, an editorial blog, and a live availability status. Stack: React 19, Vite, TypeScript, Tailwind CSS v4, GSAP, Markdown content files, GitHub Pages.
 
 ## Commands
 
