@@ -155,6 +155,9 @@ export function ProjectTile({ project, tick, still }: { project: Project; tick: 
   const art =
     project.id === 'stepboard' ? <WiresArt /> : project.id === 'nook' ? <PanesArt open={still ? 4 : (tick % 4) + 1} /> : null;
 
+  // Hidden from screen readers, which get the full summary and result beside it
+  const short = project.short && <span className="t-short" aria-hidden="true">{project.short}</span>;
+
   return (
     <TransitionLink
       to={`/work/${project.id}`}
@@ -169,6 +172,7 @@ export function ProjectTile({ project, tick, still }: { project: Project; tick: 
           <span className="t-lab t-lab-sum">
             <span>{project.title}</span>
             <span className="t-sm">{project.summary}</span>
+            {short}
           </span>
         </>
       ) : (
@@ -176,6 +180,7 @@ export function ProjectTile({ project, tick, still }: { project: Project; tick: 
           <span className="t-name">{project.title}</span>
           <span className="t-sm">{project.summary}</span>
           {project.figure && project.figureNote && <span className="t-result">{project.figure} {project.figureNote}</span>}
+          {short}
         </span>
       )}
       {pushed && <span className="t-k" aria-hidden="true"><span className="t-pushed">pushed </span>

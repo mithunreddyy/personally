@@ -900,3 +900,30 @@
     padding: 12px;
   }
 }
+
+/* The short line stands in for the full result wherever that is hidden, and for the summary on a narrow tile */
+.t-short {
+  display: none;
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+@media (max-width: 960px) {
+  .face .t-short {
+    display: block;
+    margin-top: 2px;
+  }
+}
+
+@container (max-width: 220px) {
+  .t-short {
+    display: block;
+  }
+
+  .face .t-short {
+    margin-top: 2px;
+  }
+}

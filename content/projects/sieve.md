@@ -5,6 +5,7 @@ date: "2026-11-10"
 featured: true
 title: "sieve"
 summary: "Keeps large tool output out of an AI coding agent's context."
+short: "54% fewer tokens"
 outcome: "Replayed on 35 real tool outputs, the agent read 54% fewer tokens than with Claude Code alone and lost no fact Claude Code kept. In live sessions the saving in dollars was small: 8.3% on tuned tasks, 2.1% on unseen ones."
 tech:
   - "TypeScript"

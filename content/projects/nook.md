@@ -2,6 +2,7 @@
 date: "2026-10-04"
 title: "nook"
 summary: "Tile and find windows across Mac displays and Spaces."
+short: "Mac window tiling"
 tech:
   - "Swift"
   - "AppKit"

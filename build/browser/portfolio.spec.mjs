@@ -76,6 +76,22 @@ test('the way back stays clickable while the title sets', async ({ page }) => {
   expect(covered).toEqual([]);
 });
 
+test('every project tile shows its result or what it is, at every width', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  for (const width of [320, 375, 520, 720, 721, 844, 960, 961, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 820 });
+    const wrong = await page.locator('.t-proj').evaluateAll(tiles => tiles.flatMap(tile => {
+      const box = tile.getBoundingClientRect();
+      const lines = [...tile.querySelectorAll('.t-short, .t-result, .t-sm')].map(line => line.getBoundingClientRect()).filter(line => line.height > 1);
+      const proof = tile.querySelector('.t-result') ? [...tile.querySelectorAll('.t-short, .t-result')].filter(line => line.offsetHeight > 1).length === 1 : lines.length > 0;
+      return proof && lines.every(line => line.right <= box.right && line.bottom <= box.bottom) ? [] : [tile.id];
+    }));
+    expect(wrong, `hidden, doubled or cut off at ${width}px`).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  }
+});
+
 test('mobile introduction is visible without an entrance animation', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 820 });
   await page.emulateMedia({ reducedMotion: 'no-preference' });

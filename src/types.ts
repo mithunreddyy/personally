@@ -29,6 +29,8 @@ export interface Project {
   /** The measured result cut to a figure and a line, for the back of its tile. Only when `outcome` holds it */
   figure?: string;
   figureNote?: string;
+  /** The few words a phone-width tile has room for: the result, or what the project is */
+  short?: string;
   /** Listed first in Projects (`featured: true` in frontmatter) */
   featured?: boolean;
   /** A screenshot (.png, .jpg, .webp) or screen recording (.mp4, .webm) under public/, shown above the details */

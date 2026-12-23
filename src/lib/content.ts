@@ -157,6 +157,7 @@ export const PROJECTS: Project[] = files(
   outcome: str(data.outcome) || undefined,
   figure: str(data.figure) || undefined,
   figureNote: str(data.figureNote) || undefined,
+  short: str(data.short) || undefined,
   media: str(data.media) || undefined,
   mediaAlt: str(data.mediaAlt) || undefined,
   mediaSize: str(data.mediaSize) || undefined,

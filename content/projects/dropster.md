@@ -4,6 +4,7 @@ figureNote: "smaller JPEGs than Apple’s ImageIO in four benchmark comparisons"
 date: "2026-11-10"
 title: "dropster"
 summary: "Compress, convert and compare files on your Mac."
+short: "13–34% smaller JPEGs"
 outcome: "Across two test images at two quality levels each, Dropster produced JPEGs 13 to 34% smaller than Apple’s ImageIO at comparable SSIM scores."
 tech:
   - "Swift"

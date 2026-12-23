@@ -2,6 +2,7 @@
 date: "2026-11-30"
 title: "stepboard"
 summary: "A workflow board that runs on your own computer."
+short: "Local workflow board"
 tech:
   - "TypeScript"
   - "Node.js"
